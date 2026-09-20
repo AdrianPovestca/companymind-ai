@@ -1,80 +1,194 @@
-import sys
-sys.path.insert(0, '/workspaces/companymind-ai')
+"""
+Handle urgent emails.
 
-from src.email_database import get_connection
-from src.gmail_email_connector import GmailEmailConnector
+This module:
+1. Finds processed emails that require human review and are urgent.
+2. Sends a preliminary reply to the sender.
+3. Changes the decision to urgent_preliminary_reply.
+4. Leaves the email in human review.
+
+Telegram notifications are handled separately by src.notifications.
+"""
+
+from src.email_database import (
+    get_connection,
+    init_email_db,
+)
+
+from src.gmail_email_connector import (
+    GmailEmailConnector,
+)
+
 
 def handle_urgent_emails():
-    """Send preliminary reply to urgent emails before human review"""
+    """
+    Find urgent emails waiting for human review
+    and send a preliminary reply.
+
+    Returns:
+        int: number of urgent preliminary replies sent.
+    """
+
+    # Make sure the database exists before querying it.
+    init_email_db()
+
     try:
         conn = get_connection()
+
         cursor = conn.cursor()
-        cursor.execute("""
-            SELECT message_id, subject, sender FROM emails 
-            WHERE decision_urgency = 'high' AND decision_action = 'human_review'
-            AND status = 'processed'
+
+        cursor.execute(
+            """
+            SELECT
+                message_id,
+                subject,
+                sender
+
+            FROM emails
+
+            WHERE
+                decision_urgency = 'high'
+                AND decision_action = 'human_review'
+                AND status = 'processed'
+
+            ORDER BY created_at ASC
+
             LIMIT 5
-        """)
-        emails = cursor.fetchall()
-        conn.close()
-    except Exception as e:
-        print(f"❌ DB error: {e}")
-        return 0
-    
-    if not emails:
-        return 0
-    
-    print(f"\n📌 Handling {len(emails)} urgent emails...\n")
-    
-    gmail = GmailEmailConnector(credentials_path="gmail_oauth_credentials.json")
-    sent_count = 0
-    
-    # SEND NOTIFICATION FOR EACH URGENT EMAIL
-    from src.notifications import send_notification
-    
-    for msg_id, subject, sender in emails:
-        # Send notification FIRST
-        send_notification(
-            'adrianpovestcagc@gmail.com',
-            f'🚨 URGENT: {subject}',
-            f'From: {sender}\n\nHigh-priority email needs immediate attention!'
+            """
         )
-        
-        urgent_reply = """Thank you for contacting us about this urgent matter.
 
-We understand this requires immediate attention and have escalated your case to our team. 
-Someone will respond within 1 hour with a full solution.
+        emails = cursor.fetchall()
 
-Best regards,
-Email Agent
-"""
-        
-        print(f"📧 Urgent reply to: {sender}")
-        print(f"   Subject: {subject[:50]}")
-        
+        conn.close()
+
+    except Exception as exc:
+
+        print(
+            f"❌ DB error in urgent handler: {exc}"
+        )
+
+        return 0
+
+    if not emails:
+
+        print(
+            "ℹ️ No urgent emails requiring "
+            "preliminary replies."
+        )
+
+        return 0
+
+    print(
+        f"🚨 Found {len(emails)} urgent "
+        f"email(s) requiring human review."
+    )
+
+    # Gmail connector automatically uses:
+    #
+    # GMAIL_CREDENTIALS_JSON / GMAIL_TOKEN_JSON
+    #
+    # when those Railway environment variables exist.
+    #
+    # Otherwise it falls back to the configured files.
+    gmail = GmailEmailConnector()
+
+    sent_count = 0
+
+    urgent_reply = (
+        "Thank you for contacting us. "
+        "We have received your message and "
+        "have marked it as urgent. "
+        "A member of our team will review "
+        "your request and get back to you "
+        "as soon as possible."
+    )
+
+    for row in emails:
+
+        message_id = row["message_id"]
+        subject = row["subject"] or "(no subject)"
+        sender = row["sender"] or "(unknown sender)"
+
+        print(
+            f"🚨 Processing urgent email: "
+            f"{subject} | {sender}"
+        )
+
         try:
-            sent_id = gmail.send_reply(msg_id, urgent_reply)
-            if sent_id:
-                print(f"   ✅ Preliminary reply sent (ID: {sent_id})")
-                
-                conn = get_connection()
-                cursor = conn.cursor()
-                cursor.execute("""
-                    UPDATE emails 
-                    SET decision_action = 'urgent_preliminary_reply'
-                    WHERE message_id = ?
-                """, (msg_id,))
-                conn.commit()
-                conn.close()
-                sent_count += 1
-            else:
-                print(f"   ❌ Failed to send")
-        except Exception as e:
-            print(f"   ❌ Error: {str(e)[:60]}")
-        
-        print()
-    
+
+            sent_id = gmail.send_reply(
+                message_id,
+                urgent_reply,
+            )
+
+            if not sent_id:
+
+                print(
+                    f"❌ Failed to send urgent "
+                    f"preliminary reply for "
+                    f"{message_id}"
+                )
+
+                continue
+
+            conn = get_connection()
+
+            conn.execute(
+                """
+                UPDATE emails
+
+                SET
+                    decision_action =
+                        'urgent_preliminary_reply',
+
+                    decision_reason =
+                        'Urgent email received. '
+                        'Preliminary reply sent; '
+                        'human review required.',
+
+                    requires_human = 1,
+
+                    human_review_status = 'pending'
+
+                WHERE message_id = ?
+                """,
+                (message_id,),
+            )
+
+            conn.commit()
+            conn.close()
+
+            sent_count += 1
+
+            print(
+                f"✅ Urgent preliminary reply "
+                f"sent for {message_id}"
+            )
+
+        except Exception as exc:
+
+            print(
+                f"❌ Error handling urgent email "
+                f"{message_id}: {exc}"
+            )
+
+    print(
+        f"🚨 Urgent handler finished. "
+        f"Replies sent: {sent_count}"
+    )
+
     return sent_count
 
-if __name__ == '__main__':
-    handle_urgent_emails()
+
+def main():
+    """
+    CLI entry point.
+    """
+
+    return handle_urgent_emails()
+
+
+if __name__ == "__main__":
+    raise SystemExit(
+        0 if main() is not None else 1
+    )
