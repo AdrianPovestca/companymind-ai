@@ -15,10 +15,16 @@ class GmailEmailConnector:
     SCOPES = ['https://www.googleapis.com/auth/gmail.modify']
     
     def __init__(self, credentials_path: str):
-        """Initialize Gmail connector."""
+        """Initialize Gmail connector - lazy load service on first use."""
         self.credentials_path = credentials_path
-        self.service = None
-        self._authenticate()
+        self._service = None
+    
+    @property
+    def service(self):
+        """Lazy load service on first use - prevents blocking at startup."""
+        if self._service is None:
+            self._authenticate()
+        return self._service
     
     def _authenticate(self):
         """Authenticate with Gmail API using OAuth."""
@@ -42,7 +48,7 @@ class GmailEmailConnector:
                 with open(token_path, 'w') as token:
                     token.write(creds.to_json())
         
-        self.service = build('gmail', 'v1', credentials=creds)
+        self._service = build('gmail', 'v1', credentials=creds)
     
     def send_reply(self, message_id: str, reply_text: str, subject: str = None) -> str:
         """Send a reply to an email."""
@@ -92,3 +98,28 @@ class GmailEmailConnector:
         except Exception as e:
             print(f"Error sending email: {e}")
             return None
+    
+    def get_emails(self, query: str = None, max_results: int = 10) -> list:
+        """Fetch emails from Gmail."""
+        try:
+            results = self.service.users().messages().list(
+                userId='me',
+                q=query or '',
+                maxResults=max_results
+            ).execute()
+            
+            messages = results.get('messages', [])
+            emails = []
+            
+            for msg in messages:
+                email_data = self.service.users().messages().get(
+                    userId='me',
+                    id=msg['id'],
+                    format='full'
+                ).execute()
+                emails.append(email_data)
+            
+            return emails
+        except Exception as e:
+            print(f"Error fetching emails: {e}")
+            return []
