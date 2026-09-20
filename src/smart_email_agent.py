@@ -55,6 +55,48 @@ class SmartEmailAgent:
             "newsletter",
             "marketing",
             "deal of the day",
+            "job alert",
+            "job alerts",
+            "new jobs",
+            "hiring alert",
+        )
+
+        self.delivery_failure_markers = (
+            "delivery status notification",
+            "delivery status notification (failure)",
+            "delivery failure",
+            "message not delivered",
+            "mail delivery subsystem",
+            "address not found",
+            "recipient address rejected",
+            "undelivered mail",
+            "delivery incomplete",
+            "mailbox unavailable",
+            "couldn't be delivered",
+            "could not be delivered",
+        )
+
+        self.automated_markers = (
+            "no-reply@",
+            "noreply@",
+            "mailer-daemon@",
+            "do-not-reply",
+            "automated message",
+            "automatic reply",
+            "this is an automated message",
+            "this is an automated email",
+            "system notification",
+        )
+
+        self.spam_markers = (
+            "casino",
+            "lottery winner",
+            "you have won",
+            "claim your prize",
+            "viagra",
+            "bitcoin giveaway",
+            "crypto giveaway",
+            "get rich quick",
         )
 
     def detect_language(self, text):
@@ -95,12 +137,70 @@ class SmartEmailAgent:
 
         return "en"
 
-    def categorize_email(self, subject, body):
+    def is_delivery_failure(self, subject, body):
         text = f"{subject} {body}".lower()
 
-        if any(
+        return any(
+            marker in text
+            for marker in self.delivery_failure_markers
+        )
+
+    def is_automated_email(self, subject, body, sender):
+        text = (
+            f"{subject} {body} {sender}"
+        ).lower()
+
+        return any(
+            marker in text
+            for marker in self.automated_markers
+        )
+
+    def is_spam(self, subject, body):
+        text = f"{subject} {body}".lower()
+
+        return any(
+            marker in text
+            for marker in self.spam_markers
+        )
+
+    def is_promotion(self, subject, body):
+        text = f"{subject} {body}".lower()
+
+        return any(
             marker in text
             for marker in self.promotion_markers
+        )
+
+    def categorize_email(
+        self,
+        subject,
+        body,
+        sender="",
+    ):
+        text = f"{subject} {body}".lower()
+
+        if self.is_delivery_failure(
+            subject,
+            body,
+        ):
+            return "delivery_failure"
+
+        if self.is_spam(
+            subject,
+            body,
+        ):
+            return "spam"
+
+        if self.is_automated_email(
+            subject,
+            body,
+            sender,
+        ):
+            return "automated"
+
+        if self.is_promotion(
+            subject,
+            body,
         ):
             return "promotion"
 
@@ -115,7 +215,9 @@ class SmartEmailAgent:
         if not scores:
             return "general"
 
-        highest = max(scores.values())
+        highest = max(
+            scores.values()
+        )
 
         if highest == 0:
             return "general"
@@ -133,7 +235,12 @@ class SmartEmailAgent:
     ):
         text = f"{subject} {body}".lower()
 
-        if category == "promotion":
+        if category in (
+            "promotion",
+            "spam",
+            "automated",
+            "delivery_failure",
+        ):
             return "low"
 
         markers = (
@@ -175,9 +282,15 @@ class SmartEmailAgent:
             "",
         )
 
+        sender = email.get(
+            "sender",
+            "",
+        )
+
         category = self.categorize_email(
             subject,
             body,
+            sender,
         )
 
         urgency = self.determine_urgency(
@@ -186,14 +299,16 @@ class SmartEmailAgent:
             category,
         )
 
+        safe_categories_for_reply = (
+            "sales",
+            "inquiry",
+            "general",
+        )
+
         should_reply = (
-            category != "promotion"
+            category
+            in safe_categories_for_reply
             and urgency != "high"
-            and category not in (
-                "complaint",
-                "support",
-                "billing",
-            )
         )
 
         return {
@@ -215,6 +330,15 @@ class SmartEmailAgent:
 
         elif decision["category"] == "promotion":
             action = "ignored_promotion"
+
+        elif decision["category"] == "spam":
+            action = "ignored_spam"
+
+        elif decision["category"] == "automated":
+            action = "ignored_automated"
+
+        elif decision["category"] == "delivery_failure":
+            action = "ignored_delivery_failure"
 
         else:
             action = "human_review"
@@ -240,7 +364,8 @@ class SmartEmailAgent:
                 decision_urgency = ?,
                 decision_intent = ?,
                 requires_human = ?,
-                human_review_status = ?
+                human_review_status = ?,
+                email_category = ?
             WHERE message_id = ?
             """,
             (
@@ -250,6 +375,7 @@ class SmartEmailAgent:
                 decision["category"],
                 requires_human,
                 human_review_status,
+                decision["category"],
                 message_id,
             ),
         )
@@ -286,9 +412,9 @@ def main():
 
     for row in emails:
         message_id = row["message_id"]
-        subject = row["subject"]
-        sender = row["sender"]
-        body = row["body"]
+        subject = row["subject"] or ""
+        sender = row["sender"] or ""
+        body = row["body"] or ""
 
         decision = agent.process_email(
             {
