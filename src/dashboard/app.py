@@ -214,7 +214,8 @@ def _pipeline():
         # 2. Analyze/classify emails
         [
             PYTHON,
-            "src/smart_email_agent.py"
+            "-m",
+            "src.smart_email_agent"
         ],
 
         # 3. Notifications
