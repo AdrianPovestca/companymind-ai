@@ -9,7 +9,16 @@ from src.email_database import (
 from src.gmail_email_connector import GmailEmailConnector
 
 
+SAFE_AUTO_REPLY_CATEGORIES = {
+    "sales",
+    "inquiry",
+    "general",
+}
+
+
 def get_emails_to_reply():
+    """Return emails that are explicitly approved for automatic reply."""
+
     init_email_db()
 
     conn = get_connection()
@@ -21,7 +30,9 @@ def get_emails_to_reply():
             thread_id,
             subject,
             sender,
-            body
+            body,
+            email_category,
+            decision_urgency
         FROM emails
         WHERE decision_action = 'auto_reply'
           AND status = 'processed'
@@ -32,13 +43,45 @@ def get_emails_to_reply():
 
     conn.close()
 
-    return [
-        dict(row)
-        for row in rows
-    ]
+    safe_emails = []
+
+    for row in rows:
+        email = dict(row)
+
+        category = (
+            email.get("email_category")
+            or ""
+        ).lower().strip()
+
+        urgency = (
+            email.get("decision_urgency")
+            or ""
+        ).lower().strip()
+
+        if category not in SAFE_AUTO_REPLY_CATEGORIES:
+            print(
+                f"Auto-reply blocked for "
+                f"{email['message_id']}: "
+                f"category={category or 'unknown'}"
+            )
+            continue
+
+        if urgency == "high":
+            print(
+                f"Auto-reply blocked for "
+                f"{email['message_id']}: "
+                f"high urgency"
+            )
+            continue
+
+        safe_emails.append(email)
+
+    return safe_emails
 
 
 def mark_as_sent(message_id):
+    """Mark an email as successfully replied to."""
+
     conn = get_connection()
 
     conn.execute(
@@ -83,7 +126,6 @@ def send_replies():
     sent_count = 0
 
     for email in emails_to_reply:
-
         reply_text = (
             "Thank you for your inquiry. "
             "We will get back to you shortly."
