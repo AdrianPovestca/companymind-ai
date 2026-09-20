@@ -17,7 +17,7 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 APP_ROOT = Path(__file__).resolve().parent
 app = Flask(__name__)
 app.template_folder = str(APP_ROOT / "templates")
-app.static_folder = str(BASE_DIR / "src" / "static")
+app.static_folder = str(APP_ROOT / "static")
 app.static_url_path = "/static"
 CORS(app)
 
