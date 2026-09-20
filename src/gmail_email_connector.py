@@ -1,5 +1,6 @@
 """Gmail API connector for sending and receiving emails."""
 import os
+import json
 import base64
 from email.mime.text import MIMEText
 from google.auth.transport.requests import Request
@@ -14,9 +15,24 @@ class GmailEmailConnector:
     
     SCOPES = ['https://www.googleapis.com/auth/gmail.modify']
     
-    def __init__(self, credentials_path: str):
+    def __init__(self, credentials_path: str = None):
         """Initialize Gmail connector - lazy load service on first use."""
-        self.credentials_path = credentials_path
+        # If credentials JSON is in environment, write it to temp file
+        if os.getenv('GMAIL_CREDENTIALS_JSON'):
+            self.credentials_path = '/tmp/gmail_oauth_credentials.json'
+            with open(self.credentials_path, 'w') as f:
+                f.write(os.getenv('GMAIL_CREDENTIALS_JSON'))
+        else:
+            self.credentials_path = credentials_path or os.getenv('GMAIL_CREDENTIALS_PATH', 'gmail_oauth_credentials.json')
+        
+        # If token JSON is in environment, write it to temp file
+        if os.getenv('GMAIL_TOKEN_JSON'):
+            self.token_path = '/tmp/gmail_token.json'
+            with open(self.token_path, 'w') as f:
+                f.write(os.getenv('GMAIL_TOKEN_JSON'))
+        else:
+            self.token_path = os.getenv('GMAIL_TOKEN_PATH', os.path.dirname(self.credentials_path) + '/token.json')
+        
         self._service = None
     
     @property
@@ -32,10 +48,13 @@ class GmailEmailConnector:
             raise FileNotFoundError(f"Credentials file not found: {self.credentials_path}")
         
         creds = None
-        token_path = os.path.dirname(self.credentials_path) + '/token.json'
         
-        if os.path.exists(token_path):
-            creds = UserCredentials.from_authorized_user_file(token_path, self.SCOPES)
+        if os.path.exists(self.token_path):
+            try:
+                creds = UserCredentials.from_authorized_user_file(self.token_path, self.SCOPES)
+            except Exception as e:
+                print(f"Token load error: {e}")
+                creds = None
         
         if not creds or not creds.valid:
             if creds and creds.expired and creds.refresh_token:
@@ -44,8 +63,9 @@ class GmailEmailConnector:
                 flow = InstalledAppFlow.from_client_secrets_file(
                     self.credentials_path, self.SCOPES
                 )
-                creds = flow.run_local_server(port=0)
-                with open(token_path, 'w') as token:
+                creds = flow.run_local_server(port=0, open_browser=False)
+                os.makedirs(os.path.dirname(self.token_path), exist_ok=True)
+                with open(self.token_path, 'w') as token:
                     token.write(creds.to_json())
         
         self._service = build('gmail', 'v1', credentials=creds)
