@@ -1,8 +1,21 @@
-"""Database helpers for email campaigns."""
+"""
+Database helpers for email campaigns.
 
+This module is the single source of truth for campaign data.
+
+Tables:
+    campaigns
+    campaign_recipients
+    campaign_logs
+
+The module also contains a safe migration path from the older
+single-table campaign schema used by the first dashboard version.
+"""
+
+import json
 import os
 import sqlite3
-from datetime import datetime
+import uuid
 from pathlib import Path
 from typing import List, Optional
 
@@ -10,8 +23,12 @@ from typing import List, Optional
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
+# ============================================================
+# DATABASE PATH
+# ============================================================
+
 def get_db_path() -> Path:
-    """Return the SQLite database path."""
+    """Return the configured SQLite database path."""
 
     configured_path = os.environ.get("DB_PATH")
 
@@ -24,7 +41,7 @@ def get_db_path() -> Path:
 
 
 def get_connection() -> sqlite3.Connection:
-    """Create a SQLite connection with Row access enabled."""
+    """Create a SQLite connection with dictionary-like rows."""
 
     db_path = get_db_path()
 
@@ -39,11 +56,391 @@ def get_connection() -> sqlite3.Connection:
 
     conn.row_factory = sqlite3.Row
 
-    # Enforce foreign-key relationships.
-    conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute(
+        "PRAGMA foreign_keys = ON"
+    )
 
     return conn
 
+
+# ============================================================
+# SCHEMA HELPERS
+# ============================================================
+
+def _table_exists(
+    conn: sqlite3.Connection,
+    table_name: str,
+) -> bool:
+    """Return True when a table exists."""
+
+    row = conn.execute(
+        """
+        SELECT name
+        FROM sqlite_master
+        WHERE
+            type = 'table'
+            AND name = ?
+        """,
+        (table_name,),
+    ).fetchone()
+
+    return row is not None
+
+
+def _get_columns(
+    conn: sqlite3.Connection,
+    table_name: str,
+) -> List[str]:
+    """Return column names for a table."""
+
+    rows = conn.execute(
+        f"PRAGMA table_info({table_name})"
+    ).fetchall()
+
+    return [
+        row["name"]
+        for row in rows
+    ]
+
+
+def _is_legacy_campaign_table(
+    conn: sqlite3.Connection,
+) -> bool:
+    """
+    Detect the old campaign schema.
+
+    The old dashboard stored recipients directly inside the
+    campaigns table as JSON.
+    """
+
+    if not _table_exists(
+        conn,
+        "campaigns",
+    ):
+        return False
+
+    columns = set(
+        _get_columns(
+            conn,
+            "campaigns",
+        )
+    )
+
+    legacy_columns = {
+        "id",
+        "name",
+        "subject",
+        "body",
+        "recipients",
+        "status",
+        "created_at",
+    }
+
+    canonical_columns = {
+        "sender_email",
+        "recipient_count",
+        "speed_setting",
+        "scheduled_at",
+        "started_at",
+        "completed_at",
+    }
+
+    return (
+        legacy_columns.issubset(columns)
+        and not canonical_columns.intersection(
+            columns
+        )
+    )
+
+
+# ============================================================
+# LEGACY MIGRATION
+# ============================================================
+
+def _migrate_legacy_campaigns(
+    conn: sqlite3.Connection,
+) -> None:
+    """
+    Migrate the old campaigns table into the normalized schema.
+
+    The legacy table is renamed to campaigns_legacy_backup first,
+    so no existing data is silently destroyed.
+    """
+
+    if not _is_legacy_campaign_table(
+        conn
+    ):
+        return
+
+    backup_name = "campaigns_legacy_backup"
+
+    if _table_exists(
+        conn,
+        backup_name,
+    ):
+        suffix = uuid.uuid4().hex[:8]
+
+        backup_name = (
+            f"campaigns_legacy_backup_{suffix}"
+        )
+
+    print(
+        "Legacy campaign database detected."
+    )
+
+    print(
+        f"Migrating old campaigns table to {backup_name}..."
+    )
+
+    conn.execute(
+        f"""
+        ALTER TABLE campaigns
+        RENAME TO {backup_name}
+        """
+    )
+
+    conn.commit()
+
+    rows = conn.execute(
+        f"""
+        SELECT
+            id,
+            name,
+            subject,
+            body,
+            recipients,
+            status,
+            created_at
+        FROM {backup_name}
+        ORDER BY id ASC
+        """
+    ).fetchall()
+
+    conn.execute(
+        """
+        CREATE TABLE campaigns (
+            id TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            subject TEXT NOT NULL,
+            body TEXT NOT NULL,
+            sender_email TEXT NOT NULL,
+            recipient_count INTEGER NOT NULL DEFAULT 0,
+            speed_setting TEXT NOT NULL DEFAULT 'normal',
+            scheduled_at TEXT,
+            started_at TEXT,
+            completed_at TEXT,
+            status TEXT NOT NULL DEFAULT 'draft',
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+        """
+    )
+
+    migrated_campaigns = 0
+    migrated_recipients = 0
+
+    for row in rows:
+
+        campaign_id = str(
+            uuid.uuid4()
+        )
+
+        name = (
+            str(row["name"] or "")
+            .strip()
+        )
+
+        subject = (
+            str(row["subject"] or "")
+            .strip()
+        )
+
+        body = str(
+            row["body"] or ""
+        )
+
+        legacy_status = (
+            str(row["status"] or "draft")
+            .strip()
+            .lower()
+        )
+
+        if legacy_status not in {
+            "draft",
+            "scheduled",
+            "started",
+            "completed",
+            "failed",
+        }:
+            legacy_status = "draft"
+
+        conn.execute(
+            """
+            INSERT INTO campaigns (
+                id,
+                name,
+                subject,
+                body,
+                sender_email,
+                recipient_count,
+                speed_setting,
+                status,
+                created_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                campaign_id,
+                name or "Migrated Campaign",
+                subject,
+                body,
+                "",
+                0,
+                "normal",
+                legacy_status,
+                row["created_at"],
+            ),
+        )
+
+        migrated_campaigns += 1
+
+        raw_recipients = row["recipients"]
+
+        if not raw_recipients:
+            continue
+
+        try:
+            recipients = json.loads(
+                raw_recipients
+            )
+
+        except (
+            TypeError,
+            ValueError,
+            json.JSONDecodeError,
+        ):
+            print(
+                "Could not parse legacy recipients "
+                f"for campaign {row['id']}."
+            )
+            continue
+
+        if not isinstance(
+            recipients,
+            list,
+        ):
+            continue
+
+        for recipient in recipients:
+
+            if not isinstance(
+                recipient,
+                dict,
+            ):
+                continue
+
+            email = str(
+                recipient.get(
+                    "email",
+                    "",
+                )
+                or ""
+            ).strip()
+
+            if not email:
+                continue
+
+            recipient_id = str(
+                uuid.uuid4()
+            )
+
+            name = str(
+                recipient.get(
+                    "name",
+                    "",
+                )
+                or ""
+            ).strip()
+
+            personalization_data = (
+                recipient.get(
+                    "personalization_data"
+                )
+            )
+
+            if isinstance(
+                personalization_data,
+                dict,
+            ):
+                personalization_data = json.dumps(
+                    personalization_data
+                )
+
+            elif personalization_data is not None:
+                personalization_data = str(
+                    personalization_data
+                )
+
+            conn.execute(
+                """
+                INSERT INTO campaign_recipients (
+                    id,
+                    campaign_id,
+                    email,
+                    name,
+                    personalization_data,
+                    status
+                )
+                VALUES (?, ?, ?, ?, ?, 'pending')
+                """,
+                (
+                    recipient_id,
+                    campaign_id,
+                    email,
+                    name,
+                    personalization_data,
+                ),
+            )
+
+            migrated_recipients += 1
+
+        conn.execute(
+            """
+            UPDATE campaigns
+            SET recipient_count = (
+                SELECT COUNT(*)
+                FROM campaign_recipients
+                WHERE campaign_id = ?
+            )
+            WHERE id = ?
+            """,
+            (
+                campaign_id,
+                campaign_id,
+            ),
+        )
+
+    conn.commit()
+
+    print(
+        "Campaign migration complete."
+    )
+
+    print(
+        f"Migrated campaigns: {migrated_campaigns}"
+    )
+
+    print(
+        f"Migrated recipients: {migrated_recipients}"
+    )
+
+    print(
+        f"Legacy backup table: {backup_name}"
+    )
+
+
+# ============================================================
+# INITIALIZATION
+# ============================================================
 
 def init_campaign_db() -> None:
     """Create campaign tables and indexes."""
@@ -51,6 +448,11 @@ def init_campaign_db() -> None:
     conn = get_connection()
 
     try:
+
+        _migrate_legacy_campaigns(
+            conn
+        )
+
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS campaigns (
@@ -149,6 +551,10 @@ def init_campaign_db() -> None:
         conn.close()
 
 
+# ============================================================
+# CAMPAIGNS
+# ============================================================
+
 def create_campaign(
     campaign_id: str,
     name: str,
@@ -159,7 +565,7 @@ def create_campaign(
     speed_setting: str = "normal",
     scheduled_at: Optional[str] = None,
 ) -> bool:
-    """Create a new campaign in draft status."""
+    """Create a campaign in draft or scheduled state."""
 
     if not campaign_id:
         return False
@@ -173,11 +579,29 @@ def create_campaign(
     if recipient_count < 0:
         return False
 
+    speed = (
+        speed_setting or "normal"
+    ).lower()
+
+    if speed not in {
+        "slow",
+        "normal",
+        "fast",
+    }:
+        speed = "normal"
+
+    status = (
+        "scheduled"
+        if scheduled_at
+        else "draft"
+    )
+
     init_campaign_db()
 
     conn = get_connection()
 
     try:
+
         conn.execute(
             """
             INSERT INTO campaigns (
@@ -191,7 +615,7 @@ def create_campaign(
                 scheduled_at,
                 status
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'draft')
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 campaign_id,
@@ -200,8 +624,9 @@ def create_campaign(
                 body,
                 sender_email,
                 recipient_count,
-                speed_setting or "normal",
+                speed,
                 scheduled_at,
+                status,
             ),
         )
 
@@ -210,94 +635,19 @@ def create_campaign(
         return True
 
     except sqlite3.IntegrityError as exc:
+
         print(
             f"Campaign creation failed: {exc}"
         )
+
         return False
 
     except Exception as exc:
+
         print(
             f"Error creating campaign: {exc}"
         )
-        return False
 
-    finally:
-        conn.close()
-
-
-def add_campaign_recipient(
-    recipient_id: str,
-    campaign_id: str,
-    email: str,
-    name: Optional[str] = None,
-    personalization_data: Optional[str] = None,
-) -> bool:
-    """Add a recipient to an existing campaign."""
-
-    if not recipient_id:
-        return False
-
-    if not campaign_id:
-        return False
-
-    if not email:
-        return False
-
-    init_campaign_db()
-
-    conn = get_connection()
-
-    try:
-        campaign = conn.execute(
-            """
-            SELECT id
-            FROM campaigns
-            WHERE id = ?
-            """,
-            (campaign_id,),
-        ).fetchone()
-
-        if not campaign:
-            print(
-                f"Campaign not found: {campaign_id}"
-            )
-            return False
-
-        conn.execute(
-            """
-            INSERT INTO campaign_recipients (
-                id,
-                campaign_id,
-                email,
-                name,
-                personalization_data,
-                status
-            )
-            VALUES (?, ?, ?, ?, ?, 'pending')
-            """,
-            (
-                recipient_id,
-                campaign_id,
-                email.strip(),
-                name,
-                personalization_data,
-            ),
-        )
-
-        conn.commit()
-
-        return True
-
-    except sqlite3.IntegrityError as exc:
-        print(
-            f"Error adding recipient: {exc}"
-        )
-        return False
-
-    except Exception as exc:
-        print(
-            f"Error adding recipient: {exc}"
-        )
         return False
 
     finally:
@@ -317,6 +667,7 @@ def get_campaign(
     conn = get_connection()
 
     try:
+
         row = conn.execute(
             """
             SELECT *
@@ -340,17 +691,19 @@ def get_campaigns(
     status: Optional[str] = None,
     limit: int = 50,
 ) -> List[dict]:
-    """Return campaigns, optionally filtered by status."""
-
-    init_campaign_db()
+    """Return campaigns."""
 
     if limit <= 0:
         return []
 
+    init_campaign_db()
+
     conn = get_connection()
 
     try:
+
         if status:
+
             rows = conn.execute(
                 """
                 SELECT *
@@ -366,6 +719,7 @@ def get_campaigns(
             ).fetchall()
 
         else:
+
             rows = conn.execute(
                 """
                 SELECT *
@@ -389,7 +743,7 @@ def update_campaign_status(
     campaign_id: str,
     status: str,
 ) -> bool:
-    """Update campaign status and relevant timestamps."""
+    """Update campaign status."""
 
     if not campaign_id or not status:
         return False
@@ -399,7 +753,9 @@ def update_campaign_status(
     conn = get_connection()
 
     try:
+
         if status == "started":
+
             cursor = conn.execute(
                 """
                 UPDATE campaigns
@@ -415,6 +771,7 @@ def update_campaign_status(
             )
 
         elif status == "completed":
+
             cursor = conn.execute(
                 """
                 UPDATE campaigns
@@ -430,6 +787,7 @@ def update_campaign_status(
             )
 
         else:
+
             cursor = conn.execute(
                 """
                 UPDATE campaigns
@@ -447,9 +805,117 @@ def update_campaign_status(
         return cursor.rowcount > 0
 
     except Exception as exc:
+
         print(
             f"Error updating campaign: {exc}"
         )
+
+        return False
+
+    finally:
+        conn.close()
+
+
+# ============================================================
+# RECIPIENTS
+# ============================================================
+
+def add_campaign_recipient(
+    recipient_id: str,
+    campaign_id: str,
+    email: str,
+    name: Optional[str] = None,
+    personalization_data: Optional[str] = None,
+) -> bool:
+    """Add one recipient to a campaign."""
+
+    if not recipient_id:
+        return False
+
+    if not campaign_id:
+        return False
+
+    if not email:
+        return False
+
+    init_campaign_db()
+
+    conn = get_connection()
+
+    try:
+
+        campaign = conn.execute(
+            """
+            SELECT id
+            FROM campaigns
+            WHERE id = ?
+            """,
+            (campaign_id,),
+        ).fetchone()
+
+        if not campaign:
+
+            print(
+                f"Campaign not found: {campaign_id}"
+            )
+
+            return False
+
+        conn.execute(
+            """
+            INSERT INTO campaign_recipients (
+                id,
+                campaign_id,
+                email,
+                name,
+                personalization_data,
+                status
+            )
+            VALUES (?, ?, ?, ?, ?, 'pending')
+            """,
+            (
+                recipient_id,
+                campaign_id,
+                email.strip(),
+                name,
+                personalization_data,
+            ),
+        )
+
+        conn.execute(
+            """
+            UPDATE campaigns
+            SET recipient_count = (
+                SELECT COUNT(*)
+                FROM campaign_recipients
+                WHERE campaign_id = ?
+            )
+            WHERE id = ?
+            """,
+            (
+                campaign_id,
+                campaign_id,
+            ),
+        )
+
+        conn.commit()
+
+        return True
+
+    except sqlite3.IntegrityError as exc:
+
+        print(
+            f"Error adding recipient: {exc}"
+        )
+
+        return False
+
+    except Exception as exc:
+
+        print(
+            f"Error adding recipient: {exc}"
+        )
+
         return False
 
     finally:
@@ -470,7 +936,9 @@ def get_campaign_recipients(
     conn = get_connection()
 
     try:
+
         if status:
+
             rows = conn.execute(
                 """
                 SELECT *
@@ -487,6 +955,7 @@ def get_campaign_recipients(
             ).fetchall()
 
         else:
+
             rows = conn.execute(
                 """
                 SELECT *
@@ -511,7 +980,7 @@ def update_recipient_status(
     status: str,
     error_message: Optional[str] = None,
 ) -> bool:
-    """Update the status of a campaign recipient."""
+    """Update one recipient status."""
 
     if not recipient_id or not status:
         return False
@@ -521,7 +990,9 @@ def update_recipient_status(
     conn = get_connection()
 
     try:
+
         if status == "sent":
+
             cursor = conn.execute(
                 """
                 UPDATE campaign_recipients
@@ -538,6 +1009,7 @@ def update_recipient_status(
             )
 
         elif status == "failed":
+
             cursor = conn.execute(
                 """
                 UPDATE campaign_recipients
@@ -554,11 +1026,11 @@ def update_recipient_status(
             )
 
         else:
+
             cursor = conn.execute(
                 """
                 UPDATE campaign_recipients
-                SET
-                    status = ?
+                SET status = ?
                 WHERE id = ?
                 """,
                 (
@@ -572,21 +1044,28 @@ def update_recipient_status(
         return cursor.rowcount > 0
 
     except Exception as exc:
+
         print(
             f"Error updating recipient: {exc}"
         )
+
         return False
 
     finally:
         conn.close()
 
 
+# ============================================================
+# STATISTICS
+# ============================================================
+
 def get_campaign_stats(
     campaign_id: str,
 ) -> dict:
-    """Return recipient statistics for a campaign."""
+    """Return campaign recipient statistics."""
 
     if not campaign_id:
+
         return {
             "total": 0,
             "sent": 0,
@@ -599,47 +1078,48 @@ def get_campaign_stats(
     conn = get_connection()
 
     try:
+
         total = conn.execute(
             """
-            SELECT COUNT(*) AS cnt
+            SELECT COUNT(*) AS count
             FROM campaign_recipients
             WHERE campaign_id = ?
             """,
             (campaign_id,),
-        ).fetchone()["cnt"]
+        ).fetchone()["count"]
 
         sent = conn.execute(
             """
-            SELECT COUNT(*) AS cnt
+            SELECT COUNT(*) AS count
             FROM campaign_recipients
             WHERE
                 campaign_id = ?
                 AND status = 'sent'
             """,
             (campaign_id,),
-        ).fetchone()["cnt"]
+        ).fetchone()["count"]
 
         failed = conn.execute(
             """
-            SELECT COUNT(*) AS cnt
+            SELECT COUNT(*) AS count
             FROM campaign_recipients
             WHERE
                 campaign_id = ?
                 AND status = 'failed'
             """,
             (campaign_id,),
-        ).fetchone()["cnt"]
+        ).fetchone()["count"]
 
         pending = conn.execute(
             """
-            SELECT COUNT(*) AS cnt
+            SELECT COUNT(*) AS count
             FROM campaign_recipients
             WHERE
                 campaign_id = ?
                 AND status = 'pending'
             """,
             (campaign_id,),
-        ).fetchone()["cnt"]
+        ).fetchone()["count"]
 
         return {
             "total": total,
@@ -652,13 +1132,63 @@ def get_campaign_stats(
         conn.close()
 
 
+def update_campaign_recipient_count(
+    campaign_id: str,
+) -> bool:
+    """Synchronize recipient_count with actual recipients."""
+
+    if not campaign_id:
+        return False
+
+    init_campaign_db()
+
+    conn = get_connection()
+
+    try:
+
+        cursor = conn.execute(
+            """
+            UPDATE campaigns
+            SET recipient_count = (
+                SELECT COUNT(*)
+                FROM campaign_recipients
+                WHERE campaign_id = ?
+            )
+            WHERE id = ?
+            """,
+            (
+                campaign_id,
+                campaign_id,
+            ),
+        )
+
+        conn.commit()
+
+        return cursor.rowcount > 0
+
+    except Exception as exc:
+
+        print(
+            f"Error updating recipient count: {exc}"
+        )
+
+        return False
+
+    finally:
+        conn.close()
+
+
+# ============================================================
+# LOGGING
+# ============================================================
+
 def add_campaign_log(
     log_id: str,
     campaign_id: str,
     event_type: str,
     message: str,
 ) -> bool:
-    """Add an event to the campaign log."""
+    """Add one campaign event to the log."""
 
     if not log_id or not campaign_id:
         return False
@@ -668,6 +1198,7 @@ def add_campaign_log(
     conn = get_connection()
 
     try:
+
         conn.execute(
             """
             INSERT INTO campaign_logs (
@@ -691,9 +1222,11 @@ def add_campaign_log(
         return True
 
     except Exception as exc:
+
         print(
             f"Error adding campaign log: {exc}"
         )
+
         return False
 
     finally:
@@ -704,7 +1237,7 @@ def get_campaign_logs(
     campaign_id: str,
     limit: int = 100,
 ) -> List[dict]:
-    """Return recent logs for a campaign."""
+    """Return recent campaign logs."""
 
     if not campaign_id or limit <= 0:
         return []
@@ -714,6 +1247,7 @@ def get_campaign_logs(
     conn = get_connection()
 
     try:
+
         rows = conn.execute(
             """
             SELECT *
@@ -737,50 +1271,12 @@ def get_campaign_logs(
         conn.close()
 
 
-def update_campaign_recipient_count(
-    campaign_id: str,
-) -> bool:
-    """Synchronize the campaign recipient_count field."""
-
-    if not campaign_id:
-        return False
-
-    init_campaign_db()
-
-    conn = get_connection()
-
-    try:
-        cursor = conn.execute(
-            """
-            UPDATE campaigns
-            SET recipient_count = (
-                SELECT COUNT(*)
-                FROM campaign_recipients
-                WHERE campaign_id = ?
-            )
-            WHERE id = ?
-            """,
-            (
-                campaign_id,
-                campaign_id,
-            ),
-        )
-
-        conn.commit()
-
-        return cursor.rowcount > 0
-
-    except Exception as exc:
-        print(
-            f"Error updating recipient count: {exc}"
-        )
-        return False
-
-    finally:
-        conn.close()
-
+# ============================================================
+# MAIN
+# ============================================================
 
 if __name__ == "__main__":
+
     init_campaign_db()
 
     print(
