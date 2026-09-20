@@ -62,19 +62,34 @@ class SmartEmailAgent:
 
         if any(
             word in text
-            for word in ("sunt", "este", "pentru", "care")
+            for word in (
+                "sunt",
+                "este",
+                "pentru",
+                "care",
+            )
         ):
             return "ro"
 
         if any(
             word in text
-            for word in ("ist", "haben", "können", "bitte")
+            for word in (
+                "ist",
+                "haben",
+                "können",
+                "bitte",
+            )
         ):
             return "de"
 
         if any(
             word in text
-            for word in ("это", "что", "как", "для")
+            for word in (
+                "это",
+                "что",
+                "как",
+                "для",
+            )
         ):
             return "ru"
 
@@ -107,14 +122,14 @@ class SmartEmailAgent:
 
         return max(
             scores,
-            key=scores.get
+            key=scores.get,
         )
 
     def determine_urgency(
         self,
         subject,
         body,
-        category
+        category,
     ):
         text = f"{subject} {body}".lower()
 
@@ -150,18 +165,25 @@ class SmartEmailAgent:
         return "low"
 
     def process_email(self, email):
-        subject = email.get("subject", "")
-        body = email.get("body", "")
+        subject = email.get(
+            "subject",
+            "",
+        )
+
+        body = email.get(
+            "body",
+            "",
+        )
 
         category = self.categorize_email(
             subject,
-            body
+            body,
         )
 
         urgency = self.determine_urgency(
             subject,
             body,
-            category
+            category,
         )
 
         should_reply = (
@@ -186,7 +208,7 @@ class SmartEmailAgent:
     def update_email_db(
         self,
         message_id,
-        decision
+        decision,
     ):
         if decision["should_auto_reply"]:
             action = "auto_reply"
@@ -196,6 +218,15 @@ class SmartEmailAgent:
 
         else:
             action = "human_review"
+
+        requires_human = int(
+            action == "human_review"
+        )
+
+        if action == "human_review":
+            human_review_status = "pending"
+        else:
+            human_review_status = None
 
         conn = get_connection()
 
@@ -208,7 +239,8 @@ class SmartEmailAgent:
                 decision_reason = ?,
                 decision_urgency = ?,
                 decision_intent = ?,
-                requires_human = ?
+                requires_human = ?,
+                human_review_status = ?
             WHERE message_id = ?
             """,
             (
@@ -216,7 +248,8 @@ class SmartEmailAgent:
                 f"Category: {decision['category']}",
                 decision["urgency"],
                 decision["category"],
-                int(action == "human_review"),
+                requires_human,
+                human_review_status,
                 message_id,
             ),
         )
@@ -267,7 +300,7 @@ def main():
 
         agent.update_email_db(
             message_id,
-            decision
+            decision,
         )
 
         print(
@@ -275,7 +308,8 @@ def main():
             f"{subject[:50]} | "
             f"{decision['category']} / "
             f"{decision['urgency']} / "
-            f"auto_reply={decision['should_auto_reply']}"
+            f"auto_reply="
+            f"{decision['should_auto_reply']}"
         )
 
 
