@@ -228,13 +228,15 @@ def _pipeline():
         # 4. Urgent email handling
         [
             PYTHON,
-            "src/urgent_handler.py"
+            "-m",
+            "src.urgent_handler"
         ],
 
         # 5. Send automatic replies
         [
             PYTHON,
-            "src/gmail_reply_sender.py"
+            "-m",
+            "src.gmail_reply_sender"
         ],
     ]
 
