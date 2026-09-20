@@ -1,62 +1,285 @@
 """Send urgent email notifications via Telegram."""
+
+import html
+import json
 import os
-import requests
-from src.email_database import get_connection
+from urllib import error, request
+
+from src.email_database import (
+    get_connection,
+    init_email_db,
+)
 
 
-def send_telegram_notification(title, message):
-    """Send notification via Telegram Bot."""
-    token = os.environ.get("TELEGRAM_BOT_TOKEN")
-    chat_id = os.environ.get("TELEGRAM_CHAT_ID")
-    
+TELEGRAM_API_BASE = (
+    "https://api.telegram.org/bot"
+)
+
+
+def send_telegram_notification(
+    title: str,
+    message: str,
+) -> bool:
+    """Send a notification through the Telegram Bot API."""
+
+    token = os.environ.get(
+        "TELEGRAM_BOT_TOKEN"
+    )
+
+    chat_id = os.environ.get(
+        "TELEGRAM_CHAT_ID"
+    )
+
     if not token or not chat_id:
-        print("❌ Telegram credentials not set")
+        print(
+            "Telegram credentials not set."
+        )
         return False
-    
+
+    url = (
+        f"{TELEGRAM_API_BASE}"
+        f"{token}/sendMessage"
+    )
+
+    payload = {
+        "chat_id": chat_id,
+        "text": (
+            f"<b>{title}</b>\n\n"
+            f"{message}"
+        ),
+        "parse_mode": "HTML",
+        "disable_web_page_preview": True,
+    }
+
     try:
-        url = f"https://api.telegram.org/bot{token}/sendMessage"
-        text = f"<b>{title}</b>\n\n{message}"
-        
-        response = requests.post(url, json={
-            "chat_id": chat_id,
-            "text": text,
-            "parse_mode": "HTML"
-        })
-        
-        return response.status_code == 200
+        data = json.dumps(
+            payload
+        ).encode("utf-8")
+
+        http_request = request.Request(
+            url,
+            data=data,
+            headers={
+                "Content-Type": (
+                    "application/json"
+                )
+            },
+            method="POST",
+        )
+
+        with request.urlopen(
+            http_request,
+            timeout=15,
+        ) as response:
+
+            response_body = (
+                response.read()
+                .decode("utf-8")
+            )
+
+            if response.status != 200:
+                print(
+                    "Telegram API returned "
+                    f"HTTP {response.status}"
+                )
+                return False
+
+            try:
+                result = json.loads(
+                    response_body
+                )
+            except json.JSONDecodeError:
+                print(
+                    "Telegram returned "
+                    "invalid JSON."
+                )
+                return False
+
+            if not result.get(
+                "ok",
+                False,
+            ):
+                print(
+                    "Telegram API rejected "
+                    "the notification: "
+                    f"{result}"
+                )
+                return False
+
+            return True
+
+    except error.HTTPError as exc:
+        try:
+            error_body = (
+                exc.read()
+                .decode("utf-8")
+            )
+        except Exception:
+            error_body = ""
+
+        print(
+            "Telegram HTTP error "
+            f"{exc.code}: {error_body}"
+        )
+
+        return False
+
+    except error.URLError as exc:
+        print(
+            "Telegram connection failed: "
+            f"{exc.reason}"
+        )
+        return False
+
     except Exception as exc:
-        print(f"❌ Telegram notification failed: {exc}")
+        print(
+            "Telegram notification failed: "
+            f"{exc}"
+        )
         return False
 
 
-def check_and_notify():
-    """Check for urgent emails and send Telegram notifications."""
+def check_and_notify() -> int:
+    """
+    Find urgent emails waiting for human review
+    and send Telegram notifications.
+    """
+
+    init_email_db()
+
     conn = get_connection()
-    rows = conn.execute("""
-        SELECT message_id, sender, subject FROM emails
-        WHERE decision_urgency = 'high' AND decision_action = 'human_review'
-          AND status = 'processed' AND urgent_notified_at IS NULL
-        ORDER BY created_at DESC LIMIT 20
-    """).fetchall()
-    conn.close()
-    
+
+    try:
+        rows = conn.execute(
+            """
+            SELECT
+                message_id,
+                sender,
+                subject
+            FROM emails
+            WHERE
+                decision_urgency = 'high'
+                AND decision_action = 'human_review'
+                AND status = 'processed'
+                AND urgent_notified_at IS NULL
+            ORDER BY created_at DESC
+            LIMIT 20
+            """
+        ).fetchall()
+
+    finally:
+        conn.close()
+
+    if not rows:
+        print(
+            "No urgent email notifications pending."
+        )
+        return 0
+
+    print(
+        f"Found {len(rows)} urgent "
+        "email notification(s)."
+    )
+
     sent = 0
-    for message_id, sender, subject in rows:
-        title = f"🚨 URGENT EMAIL"
-        message = f"<b>From:</b> {sender}\n<b>Subject:</b> {subject}\n\n<i>Needs immediate attention</i>"
-        
-        if send_telegram_notification(title, message):
-            conn = get_connection()
-            conn.execute(
-                "UPDATE emails SET urgent_notified_at = CURRENT_TIMESTAMP WHERE message_id = ?", 
-                (message_id,)
+
+    for row in rows:
+        message_id = row["message_id"]
+
+        sender = (
+            row["sender"]
+            or "(unknown sender)"
+        )
+
+        subject = (
+            row["subject"]
+            or "(no subject)"
+        )
+
+        # --------------------------------------------------------------
+        # ESCAPE EMAIL CONTENT
+        # --------------------------------------------------------------
+
+        safe_sender = html.escape(
+            str(sender)
+        )
+
+        safe_subject = html.escape(
+            str(subject)
+        )
+
+        title = "🚨 URGENT EMAIL"
+
+        message = (
+            f"<b>From:</b> "
+            f"{safe_sender}\n"
+            f"<b>Subject:</b> "
+            f"{safe_subject}\n\n"
+            "<i>Needs immediate attention</i>"
+        )
+
+        print(
+            "Sending urgent notification: "
+            f"{subject} | {sender}"
+        )
+
+        if not send_telegram_notification(
+            title,
+            message,
+        ):
+            print(
+                "Notification failed for "
+                f"{message_id}. "
+                "It will remain pending."
             )
+            continue
+
+        # --------------------------------------------------------------
+        # MARK AS NOTIFIED ONLY AFTER SUCCESS
+        # --------------------------------------------------------------
+
+        conn = get_connection()
+
+        try:
+            cursor = conn.execute(
+                """
+                UPDATE emails
+                SET urgent_notified_at =
+                    CURRENT_TIMESTAMP
+                WHERE
+                    message_id = ?
+                    AND urgent_notified_at IS NULL
+                """,
+                (message_id,),
+            )
+
             conn.commit()
+
+            if cursor.rowcount > 0:
+                sent += 1
+
+                print(
+                    "Urgent notification sent "
+                    f"for {message_id}."
+                )
+
+        finally:
             conn.close()
-            sent += 1
-    
+
+    print(
+        f"Urgent notifications sent: {sent}"
+    )
+
     return sent
 
 
+def main() -> int:
+    """Run the urgent notification check."""
+
+    return check_and_notify()
+
+
 if __name__ == "__main__":
-    print(f"Urgent notifications sent: {check_and_notify()}")
+    raise SystemExit(
+        main()
+    )
