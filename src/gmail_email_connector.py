@@ -5,6 +5,7 @@ import base64
 import html as html_lib
 import re
 from datetime import datetime, timezone
+from email.mime.text import MIMEText
 from email.utils import parsedate_to_datetime
 
 from google.auth.transport.requests import Request
@@ -24,27 +25,48 @@ class GmailEmailConnector:
     ]
 
     def __init__(self, credentials_path: str = None):
-        """Initialize Gmail connector - lazy load service on first use."""
+        """Initialize Gmail connector."""
 
-        # Gmail OAuth credentials
-        if os.getenv("GMAIL_CREDENTIALS_JSON"):
+        # --------------------------------------------------------------
+        # GMAIL OAUTH CREDENTIALS
+        # --------------------------------------------------------------
+
+        credentials_json = os.getenv("GMAIL_CREDENTIALS_JSON")
+
+        if credentials_json:
             self.credentials_path = "/tmp/gmail_oauth_credentials.json"
 
-            with open(self.credentials_path, "w") as f:
-                f.write(os.getenv("GMAIL_CREDENTIALS_JSON"))
+            with open(
+                self.credentials_path,
+                "w",
+                encoding="utf-8"
+            ) as f:
+                f.write(credentials_json)
 
         else:
-            self.credentials_path = credentials_path or os.getenv(
-                "GMAIL_CREDENTIALS_PATH",
-                "gmail_oauth_credentials.json"
+            self.credentials_path = (
+                credentials_path
+                or os.getenv(
+                    "GMAIL_CREDENTIALS_PATH",
+                    "gmail_oauth_credentials.json"
+                )
             )
 
-        # Gmail OAuth token
-        if os.getenv("GMAIL_TOKEN_JSON"):
+        # --------------------------------------------------------------
+        # GMAIL OAUTH TOKEN
+        # --------------------------------------------------------------
+
+        token_json = os.getenv("GMAIL_TOKEN_JSON")
+
+        if token_json:
             self.token_path = "/tmp/gmail_token.json"
 
-            with open(self.token_path, "w") as f:
-                f.write(os.getenv("GMAIL_TOKEN_JSON"))
+            with open(
+                self.token_path,
+                "w",
+                encoding="utf-8"
+            ) as f:
+                f.write(token_json)
 
         else:
             self.token_path = os.getenv(
@@ -56,6 +78,10 @@ class GmailEmailConnector:
             )
 
         self._service = None
+
+    # ------------------------------------------------------------------
+    # AUTHENTICATION
+    # ------------------------------------------------------------------
 
     @property
     def service(self):
@@ -71,84 +97,150 @@ class GmailEmailConnector:
 
         if not os.path.exists(self.credentials_path):
             raise FileNotFoundError(
-                f"Credentials file not found: {self.credentials_path}"
+                f"Gmail credentials file not found: "
+                f"{self.credentials_path}"
+            )
+
+        if not os.path.exists(self.token_path):
+            raise FileNotFoundError(
+                f"Gmail token file not found: "
+                f"{self.token_path}. "
+                f"Set GMAIL_TOKEN_JSON or GMAIL_TOKEN_PATH."
             )
 
         creds = None
 
-        # Load existing token
-        if os.path.exists(self.token_path):
+        # --------------------------------------------------------------
+        # LOAD EXISTING TOKEN
+        # --------------------------------------------------------------
+
+        try:
+            creds = UserCredentials.from_authorized_user_file(
+                self.token_path,
+                self.SCOPES
+            )
+
+        except Exception as e:
+            print(
+                f"Token load error: {e}"
+            )
+
+            creds = None
+
+        # --------------------------------------------------------------
+        # REFRESH TOKEN
+        # --------------------------------------------------------------
+
+        if creds and creds.expired and creds.refresh_token:
+
+            print(
+                "Refreshing Gmail OAuth token..."
+            )
+
             try:
-                creds = UserCredentials.from_authorized_user_file(
-                    self.token_path,
-                    self.SCOPES
-                )
-            except Exception as e:
-                print(f"Token load error: {e}")
-                creds = None
-
-        # Refresh or create authentication
-        if not creds or not creds.valid:
-
-            if creds and creds.expired and creds.refresh_token:
-                print("Refreshing Gmail OAuth token...")
                 creds.refresh(Request())
 
-            else:
-                print("Gmail OAuth token is missing or invalid.")
+            except Exception as e:
+                raise RuntimeError(
+                    f"Could not refresh Gmail OAuth token: {e}"
+                ) from e
 
-                flow = InstalledAppFlow.from_client_secrets_file(
-                    self.credentials_path,
-                    self.SCOPES
-                )
+        # --------------------------------------------------------------
+        # INVALID TOKEN
+        # --------------------------------------------------------------
 
-                creds = flow.run_local_server(
-                    port=0,
-                    open_browser=False
-                )
+        elif not creds or not creds.valid:
 
-            # Save refreshed/new token
-            token_dir = os.path.dirname(self.token_path)
+            raise RuntimeError(
+                "Gmail OAuth token is missing or invalid. "
+                "Please provide a valid GMAIL_TOKEN_JSON."
+            )
+
+        # --------------------------------------------------------------
+        # SAVE REFRESHED TOKEN
+        # --------------------------------------------------------------
+
+        try:
+            token_dir = os.path.dirname(
+                self.token_path
+            )
 
             if token_dir:
-                os.makedirs(token_dir, exist_ok=True)
+                os.makedirs(
+                    token_dir,
+                    exist_ok=True
+                )
 
-            with open(self.token_path, "w") as token:
-                token.write(creds.to_json())
+            with open(
+                self.token_path,
+                "w",
+                encoding="utf-8"
+            ) as token_file:
+
+                token_file.write(
+                    creds.to_json()
+                )
+
+        except Exception as e:
+            print(
+                f"Warning: could not save refreshed token: {e}"
+            )
+
+        # --------------------------------------------------------------
+        # BUILD GMAIL API SERVICE
+        # --------------------------------------------------------------
 
         self._service = build(
             "gmail",
             "v1",
-            credentials=creds
+            credentials=creds,
+            cache_discovery=False
         )
 
-        print("Gmail API connected successfully.")
+        print(
+            "Gmail API connected successfully."
+        )
 
     # ------------------------------------------------------------------
     # HELPERS
     # ------------------------------------------------------------------
 
     @staticmethod
-    def _get_header(headers, name: str) -> str:
+    def _get_header(
+        headers,
+        name: str
+    ) -> str:
         """Get a Gmail header case-insensitively."""
 
-        name = name.lower()
+        target = name.lower()
 
         for header in headers:
-            if header.get("name", "").lower() == name:
-                return header.get("value", "")
+
+            if header.get(
+                "name",
+                ""
+            ).lower() == target:
+
+                return header.get(
+                    "value",
+                    ""
+                )
 
         return ""
 
     @staticmethod
-    def _decode_body(data: str) -> str:
+    def _decode_body(
+        data: str
+    ) -> str:
         """Decode Gmail base64url body data."""
 
         if not data:
             return ""
 
         try:
-            padding = "=" * (-len(data) % 4)
+            padding = "=" * (
+                -len(data) % 4
+            )
 
             decoded = base64.urlsafe_b64decode(
                 data + padding
@@ -160,10 +252,17 @@ class GmailEmailConnector:
             )
 
         except Exception as e:
-            print(f"Body decode error: {e}")
+
+            print(
+                f"Body decode error: {e}"
+            )
+
             return ""
 
-    def _extract_body_and_attachments(self, payload):
+    def _extract_body_and_attachments(
+        self,
+        payload
+    ):
         """
         Extract plain text / HTML body and attachment names
         from a Gmail MIME payload.
@@ -174,39 +273,78 @@ class GmailEmailConnector:
         attachments = []
 
         def walk(part):
-            mime_type = part.get("mimeType", "")
-            filename = part.get("filename", "")
+
+            mime_type = part.get(
+                "mimeType",
+                ""
+            )
+
+            filename = part.get(
+                "filename",
+                ""
+            )
 
             if filename:
-                attachments.append(filename)
+                attachments.append(
+                    filename
+                )
 
-            body = part.get("body", {}) or {}
-            data = body.get("data")
+            body = part.get(
+                "body",
+                {}
+            ) or {}
+
+            data = body.get(
+                "data"
+            )
 
             if data:
-                decoded = self._decode_body(data)
+
+                decoded = self._decode_body(
+                    data
+                )
 
                 if mime_type == "text/plain":
-                    plain_parts.append(decoded)
+
+                    plain_parts.append(
+                        decoded
+                    )
 
                 elif mime_type == "text/html":
-                    html_parts.append(decoded)
 
-            for child in part.get("parts", []) or []:
+                    html_parts.append(
+                        decoded
+                    )
+
+            for child in (
+                part.get(
+                    "parts",
+                    []
+                ) or []
+            ):
+
                 walk(child)
 
         walk(payload)
 
-        # Prefer plain text
+        # --------------------------------------------------------------
+        # PLAIN TEXT
+        # --------------------------------------------------------------
+
         if plain_parts:
+
             body_text = "\n\n".join(
                 part.strip()
                 for part in plain_parts
                 if part.strip()
             )
 
-        # Fallback to HTML
+        # --------------------------------------------------------------
+        # HTML FALLBACK
+        # --------------------------------------------------------------
+
         elif html_parts:
+
             html_text = "\n\n".join(
                 part.strip()
                 for part in html_parts
@@ -219,7 +357,9 @@ class GmailEmailConnector:
                 html_text
             )
 
-            body_text = html_lib.unescape(body_text)
+            body_text = html_lib.unescape(
+                body_text
+            )
 
             body_text = re.sub(
                 r"\s+",
@@ -228,12 +368,13 @@ class GmailEmailConnector:
             ).strip()
 
         else:
+
             body_text = ""
 
         return body_text, attachments
 
     # ------------------------------------------------------------------
-    # SEND
+    # SEND REPLY
     # ------------------------------------------------------------------
 
     def send_reply(
@@ -245,17 +386,25 @@ class GmailEmailConnector:
         """Send a reply to an existing Gmail message."""
 
         try:
-            # Get original Gmail message
-            message = self.service.users().messages().get(
-                userId="me",
-                id=message_id,
-                format="full"
-            ).execute()
 
-            headers = message.get(
+            message = (
+                self.service
+                .users()
+                .messages()
+                .get(
+                    userId="me",
+                    id=message_id,
+                    format="full"
+                )
+                .execute()
+            )
+
+            payload = message.get(
                 "payload",
                 {}
-            ).get(
+            )
+
+            headers = payload.get(
                 "headers",
                 []
             )
@@ -276,16 +425,34 @@ class GmailEmailConnector:
             )
 
             if not from_email:
-                print("Could not determine original sender.")
+
+                print(
+                    "Could not determine original sender."
+                )
+
                 return None
 
-            reply_subject = subject or original_subject
+            reply_subject = (
+                subject
+                or original_subject
+                or "Re:"
+            )
 
-            if reply_subject and not reply_subject.lower().startswith("re:"):
-                reply_subject = f"Re: {reply_subject}"
+            if (
+                reply_subject
+                and not reply_subject.lower().startswith("re:")
+            ):
+
+                reply_subject = (
+                    f"Re: {reply_subject}"
+                )
+
+            # ----------------------------------------------------------
+            # CREATE EMAIL
+            # ----------------------------------------------------------
 
             msg = MIMEText(
-                reply_text,
+                reply_text or "",
                 "plain",
                 "utf-8"
             )
@@ -293,10 +460,19 @@ class GmailEmailConnector:
             msg["To"] = from_email
             msg["Subject"] = reply_subject
 
-            # Correct RFC email threading headers
+            # ----------------------------------------------------------
+            # RFC THREADING
+            # ----------------------------------------------------------
+
             if original_message_id:
-                msg["In-Reply-To"] = original_message_id
-                msg["References"] = original_message_id
+
+                msg["In-Reply-To"] = (
+                    original_message_id
+                )
+
+                msg["References"] = (
+                    original_message_id
+                )
 
             raw = base64.urlsafe_b64encode(
                 msg.as_bytes()
@@ -306,28 +482,53 @@ class GmailEmailConnector:
                 "raw": raw
             }
 
-            # Keep reply inside the same Gmail thread
-            thread_id = message.get("threadId")
+            # ----------------------------------------------------------
+            # KEEP SAME GMAIL THREAD
+            # ----------------------------------------------------------
+
+            thread_id = message.get(
+                "threadId"
+            )
 
             if thread_id:
-                body["threadId"] = thread_id
 
-            sent_message = self.service.users().messages().send(
-                userId="me",
-                body=body
-            ).execute()
+                body["threadId"] = (
+                    thread_id
+                )
 
-            sent_id = sent_message.get("id")
+            sent_message = (
+                self.service
+                .users()
+                .messages()
+                .send(
+                    userId="me",
+                    body=body
+                )
+                .execute()
+            )
+
+            sent_id = sent_message.get(
+                "id"
+            )
 
             print(
-                f"Reply sent successfully. Gmail message ID: {sent_id}"
+                "Reply sent successfully. "
+                f"Gmail message ID: {sent_id}"
             )
 
             return sent_id
 
         except Exception as e:
-            print(f"Error sending reply: {e}")
+
+            print(
+                f"Error sending reply: {e}"
+            )
+
             return None
+
+    # ------------------------------------------------------------------
+    # SEND NORMAL EMAIL
+    # ------------------------------------------------------------------
 
     def send_email(
         self,
@@ -339,14 +540,15 @@ class GmailEmailConnector:
         """Send a normal email."""
 
         try:
+
             msg = MIMEText(
-                body,
+                body or "",
                 "plain",
                 "utf-8"
             )
 
             msg["To"] = to_email
-            msg["Subject"] = subject
+            msg["Subject"] = subject or ""
 
             if sender_email:
                 msg["From"] = sender_email
@@ -355,17 +557,36 @@ class GmailEmailConnector:
                 msg.as_bytes()
             ).decode()
 
-            sent_message = self.service.users().messages().send(
-                userId="me",
-                body={
-                    "raw": raw
-                }
-            ).execute()
+            sent_message = (
+                self.service
+                .users()
+                .messages()
+                .send(
+                    userId="me",
+                    body={
+                        "raw": raw
+                    }
+                )
+                .execute()
+            )
 
-            return sent_message.get("id")
+            sent_id = sent_message.get(
+                "id"
+            )
+
+            print(
+                f"Email sent successfully. "
+                f"Gmail message ID: {sent_id}"
+            )
+
+            return sent_id
 
         except Exception as e:
-            print(f"Error sending email: {e}")
+
+            print(
+                f"Error sending email: {e}"
+            )
+
             return None
 
     # ------------------------------------------------------------------
@@ -380,13 +601,20 @@ class GmailEmailConnector:
         """Fetch raw emails from Gmail."""
 
         try:
-            results = self.service.users().messages().list(
-                userId="me",
-                q=query or "",
-                maxResults=max_results
-            ).execute()
 
-            messages = results.get(
+            response = (
+                self.service
+                .users()
+                .messages()
+                .list(
+                    userId="me",
+                    q=query or "",
+                    maxResults=max_results
+                )
+                .execute()
+            )
+
+            messages = response.get(
                 "messages",
                 []
             )
@@ -395,18 +623,37 @@ class GmailEmailConnector:
 
             for msg in messages:
 
-                email_data = self.service.users().messages().get(
-                    userId="me",
-                    id=msg["id"],
-                    format="full"
-                ).execute()
+                message_id = msg.get(
+                    "id"
+                )
 
-                emails.append(email_data)
+                if not message_id:
+                    continue
+
+                email_data = (
+                    self.service
+                    .users()
+                    .messages()
+                    .get(
+                        userId="me",
+                        id=message_id,
+                        format="full"
+                    )
+                    .execute()
+                )
+
+                emails.append(
+                    email_data
+                )
 
             return emails
 
         except Exception as e:
-            print(f"Error fetching emails: {e}")
+
+            print(
+                f"Error fetching emails: {e}"
+            )
+
             raise
 
     # ------------------------------------------------------------------
@@ -420,15 +667,18 @@ class GmailEmailConnector:
     ) -> int:
         """
         Fetch Gmail messages and save them into the local email database.
-
-        This is the missing step that connects Gmail with the agent.
         """
 
         print(
-            f"Syncing Gmail messages. "
-            f"Query='{query}', max_results={max_results}"
+            "Starting Gmail -> database sync."
         )
 
+        print(
+            f"Query='{query}', "
+            f"max_results={max_results}"
+        )
+
+        # Make sure database exists.
         init_email_db()
 
         gmail_messages = self.get_emails(
@@ -441,7 +691,10 @@ class GmailEmailConnector:
         for message in gmail_messages:
 
             try:
-                gmail_message_id = message.get("id")
+
+                gmail_message_id = message.get(
+                    "id"
+                )
 
                 if not gmail_message_id:
                     continue
@@ -487,34 +740,55 @@ class GmailEmailConnector:
                     )
                 )
 
-                # Gmail sometimes gives an empty body.
-                # Use snippet as a fallback.
+                # Gmail can occasionally return
+                # an empty body.
                 if not body:
+
                     body = message.get(
                         "snippet",
                         ""
                     )
 
-                # Parse Gmail date
+                # ------------------------------------------------------
+                # TIMESTAMP
+                # ------------------------------------------------------
+
                 timestamp = datetime.now(
                     timezone.utc
                 ).isoformat()
 
                 if date_header:
+
                     try:
-                        parsed_date = parsedate_to_datetime(
-                            date_header
+
+                        parsed_date = (
+                            parsedate_to_datetime(
+                                date_header
+                            )
                         )
 
                         if parsed_date.tzinfo is None:
-                            parsed_date = parsed_date.replace(
-                                tzinfo=timezone.utc
+
+                            parsed_date = (
+                                parsed_date.replace(
+                                    tzinfo=timezone.utc
+                                )
                             )
 
-                        timestamp = parsed_date.isoformat()
+                        timestamp = (
+                            parsed_date.isoformat()
+                        )
 
-                    except Exception:
-                        pass
+                    except Exception as e:
+
+                        print(
+                            "Date parsing failed: "
+                            f"{e}"
+                        )
+
+                # ------------------------------------------------------
+                # BUILD DATABASE MODEL
+                # ------------------------------------------------------
 
                 email = Email(
                     message_id=gmail_message_id,
@@ -527,6 +801,9 @@ class GmailEmailConnector:
                     attachments=attachments
                 )
 
+                # email_database.py uses INSERT OR IGNORE,
+                # so running sync repeatedly does not create
+                # duplicate Gmail messages.
                 save_email(
                     email,
                     status="new"
@@ -535,17 +812,23 @@ class GmailEmailConnector:
                 saved_count += 1
 
                 print(
-                    f"Imported: {sender} | {subject}"
+                    "Imported Gmail message: "
+                    f"{sender} | {subject}"
                 )
 
             except Exception as e:
+
                 print(
-                    f"Error processing Gmail message "
+                    "Error processing Gmail message "
                     f"{message.get('id')}: {e}"
                 )
 
+                # One broken email should not stop
+                # the rest of the synchronization.
+                continue
+
         print(
-            f"Gmail sync complete. "
+            "Gmail sync complete. "
             f"Fetched {len(gmail_messages)}, "
             f"processed {saved_count}."
         )
@@ -567,19 +850,23 @@ def main():
     """
 
     try:
+
         query = os.getenv(
             "GMAIL_QUERY",
             "in:inbox"
         )
 
         try:
+
             max_results = int(
                 os.getenv(
                     "GMAIL_MAX_RESULTS",
                     "25"
                 )
             )
+
         except ValueError:
+
             max_results = 25
 
         connector = GmailEmailConnector()
@@ -590,10 +877,12 @@ def main():
         )
 
         print(
-            f"SUCCESS: {count} Gmail messages processed."
+            "SUCCESS: "
+            f"{count} Gmail messages processed."
         )
 
     except Exception as e:
+
         print(
             f"GMAIL SYNC FAILED: {e}"
         )
