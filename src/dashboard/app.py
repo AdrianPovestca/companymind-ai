@@ -1,8 +1,11 @@
+import json
 import os
+import re
 import subprocess
 import sys
 import threading
 import time
+import uuid
 from pathlib import Path
 
 from flask import Flask, jsonify, render_template, request
@@ -11,6 +14,8 @@ from flask_cors import CORS
 from src.email_database import get_connection, init_email_db
 from src.gmail_reply_sender import send_replies
 from src.notifications import check_and_notify
+from src.campaign_database import init_campaign_db
+from src.campaign_sender import CampaignSender
 
 
 # ============================================================
@@ -55,7 +60,7 @@ def credentials_available():
     """
     Check whether Gmail credentials are available.
 
-    Supports both:
+    Supports:
     - Secret files
     - Environment variables containing JSON
     """
@@ -63,10 +68,37 @@ def credentials_available():
     credentials_json = os.environ.get("GMAIL_CREDENTIALS_JSON")
     token_json = os.environ.get("GMAIL_TOKEN_JSON")
 
-    credentials_ok = bool(credentials_json) or GMAIL_CREDENTIALS_PATH.is_file()
-    token_ok = bool(token_json) or GMAIL_TOKEN_PATH.is_file()
+    credentials_ok = (
+        bool(credentials_json)
+        or GMAIL_CREDENTIALS_PATH.is_file()
+    )
+
+    token_ok = (
+        bool(token_json)
+        or GMAIL_TOKEN_PATH.is_file()
+    )
 
     return credentials_ok, token_ok
+
+
+# ============================================================
+# DATABASE INITIALIZATION
+# ============================================================
+
+def initialize_databases():
+    """
+    Initialize both the email database and campaign database.
+    """
+
+    try:
+        init_email_db()
+    except Exception:
+        app.logger.exception("Email database initialization failed.")
+
+    try:
+        init_campaign_db()
+    except Exception:
+        app.logger.exception("Campaign database initialization failed.")
 
 
 # ============================================================
@@ -81,6 +113,13 @@ agent_state = {
     "last_output": None,
     "processes": [],
 }
+
+
+# ============================================================
+# CAMPAIGN STATE
+# ============================================================
+
+campaign_threads = {}
 
 
 # ============================================================
@@ -293,9 +332,7 @@ def start_agent():
         return jsonify(
             {
                 "ok": False,
-                "error": (
-                    "Gmail credentials are not available."
-                ),
+                "error": "Gmail credentials are not available.",
             }
         ), 400
 
@@ -303,9 +340,7 @@ def start_agent():
         return jsonify(
             {
                 "ok": False,
-                "error": (
-                    "Gmail token is not available."
-                ),
+                "error": "Gmail token is not available.",
             }
         ), 400
 
@@ -455,10 +490,8 @@ def pending_emails():
                 email_category,
                 created_at
             FROM emails
-            WHERE
-                status = 'processed'
-            ORDER BY
-                created_at DESC
+            WHERE status = 'processed'
+            ORDER BY created_at DESC
             LIMIT 100
             """
         ).fetchall()
@@ -636,9 +669,7 @@ def resolve_email(email_id):
 # EMAIL DETAILS
 # ============================================================
 
-@app.route(
-    "/api/email/<email_id>"
-)
+@app.route("/api/email/<email_id>")
 def email_details(email_id):
 
     try:
@@ -842,11 +873,6 @@ def process_emails():
 
     try:
 
-        thread = threading.Thread(
-            target=_pipeline,
-            daemon=True,
-        )
-
         if agent_state["running"]:
             return jsonify(
                 {
@@ -854,6 +880,11 @@ def process_emails():
                     "error": "Agent is already running.",
                 }
             ), 409
+
+        thread = threading.Thread(
+            target=_pipeline,
+            daemon=True,
+        )
 
         thread.start()
 
@@ -891,7 +922,6 @@ def trigger_jobs():
     try:
 
         notification_count = check_and_notify()
-
         reply_count = send_replies()
 
         return jsonify(
@@ -1106,7 +1136,88 @@ def history_stats():
 
 
 # ============================================================
-# CAMPAIGNS
+# CAMPAIGN HELPERS
+# ============================================================
+
+EMAIL_PATTERN = re.compile(
+    r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
+)
+
+
+def valid_email(email):
+    return bool(
+        EMAIL_PATTERN.match(
+            str(email).strip()
+        )
+    )
+
+
+def normalize_recipients(recipients):
+    """
+    Normalize recipient input.
+
+    Supported formats:
+
+    [
+        "email@example.com",
+        {
+            "email": "email@example.com",
+            "name": "John"
+        }
+    ]
+    """
+
+    normalized = []
+    seen = set()
+
+    for item in recipients:
+
+        if isinstance(item, str):
+
+            email = item.strip()
+            name = ""
+
+        elif isinstance(item, dict):
+
+            email = str(
+                item.get("email", "")
+            ).strip()
+
+            name = str(
+                item.get("name", "")
+            ).strip()
+
+        else:
+            continue
+
+        if not valid_email(email):
+            continue
+
+        key = email.lower()
+
+        if key in seen:
+            continue
+
+        seen.add(key)
+
+        personalization = {}
+
+        if name:
+            personalization["name"] = name
+
+        normalized.append(
+            {
+                "email": email,
+                "name": name,
+                "personalization_data": personalization,
+            }
+        )
+
+    return normalized
+
+
+# ============================================================
+# CAMPAIGNS - LIST
 # ============================================================
 
 @app.route("/api/campaigns")
@@ -1114,29 +1225,87 @@ def get_campaigns():
 
     try:
 
+        init_campaign_db()
+
         conn = get_connection()
 
-        try:
-            rows = conn.execute(
+        rows = conn.execute(
+            """
+            SELECT
+                id,
+                name,
+                subject,
+                body,
+                sender_email,
+                recipient_count,
+                speed_setting,
+                scheduled_at,
+                started_at,
+                completed_at,
+                status,
+                created_at
+            FROM campaigns
+            ORDER BY created_at DESC
+            """
+        ).fetchall()
+
+        campaigns_data = []
+
+        for row in rows:
+
+            campaign = dict(row)
+
+            campaign_id = campaign["id"]
+
+            stats = conn.execute(
                 """
-                SELECT *
-                FROM campaigns
-                ORDER BY
-                    created_at DESC
-                """
-            ).fetchall()
-        except Exception:
-            rows = []
+                SELECT
+                    COUNT(*) AS total,
+                    SUM(
+                        CASE
+                            WHEN status = 'sent'
+                            THEN 1
+                            ELSE 0
+                        END
+                    ) AS sent,
+                    SUM(
+                        CASE
+                            WHEN status = 'failed'
+                            THEN 1
+                            ELSE 0
+                        END
+                    ) AS failed,
+                    SUM(
+                        CASE
+                            WHEN status IN (
+                                'pending',
+                                'sending'
+                            )
+                            THEN 1
+                            ELSE 0
+                        END
+                    ) AS pending
+                FROM campaign_recipients
+                WHERE campaign_id = ?
+                """,
+                (campaign_id,),
+            ).fetchone()
+
+            campaign["stats"] = {
+                "total": stats["total"] or 0,
+                "sent": stats["sent"] or 0,
+                "failed": stats["failed"] or 0,
+                "pending": stats["pending"] or 0,
+            }
+
+            campaigns_data.append(campaign)
 
         conn.close()
 
         return jsonify(
             {
-                "campaigns": [
-                    dict(row)
-                    for row in rows
-                ],
-                "count": len(rows),
+                "campaigns": campaigns_data,
+                "count": len(campaigns_data),
             }
         )
 
@@ -1154,6 +1323,10 @@ def get_campaigns():
             }
         ), 500
 
+
+# ============================================================
+# CAMPAIGNS - CREATE
+# ============================================================
 
 @app.route(
     "/api/campaigns",
@@ -1177,10 +1350,26 @@ def create_campaign():
         data.get("body", "")
     )
 
+    sender_email = str(
+        data.get("sender_email", "")
+    ).strip()
+
+    speed_setting = str(
+        data.get("speed_setting", "normal")
+    ).strip().lower()
+
+    scheduled_at = data.get(
+        "scheduled_at"
+    )
+
     recipients = data.get(
         "recipients",
         [],
     )
+
+    # --------------------------------------------------------
+    # VALIDATION
+    # --------------------------------------------------------
 
     if not name:
         return jsonify(
@@ -1198,6 +1387,45 @@ def create_campaign():
             }
         ), 400
 
+    if not body.strip():
+        return jsonify(
+            {
+                "ok": False,
+                "error": "Campaign message is required.",
+            }
+        ), 400
+
+    if not sender_email:
+        return jsonify(
+            {
+                "ok": False,
+                "error": "Sender email is required.",
+            }
+        ), 400
+
+    if not valid_email(sender_email):
+        return jsonify(
+            {
+                "ok": False,
+                "error": "Sender email is not valid.",
+            }
+        ), 400
+
+    if speed_setting not in {
+        "slow",
+        "normal",
+        "fast",
+    }:
+        return jsonify(
+            {
+                "ok": False,
+                "error": (
+                    "Speed must be slow, normal, "
+                    "or fast."
+                ),
+            }
+        ), 400
+
     if not isinstance(
         recipients,
         list,
@@ -1209,57 +1437,100 @@ def create_campaign():
             }
         ), 400
 
+    normalized = normalize_recipients(
+        recipients
+    )
+
+    if not normalized:
+        return jsonify(
+            {
+                "ok": False,
+                "error": (
+                    "At least one valid recipient "
+                    "is required."
+                ),
+            }
+        ), 400
+
+    # --------------------------------------------------------
+    # DATABASE
+    # --------------------------------------------------------
+
     try:
+
+        init_campaign_db()
+
+        campaign_id = str(
+            uuid.uuid4()
+        )
 
         conn = get_connection()
 
         conn.execute(
             """
-            CREATE TABLE IF NOT EXISTS campaigns (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT NOT NULL,
-                subject TEXT,
-                body TEXT,
-                recipients TEXT,
-                status TEXT DEFAULT 'draft',
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            )
-            """
-        )
-
-        import json
-
-        cursor = conn.execute(
-            """
             INSERT INTO campaigns (
+                id,
                 name,
                 subject,
                 body,
-                recipients,
+                sender_email,
+                recipient_count,
+                speed_setting,
+                scheduled_at,
                 status
             )
-            VALUES (?, ?, ?, ?, 'draft')
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
+                campaign_id,
                 name,
                 subject,
                 body,
-                json.dumps(recipients),
+                sender_email,
+                len(normalized),
+                speed_setting,
+                scheduled_at,
+                "draft",
             ),
         )
 
+        for recipient in normalized:
+
+            conn.execute(
+                """
+                INSERT INTO campaign_recipients (
+                    campaign_id,
+                    email,
+                    name,
+                    personalization_data,
+                    status
+                )
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (
+                    campaign_id,
+                    recipient["email"],
+                    recipient["name"],
+                    json.dumps(
+                        recipient[
+                            "personalization_data"
+                        ]
+                    ),
+                    "pending",
+                ),
+            )
+
         conn.commit()
-
-        campaign_id = cursor.lastrowid
-
         conn.close()
 
         return jsonify(
             {
                 "ok": True,
                 "campaign_id": campaign_id,
+                "recipient_count": len(normalized),
+                "status": "draft",
             }
-        )
+        ), 201
 
     except Exception as exc:
 
@@ -1276,22 +1547,284 @@ def create_campaign():
 
 
 # ============================================================
+# CAMPAIGN DETAILS
+# ============================================================
+
+@app.route(
+    "/api/campaigns/<campaign_id>"
+)
+def campaign_details(campaign_id):
+
+    try:
+
+        init_campaign_db()
+
+        conn = get_connection()
+
+        row = conn.execute(
+            """
+            SELECT
+                id,
+                name,
+                subject,
+                body,
+                sender_email,
+                recipient_count,
+                speed_setting,
+                scheduled_at,
+                started_at,
+                completed_at,
+                status,
+                created_at
+            FROM campaigns
+            WHERE id = ?
+            """,
+            (campaign_id,),
+        ).fetchone()
+
+        if not row:
+
+            conn.close()
+
+            return jsonify(
+                {
+                    "ok": False,
+                    "error": "Campaign not found.",
+                }
+            ), 404
+
+        stats = conn.execute(
+            """
+            SELECT
+                COUNT(*) AS total,
+                SUM(
+                    CASE
+                        WHEN status = 'sent'
+                        THEN 1
+                        ELSE 0
+                    END
+                ) AS sent,
+                SUM(
+                    CASE
+                        WHEN status = 'failed'
+                        THEN 1
+                        ELSE 0
+                    END
+                ) AS failed,
+                SUM(
+                    CASE
+                        WHEN status IN (
+                            'pending',
+                            'sending'
+                        )
+                        THEN 1
+                        ELSE 0
+                    END
+                ) AS pending
+            FROM campaign_recipients
+            WHERE campaign_id = ?
+            """,
+            (campaign_id,),
+        ).fetchone()
+
+        recipients = conn.execute(
+            """
+            SELECT
+                id,
+                email,
+                name,
+                status,
+                sent_at,
+                error_message
+            FROM campaign_recipients
+            WHERE campaign_id = ?
+            ORDER BY id ASC
+            """,
+            (campaign_id,),
+        ).fetchall()
+
+        conn.close()
+
+        campaign = dict(row)
+
+        campaign["stats"] = {
+            "total": stats["total"] or 0,
+            "sent": stats["sent"] or 0,
+            "failed": stats["failed"] or 0,
+            "pending": stats["pending"] or 0,
+        }
+
+        campaign["recipients"] = [
+            dict(recipient)
+            for recipient in recipients
+        ]
+
+        return jsonify(
+            {
+                "ok": True,
+                "campaign": campaign,
+            }
+        )
+
+    except Exception as exc:
+
+        app.logger.exception(
+            "Campaign details failed"
+        )
+
+        return jsonify(
+            {
+                "ok": False,
+                "error": str(exc),
+            }
+        ), 500
+
+
+# ============================================================
+# CAMPAIGN SEND WORKER
+# ============================================================
+
+def _run_campaign(campaign_id):
+
+    try:
+
+        print(
+            f"🚀 Starting campaign: {campaign_id}"
+        )
+
+        sender = CampaignSender(
+            credentials_path=str(
+                GMAIL_CREDENTIALS_PATH
+            )
+        )
+
+        result = sender.process_campaign(
+            campaign_id
+        )
+
+        print(
+            f"✅ Campaign finished: "
+            f"{campaign_id}"
+        )
+
+        print(
+            "Campaign result:",
+            result,
+        )
+
+    except Exception as exc:
+
+        app.logger.exception(
+            f"Campaign {campaign_id} failed."
+        )
+
+        try:
+
+            init_campaign_db()
+
+            conn = get_connection()
+
+            conn.execute(
+                """
+                UPDATE campaigns
+                SET
+                    status = 'failed',
+                    completed_at = CURRENT_TIMESTAMP
+                WHERE id = ?
+                """,
+                (campaign_id,),
+            )
+
+            conn.execute(
+                """
+                UPDATE campaign_recipients
+                SET
+                    status = CASE
+                        WHEN status IN (
+                            'pending',
+                            'sending'
+                        )
+                        THEN 'failed'
+                        ELSE status
+                    END,
+                    error_message = CASE
+                        WHEN status IN (
+                            'pending',
+                            'sending'
+                        )
+                        THEN ?
+                        ELSE error_message
+                    END
+                WHERE campaign_id = ?
+                """,
+                (
+                    str(exc),
+                    campaign_id,
+                ),
+            )
+
+            conn.commit()
+            conn.close()
+
+        except Exception:
+
+            app.logger.exception(
+                "Could not update failed campaign."
+            )
+
+    finally:
+
+        campaign_threads.pop(
+            campaign_id,
+            None,
+        )
+
+
+# ============================================================
 # SEND CAMPAIGN
 # ============================================================
 
 @app.route(
-    "/api/campaigns/<int:campaign_id>/send",
+    "/api/campaigns/<campaign_id>/send",
     methods=["POST"],
 )
 def send_campaign(campaign_id):
 
     try:
 
+        init_campaign_db()
+
+        credentials_ok, token_ok = credentials_available()
+
+        if not credentials_ok:
+            return jsonify(
+                {
+                    "ok": False,
+                    "error": (
+                        "Gmail credentials are not available."
+                    ),
+                }
+            ), 400
+
+        if not token_ok:
+            return jsonify(
+                {
+                    "ok": False,
+                    "error": (
+                        "Gmail token is not available."
+                    ),
+                }
+            ), 400
+
         conn = get_connection()
 
         row = conn.execute(
             """
-            SELECT *
+            SELECT
+                id,
+                name,
+                status,
+                recipient_count
             FROM campaigns
             WHERE id = ?
             """,
@@ -1301,7 +1834,6 @@ def send_campaign(campaign_id):
         conn.close()
 
         if not row:
-
             return jsonify(
                 {
                     "ok": False,
@@ -1309,34 +1841,78 @@ def send_campaign(campaign_id):
                 }
             ), 404
 
-        credentials_json = os.environ.get(
-            "GMAIL_CREDENTIALS_JSON"
-        )
+        status = str(
+            row["status"]
+        ).lower()
 
-        if (
-            not credentials_json
-            and not GMAIL_CREDENTIALS_PATH.is_file()
-        ):
+        if status not in {
+            "draft",
+            "scheduled",
+        }:
             return jsonify(
                 {
                     "ok": False,
                     "error": (
-                        "Campaign sender requires "
-                        "GMAIL_CREDENTIALS_PATH "
-                        "file configuration."
+                        f"Campaign cannot be sent "
+                        f"from status '{status}'."
+                    ),
+                }
+            ), 409
+
+        if campaign_id in campaign_threads:
+            return jsonify(
+                {
+                    "ok": False,
+                    "error": (
+                        "Campaign is already being sent."
+                    ),
+                }
+            ), 409
+
+        # Make sure there are recipients.
+        conn = get_connection()
+
+        recipient_count = conn.execute(
+            """
+            SELECT COUNT(*) AS count
+            FROM campaign_recipients
+            WHERE campaign_id = ?
+            """,
+            (campaign_id,),
+        ).fetchone()["count"]
+
+        conn.close()
+
+        if recipient_count == 0:
+            return jsonify(
+                {
+                    "ok": False,
+                    "error": (
+                        "Campaign has no recipients."
                     ),
                 }
             ), 400
 
+        # Start background sender.
+        thread = threading.Thread(
+            target=_run_campaign,
+            args=(campaign_id,),
+            daemon=True,
+        )
+
+        campaign_threads[campaign_id] = thread
+
+        thread.start()
+
         return jsonify(
             {
-                "ok": False,
-                "error": (
-                    "Campaign sending is not "
-                    "connected yet."
-                ),
+                "ok": True,
+                "message": "Campaign sending started.",
+                "campaign_id": campaign_id,
+                "status": "sending",
+                "recipient_count": recipient_count,
             }
-        ), 501
+        ), 202
 
     except Exception as exc:
 
@@ -1353,6 +1929,121 @@ def send_campaign(campaign_id):
 
 
 # ============================================================
+# CAMPAIGN RECIPIENTS
+# ============================================================
+
+@app.route(
+    "/api/campaigns/<campaign_id>/recipients"
+)
+def campaign_recipients(campaign_id):
+
+    try:
+
+        init_campaign_db()
+
+        conn = get_connection()
+
+        rows = conn.execute(
+            """
+            SELECT
+                id,
+                email,
+                name,
+                status,
+                sent_at,
+                error_message
+            FROM campaign_recipients
+            WHERE campaign_id = ?
+            ORDER BY id ASC
+            """,
+            (campaign_id,),
+        ).fetchall()
+
+        conn.close()
+
+        return jsonify(
+            {
+                "ok": True,
+                "recipients": [
+                    dict(row)
+                    for row in rows
+                ],
+                "count": len(rows),
+            }
+        )
+
+    except Exception as exc:
+
+        app.logger.exception(
+            "Campaign recipients failed"
+        )
+
+        return jsonify(
+            {
+                "ok": False,
+                "error": str(exc),
+                "recipients": [],
+                "count": 0,
+            }
+        ), 500
+
+
+# ============================================================
+# CAMPAIGN LOGS
+# ============================================================
+
+@app.route(
+    "/api/campaigns/<campaign_id>/logs"
+)
+def campaign_logs(campaign_id):
+
+    try:
+
+        init_campaign_db()
+
+        conn = get_connection()
+
+        rows = conn.execute(
+            """
+            SELECT *
+            FROM campaign_logs
+            WHERE campaign_id = ?
+            ORDER BY created_at DESC
+            LIMIT 500
+            """,
+            (campaign_id,),
+        ).fetchall()
+
+        conn.close()
+
+        return jsonify(
+            {
+                "ok": True,
+                "logs": [
+                    dict(row)
+                    for row in rows
+                ],
+                "count": len(rows),
+            }
+        )
+
+    except Exception as exc:
+
+        app.logger.exception(
+            "Campaign logs failed"
+        )
+
+        return jsonify(
+            {
+                "ok": False,
+                "error": str(exc),
+                "logs": [],
+                "count": 0,
+            }
+        ), 500
+
+
+# ============================================================
 # HEALTH CHECK
 # ============================================================
 
@@ -1361,11 +2052,18 @@ def health():
 
     credentials_ok, token_ok = credentials_available()
 
+    try:
+        init_campaign_db()
+        campaign_db_ok = True
+    except Exception:
+        campaign_db_ok = False
+
     return jsonify(
         {
             "status": "ok",
             "credentials_available": credentials_ok,
             "token_available": token_ok,
+            "campaign_database": campaign_db_ok,
         }
     )
 
@@ -1375,6 +2073,8 @@ def health():
 # ============================================================
 
 if __name__ == "__main__":
+
+    initialize_databases()
 
     port = int(
         os.environ.get(
