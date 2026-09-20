@@ -1,0 +1,8 @@
+[build]
+builder = "nixpacks"
+
+[build.buildpacks]
+pkgs = ["python312", "pip"]
+
+[deploy]
+startCommand = "pip install -r requirements.txt && python run_dashboard.py"
