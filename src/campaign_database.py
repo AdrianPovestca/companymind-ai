@@ -7,6 +7,7 @@ Tables:
     campaigns
     campaign_recipients
     campaign_logs
+    campaign_attachments
 
 The module also contains a safe migration path from the older
 single-table campaign schema used by the first dashboard version.
@@ -448,16 +449,6 @@ def _repair_missing_recipient_ids(
 ) -> None:
     """
     Repair campaign recipients that were created without IDs.
-
-    The first dashboard version inserted recipients without
-    explicitly providing the TEXT PRIMARY KEY id column.
-
-    SQLite allowed those rows to exist with NULL ids. The sender
-    later could not update their status because it had no
-    recipient ID.
-
-    This function assigns a unique UUID to every recipient that
-    is missing an ID.
     """
 
     rows = conn.execute(
@@ -576,6 +567,27 @@ def init_campaign_db() -> None:
             """
         )
 
+        # ------------------------------------------------------------
+        # CAMPAIGN ATTACHMENTS
+        # ------------------------------------------------------------
+
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS campaign_attachments (
+                id TEXT PRIMARY KEY,
+                campaign_id TEXT NOT NULL,
+                filename TEXT NOT NULL,
+                mime_type TEXT,
+                size INTEGER NOT NULL DEFAULT 0,
+                file_data BLOB NOT NULL,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (campaign_id)
+                    REFERENCES campaigns(id)
+                    ON DELETE CASCADE
+            )
+            """
+        )
+
         conn.execute(
             """
             CREATE INDEX IF NOT EXISTS
@@ -613,6 +625,14 @@ def init_campaign_db() -> None:
             CREATE INDEX IF NOT EXISTS
             idx_campaign_logs_campaign
             ON campaign_logs(campaign_id)
+            """
+        )
+
+        conn.execute(
+            """
+            CREATE INDEX IF NOT EXISTS
+            idx_campaign_attachments_campaign
+            ON campaign_attachments(campaign_id)
             """
         )
 
@@ -1131,6 +1151,325 @@ def update_recipient_status(
 
 
 # ============================================================
+# CAMPAIGN ATTACHMENTS
+# ============================================================
+
+def add_campaign_attachment(
+    attachment_id: str,
+    campaign_id: str,
+    filename: str,
+    mime_type: Optional[str],
+    size: int,
+    file_data: bytes,
+) -> bool:
+    """
+    Store one campaign attachment as a SQLite BLOB.
+
+    The attachment is persisted in the database so it survives
+    Railway redeploys and container restarts.
+    """
+
+    if not attachment_id:
+        return False
+
+    if not campaign_id:
+        return False
+
+    if not filename:
+        return False
+
+    if not isinstance(
+        file_data,
+        bytes,
+    ):
+        return False
+
+    if len(file_data) <= 0:
+        return False
+
+    if size <= 0:
+        size = len(file_data)
+
+    init_campaign_db()
+
+    conn = get_connection()
+
+    try:
+
+        campaign = conn.execute(
+            """
+            SELECT id
+            FROM campaigns
+            WHERE id = ?
+            """,
+            (campaign_id,),
+        ).fetchone()
+
+        if not campaign:
+
+            print(
+                "Cannot add attachment. "
+                f"Campaign not found: {campaign_id}"
+            )
+
+            return False
+
+        conn.execute(
+            """
+            INSERT INTO campaign_attachments (
+                id,
+                campaign_id,
+                filename,
+                mime_type,
+                size,
+                file_data
+            )
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (
+                attachment_id,
+                campaign_id,
+                filename,
+                mime_type,
+                size,
+                sqlite3.Binary(
+                    file_data
+                ),
+            ),
+        )
+
+        conn.commit()
+
+        return True
+
+    except sqlite3.IntegrityError as exc:
+
+        print(
+            f"Error adding campaign attachment: {exc}"
+        )
+
+        return False
+
+    except Exception as exc:
+
+        print(
+            f"Error adding campaign attachment: {exc}"
+        )
+
+        return False
+
+    finally:
+        conn.close()
+
+
+def get_campaign_attachments(
+    campaign_id: str,
+) -> List[dict]:
+    """
+    Return attachment metadata for a campaign.
+
+    File bytes are intentionally not returned here.
+    """
+
+    if not campaign_id:
+        return []
+
+    init_campaign_db()
+
+    conn = get_connection()
+
+    try:
+
+        rows = conn.execute(
+            """
+            SELECT
+                id,
+                campaign_id,
+                filename,
+                mime_type,
+                size,
+                created_at
+            FROM campaign_attachments
+            WHERE campaign_id = ?
+            ORDER BY created_at ASC, rowid ASC
+            """,
+            (campaign_id,),
+        ).fetchall()
+
+        return [
+            dict(row)
+            for row in rows
+        ]
+
+    finally:
+        conn.close()
+
+
+def get_campaign_attachment(
+    attachment_id: str,
+) -> Optional[dict]:
+    """
+    Return one campaign attachment including its BLOB data.
+    """
+
+    if not attachment_id:
+        return None
+
+    init_campaign_db()
+
+    conn = get_connection()
+
+    try:
+
+        row = conn.execute(
+            """
+            SELECT
+                id,
+                campaign_id,
+                filename,
+                mime_type,
+                size,
+                file_data,
+                created_at
+            FROM campaign_attachments
+            WHERE id = ?
+            """,
+            (attachment_id,),
+        ).fetchone()
+
+        return (
+            dict(row)
+            if row
+            else None
+        )
+
+    finally:
+        conn.close()
+
+
+def get_campaign_attachment_files(
+    campaign_id: str,
+) -> List[dict]:
+    """
+    Return all campaign attachments including their BLOB data.
+
+    This function is used by CampaignSender when a campaign is
+    actually sent. The sender materializes these BLOBs into
+    temporary files before passing them to Gmail.
+    """
+
+    if not campaign_id:
+        return []
+
+    init_campaign_db()
+
+    conn = get_connection()
+
+    try:
+
+        rows = conn.execute(
+            """
+            SELECT
+                id,
+                campaign_id,
+                filename,
+                mime_type,
+                size,
+                file_data,
+                created_at
+            FROM campaign_attachments
+            WHERE campaign_id = ?
+            ORDER BY created_at ASC, rowid ASC
+            """,
+            (campaign_id,),
+        ).fetchall()
+
+        return [
+            dict(row)
+            for row in rows
+        ]
+
+    finally:
+        conn.close()
+
+
+def delete_campaign_attachment(
+    attachment_id: str,
+) -> bool:
+    """Delete one campaign attachment."""
+
+    if not attachment_id:
+        return False
+
+    init_campaign_db()
+
+    conn = get_connection()
+
+    try:
+
+        cursor = conn.execute(
+            """
+            DELETE FROM campaign_attachments
+            WHERE id = ?
+            """,
+            (attachment_id,),
+        )
+
+        conn.commit()
+
+        return cursor.rowcount > 0
+
+    except Exception as exc:
+
+        print(
+            f"Error deleting campaign attachment: {exc}"
+        )
+
+        return False
+
+    finally:
+        conn.close()
+
+
+def delete_campaign_attachments(
+    campaign_id: str,
+) -> bool:
+    """Delete all attachments belonging to a campaign."""
+
+    if not campaign_id:
+        return False
+
+    init_campaign_db()
+
+    conn = get_connection()
+
+    try:
+
+        conn.execute(
+            """
+            DELETE FROM campaign_attachments
+            WHERE campaign_id = ?
+            """,
+            (campaign_id,),
+        )
+
+        conn.commit()
+
+        return True
+
+    except Exception as exc:
+
+        print(
+            f"Error deleting campaign attachments: {exc}"
+        )
+
+        return False
+
+    finally:
+        conn.close()
+
+
+# ============================================================
 # STATISTICS
 # ============================================================
 
@@ -1306,8 +1645,7 @@ def get_campaign_analytics(
     Return complete analytics for one campaign.
 
     Analytics are calculated from the existing campaign and
-    campaign_recipients data. No additional database columns
-    are required.
+    campaign_recipients data.
     """
 
     empty_result = {
