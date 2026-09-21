@@ -8,44 +8,59 @@
 
     <style>
         :root {
-            --bg: #f6f7f9;
-            --surface: #ffffff;
-            --surface-soft: #f9fafb;
-            --border: #e5e7eb;
-            --border-dark: #d1d5db;
-            --text: #111827;
-            --muted: #6b7280;
-            --muted-light: #9ca3af;
-            --primary: #111827;
-            --primary-hover: #1f2937;
-            --success: #15803d;
-            --success-bg: #f0fdf4;
-            --warning: #b45309;
-            --warning-bg: #fffbeb;
-            --danger: #b91c1c;
-            --danger-bg: #fef2f2;
-            --info: #1d4ed8;
-            --info-bg: #eff6ff;
-            --radius: 14px;
-            --shadow: 0 1px 2px rgba(0,0,0,0.04),
-                       0 8px 30px rgba(0,0,0,0.04);
+            --navy: #2D4354;
+            --sage: #73766A;
+            --cream: #FED7A5;
+            --terracotta: #9E6752;
+            --plum: #534145;
+            --dark: #20212B;
+            --surface: #F8F8F4;
+            --surface-2: #F1F1EC;
+            --white-soft: #FBFBF8;
+            --black-soft: #1A1A1A;
+
+            --border: rgba(45, 67, 84, 0.10);
+            --border-strong: rgba(45, 67, 84, 0.17);
+            --muted: #73766A;
+
+            --shadow:
+                0 12px 35px rgba(32, 33, 43, 0.06);
         }
 
         * {
             box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
 
         body {
-            margin: 0;
-            background: var(--bg);
-            color: var(--text);
             font-family:
                 Inter,
-                ui-sans-serif,
                 -apple-system,
                 BlinkMacSystemFont,
                 "Segoe UI",
                 sans-serif;
+
+            background: var(--surface);
+            color: var(--dark);
+
+            min-height: 100vh;
+        }
+
+        body.dark {
+            --surface: #20212B;
+            --surface-2: #292A35;
+            --white-soft: #292A35;
+            --black-soft: #F8F8F4;
+
+            --border: rgba(248, 248, 244, 0.09);
+            --border-strong: rgba(248, 248, 244, 0.15);
+            --muted: #A9AAA1;
+
+            --shadow:
+                0 15px 40px rgba(0, 0, 0, 0.22);
+
+            color: #F8F8F4;
         }
 
         button,
@@ -56,915 +71,1259 @@
         }
 
         button {
+            border: 0;
             cursor: pointer;
         }
 
-        .page {
-            max-width: 1440px;
-            margin: 0 auto;
-            padding: 28px 32px 60px;
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        /* =========================
+           APP
+        ========================= */
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* =========================
+           SIDEBAR
+        ========================= */
+
+        .sidebar {
+            width: 246px;
+            flex-shrink: 0;
+
+            padding: 22px 16px;
+
+            border-right: 1px solid var(--border);
+
+            background: var(--surface);
+
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+
+            padding: 4px 10px 26px;
+        }
+
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+
+            border-radius: 11px;
+
+            background: var(--navy);
+            color: #fff;
+
+            display: grid;
+            place-items: center;
+
+            font-size: 15px;
+            font-weight: 700;
+
+            box-shadow:
+                0 7px 18px rgba(45, 67, 84, 0.16);
+        }
+
+        .brand-name {
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: -0.4px;
+        }
+
+        .nav-section {
+            margin-top: 4px;
+        }
+
+        .nav-label {
+            padding: 0 11px;
+            margin-bottom: 9px;
+
+            color: var(--muted);
+
+            font-size: 10px;
+            font-weight: 700;
+
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+        }
+
+        .nav-item {
+            height: 43px;
+
+            padding: 0 11px;
+
+            border-radius: 12px;
+
+            display: flex;
+            align-items: center;
+            gap: 11px;
+
+            color: var(--muted);
+
+            font-size: 13px;
+            font-weight: 600;
+
+            margin-bottom: 3px;
+
+            transition:
+                background 0.18s ease,
+                color 0.18s ease,
+                transform 0.18s ease;
+        }
+
+        .nav-item:hover {
+            background: var(--surface-2);
+            color: var(--dark);
+        }
+
+        body.dark .nav-item:hover {
+            color: #F8F8F4;
+        }
+
+        .nav-item.active {
+            background: rgba(45, 67, 84, 0.10);
+            color: var(--navy);
+        }
+
+        body.dark .nav-item.active {
+            background: rgba(248, 248, 244, 0.09);
+            color: #F8F8F4;
+        }
+
+        .nav-icon {
+            width: 18px;
+            height: 18px;
+
+            display: grid;
+            place-items: center;
+
+            font-size: 14px;
+        }
+
+        .nav-badge {
+            margin-left: auto;
+
+            min-width: 21px;
+            height: 21px;
+
+            padding: 0 6px;
+
+            border-radius: 999px;
+
+            background: rgba(158, 103, 82, 0.13);
+            color: var(--terracotta);
+
+            display: grid;
+            place-items: center;
+
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .sidebar-spacer {
+            flex: 1;
+        }
+
+        .profile {
+            padding: 13px 10px 4px;
+
+            border-top: 1px solid var(--border);
+
+            margin-top: 14px;
+
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 33px;
+            height: 33px;
+
+            border-radius: 50%;
+
+            background: var(--cream);
+            color: var(--plum);
+
+            display: grid;
+            place-items: center;
+
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .profile-name {
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .profile-role {
+            color: var(--muted);
+
+            font-size: 10px;
+
+            margin-top: 2px;
+        }
+
+        /* =========================
+           MAIN
+        ========================= */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+
+            padding: 25px 34px 45px;
         }
 
         .topbar {
+            height: 44px;
+
             display: flex;
+            align-items: center;
             justify-content: space-between;
-            align-items: flex-start;
-            gap: 24px;
-            margin-bottom: 28px;
+
+            margin-bottom: 34px;
         }
 
-        .brand-area h1 {
-            margin: 0;
-            font-size: 28px;
-            line-height: 1.2;
-            letter-spacing: -0.6px;
-        }
+        .search {
+            width: 300px;
+            height: 39px;
 
-        .brand-area p {
-            margin: 7px 0 0;
+            border: 1px solid var(--border);
+
+            background: var(--white-soft);
+
+            border-radius: 11px;
+
+            display: flex;
+            align-items: center;
+            gap: 9px;
+
+            padding: 0 13px;
+
             color: var(--muted);
-            font-size: 14px;
+        }
+
+        .search input {
+            width: 100%;
+
+            border: 0;
+            outline: 0;
+
+            background: transparent;
+            color: var(--dark);
+
+            font-size: 12px;
+        }
+
+        body.dark .search input {
+            color: #F8F8F4;
         }
 
         .top-actions {
             display: flex;
-            gap: 10px;
+            align-items: center;
+            gap: 9px;
         }
 
-        .btn {
-            border: 1px solid var(--border-dark);
-            background: white;
-            color: var(--text);
-            border-radius: 10px;
-            padding: 10px 15px;
-            font-weight: 600;
-            font-size: 14px;
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+
+            border-radius: 11px;
+
+            background: var(--white-soft);
+
+            border: 1px solid var(--border);
+
+            color: var(--muted);
+
+            display: grid;
+            place-items: center;
+
+            transition: 0.18s ease;
+        }
+
+        .icon-btn:hover {
+            transform: translateY(-1px);
+            border-color: var(--border-strong);
+            color: var(--dark);
+        }
+
+        body.dark .icon-btn:hover {
+            color: #F8F8F4;
+        }
+
+        /* =========================
+           PAGE HEADER
+        ========================= */
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+
+            margin-bottom: 25px;
+        }
+
+        .eyebrow {
+            color: var(--terracotta);
+
+            font-size: 11px;
+            font-weight: 800;
+
+            text-transform: uppercase;
+            letter-spacing: 1.4px;
+
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            font-size: clamp(30px, 4vw, 42px);
+
+            line-height: 1;
+
+            letter-spacing: -1.8px;
+
+            font-weight: 760;
+        }
+
+        .subtitle {
+            max-width: 600px;
+
+            color: var(--muted);
+
+            font-size: 13px;
+
+            line-height: 1.6;
+
+            margin-top: 10px;
+        }
+
+        .create-btn {
+            height: 43px;
+
+            padding: 0 17px;
+
+            border-radius: 12px;
+
+            background: var(--navy);
+            color: #fff;
+
+            font-size: 11px;
+            font-weight: 800;
+
+            box-shadow:
+                0 8px 20px rgba(45, 67, 84, 0.14);
+
             transition:
-                background 0.15s ease,
-                border-color 0.15s ease,
-                transform 0.15s ease;
+                transform 0.18s ease,
+                box-shadow 0.18s ease;
         }
 
-        .btn:hover {
-            background: var(--surface-soft);
+        .create-btn:hover {
+            transform: translateY(-1px);
+
+            box-shadow:
+                0 11px 25px rgba(45, 67, 84, 0.19);
         }
 
-        .btn:active {
-            transform: translateY(1px);
+        /* =========================
+           STATS
+        ========================= */
+
+        .stats {
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, minmax(0, 1fr));
+
+            gap: 13px;
+
+            margin-bottom: 24px;
         }
 
-        .btn-primary {
-            background: var(--primary);
-            color: white;
-            border-color: var(--primary);
+        .stat-card {
+            min-height: 108px;
+
+            background: var(--white-soft);
+
+            border: 1px solid var(--border);
+
+            border-radius: 17px;
+
+            padding: 18px;
+
+            box-shadow: var(--shadow);
         }
 
-        .btn-primary:hover {
-            background: var(--primary-hover);
-            border-color: var(--primary-hover);
+        .stat-card:first-child {
+            background: var(--navy);
+            color: #fff;
+
+            border-color: transparent;
         }
 
-        .btn-danger {
-            color: var(--danger);
-            border-color: #fecaca;
-            background: white;
+        .stat-label {
+            color: var(--muted);
+
+            font-size: 9px;
+            font-weight: 800;
+
+            text-transform: uppercase;
+            letter-spacing: 1px;
+
+            margin-bottom: 12px;
         }
 
-        .btn-small {
-            padding: 7px 11px;
-            font-size: 12px;
-            border-radius: 8px;
+        .stat-card:first-child .stat-label {
+            color: rgba(255,255,255,0.67);
+        }
+
+        .stat-value {
+            font-size: 25px;
+
+            font-weight: 760;
+
+            letter-spacing: -0.8px;
+        }
+
+        .stat-description {
+            color: var(--muted);
+
+            font-size: 10px;
+
+            margin-top: 5px;
+        }
+
+        .stat-card:first-child .stat-description {
+            color: rgba(255,255,255,0.67);
+        }
+
+        /* =========================
+           TOOLBAR
+        ========================= */
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            margin-bottom: 12px;
         }
 
         .tabs {
             display: flex;
             gap: 4px;
-            border-bottom: 1px solid var(--border);
-            margin-bottom: 24px;
+
+            padding: 4px;
+
+            border-radius: 11px;
+
+            background: var(--surface-2);
         }
 
         .tab {
-            border: none;
-            background: transparent;
-            color: var(--muted);
-            padding: 11px 16px;
-            border-bottom: 2px solid transparent;
-            font-weight: 600;
-            font-size: 14px;
-        }
+            height: 30px;
 
-        .tab:hover {
-            color: var(--text);
+            padding: 0 11px;
+
+            border-radius: 8px;
+
+            background: transparent;
+
+            color: var(--muted);
+
+            font-size: 10px;
+            font-weight: 750;
         }
 
         .tab.active {
-            color: var(--text);
-            border-bottom-color: var(--text);
+            background: var(--white-soft);
+            color: var(--dark);
+
+            box-shadow:
+                0 2px 7px rgba(32, 33, 43, 0.06);
         }
 
-        .create-layout {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) 360px;
-            gap: 22px;
-            align-items: start;
+        body.dark .tab.active {
+            color: #F8F8F4;
         }
 
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-        }
-
-        .card-header {
-            padding: 20px 22px 15px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .card-header h2 {
-            margin: 0;
-            font-size: 16px;
-            letter-spacing: -0.2px;
-        }
-
-        .card-header p {
-            margin: 5px 0 0;
-            color: var(--muted);
-            font-size: 13px;
-        }
-
-        .card-body {
-            padding: 22px;
-        }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 18px;
-        }
-
-        .field {
+        .toolbar-right {
             display: flex;
-            flex-direction: column;
-            gap: 7px;
-        }
-
-        .field.full {
-            grid-column: 1 / -1;
-        }
-
-        label {
-            font-size: 13px;
-            font-weight: 650;
-            color: #374151;
-        }
-
-        .required {
-            color: var(--danger);
-        }
-
-        input,
-        textarea,
-        select {
-            width: 100%;
-            border: 1px solid var(--border-dark);
-            border-radius: 9px;
-            background: white;
-            color: var(--text);
-            padding: 11px 12px;
-            outline: none;
-            transition:
-                border-color 0.15s ease,
-                box-shadow 0.15s ease;
-        }
-
-        input:focus,
-        textarea:focus,
-        select:focus {
-            border-color: #9ca3af;
-            box-shadow: 0 0 0 3px rgba(17,24,39,0.06);
-        }
-
-        input[type="datetime-local"] {
-            min-height: 43px;
-        }
-
-        textarea {
-            min-height: 180px;
-            resize: vertical;
-            line-height: 1.55;
-        }
-
-        .helper {
-            font-size: 12px;
-            color: var(--muted-light);
-        }
-
-        .counter {
-            text-align: right;
-            font-size: 12px;
-            color: var(--muted-light);
-            margin-top: -2px;
-        }
-
-        /* RECIPIENTS */
-
-        .recipient-tools {
-            display: flex;
+            align-items: center;
             gap: 8px;
-            margin-bottom: 12px;
-            flex-wrap: wrap;
         }
 
-        .recipient-box {
+        .filter {
+            height: 34px;
+
+            padding: 0 11px;
+
             border: 1px solid var(--border);
+
+            background: var(--white-soft);
+
             border-radius: 10px;
-            background: var(--surface-soft);
-            padding: 14px;
-        }
 
-        .recipient-input {
-            min-height: 130px;
-            background: white;
-        }
-
-        .recipient-summary {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            margin-top: 12px;
-            padding-top: 12px;
-            border-top: 1px solid var(--border);
-            font-size: 13px;
-        }
-
-        .recipient-count {
-            font-weight: 700;
-        }
-
-        .recipient-preview {
-            margin-top: 14px;
-            max-height: 240px;
-            overflow-y: auto;
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            background: white;
-        }
-
-        .recipient-row {
-            display: flex;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 9px 11px;
-            border-bottom: 1px solid var(--border);
-            font-size: 12px;
-        }
-
-        .recipient-row:last-child {
-            border-bottom: none;
-        }
-
-        .recipient-email {
-            color: var(--text);
-            word-break: break-all;
-        }
-
-        .recipient-name {
             color: var(--muted);
-            text-align: right;
-        }
 
-        .recipient-status {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-width: 58px;
-            padding: 4px 8px;
-            border-radius: 999px;
             font-size: 10px;
-            font-weight: 750;
-            line-height: 1;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-            white-space: nowrap;
-        }
-
-        .recipient-status-sent {
-            color: var(--success);
-            background: var(--success-bg);
-        }
-
-        .recipient-status-failed {
-            color: var(--danger);
-            background: var(--danger-bg);
-        }
-
-        .recipient-status-pending {
-            color: var(--muted);
-            background: #f3f4f6;
-        }
-
-        .recipient-status-skipped {
-            color: var(--warning);
-            background: var(--warning-bg);
-        }
-
-        .recipient-status-default {
-            color: var(--muted);
-            background: #f3f4f6;
-        }
-
-        .recipient-added-note {
-            margin-top: 9px;
-            color: var(--muted-light);
-            font-size: 11px;
-        }
-
-        /* SCHEDULE */
-
-        .schedule-box {
-            display: none;
-            margin-top: 10px;
-            padding: 13px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            background: var(--surface-soft);
-        }
-
-        .schedule-box.show {
-            display: block;
-        }
-
-        .schedule-box label {
-            display: block;
-            margin-bottom: 7px;
-        }
-
-        .schedule-info {
-            margin-top: 7px;
-            font-size: 11px;
-            color: var(--muted-light);
-        }
-
-        /* RIGHT PANEL */
-
-        .preview-box {
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            overflow: hidden;
-            background: white;
-        }
-
-        .preview-header {
-            padding: 12px 14px;
-            background: var(--surface-soft);
-            border-bottom: 1px solid var(--border);
-        }
-
-        .preview-subject {
             font-weight: 700;
+
+            outline: none;
+        }
+
+        /* =========================
+           CAMPAIGN TABLE
+        ========================= */
+
+        .campaign-panel {
+            background: var(--white-soft);
+
+            border: 1px solid var(--border);
+
+            border-radius: 18px;
+
+            box-shadow: var(--shadow);
+
+            overflow: hidden;
+        }
+
+        .table-header {
+            display: grid;
+
+            grid-template-columns:
+                minmax(220px, 1.7fr)
+                0.8fr
+                0.85fr
+                0.9fr
+                0.65fr;
+
+            gap: 15px;
+
+            padding: 13px 19px;
+
+            border-bottom: 1px solid var(--border);
+
+            color: var(--muted);
+
+            font-size: 9px;
+            font-weight: 800;
+
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+        }
+
+        .campaign-row {
+            display: grid;
+
+            grid-template-columns:
+                minmax(220px, 1.7fr)
+                0.8fr
+                0.85fr
+                0.9fr
+                0.65fr;
+
+            gap: 15px;
+
+            align-items: center;
+
+            padding: 17px 19px;
+
+            border-bottom: 1px solid var(--border);
+
+            transition:
+                background 0.18s ease;
+        }
+
+        .campaign-row:last-child {
+            border-bottom: 0;
+        }
+
+        .campaign-row:hover {
+            background: var(--surface-2);
+        }
+
+        .campaign-name-wrap {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+
+            min-width: 0;
+        }
+
+        .campaign-icon {
+            width: 36px;
+            height: 36px;
+
+            flex-shrink: 0;
+
+            border-radius: 11px;
+
+            background: rgba(45, 67, 84, 0.09);
+            color: var(--navy);
+
+            display: grid;
+            place-items: center;
+
             font-size: 14px;
         }
 
-        .preview-from {
-            margin-top: 3px;
-            color: var(--muted);
+        body.dark .campaign-icon {
+            background: rgba(248, 248, 244, 0.08);
+            color: #D8E2E9;
+        }
+
+        .campaign-name {
             font-size: 12px;
+            font-weight: 750;
+
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
-        .preview-body {
-            padding: 16px;
-            min-height: 170px;
-            white-space: pre-wrap;
-            font-size: 13px;
-            line-height: 1.6;
-            color: #374151;
-        }
-
-        .send-options {
-            margin-top: 18px;
-        }
-
-        .send-options-title {
-            font-size: 13px;
-            font-weight: 700;
-            margin-bottom: 9px;
-        }
-
-        .send-option {
-            display: flex;
-            gap: 10px;
-            align-items: flex-start;
-            padding: 11px;
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            margin-bottom: 8px;
-            cursor: pointer;
-        }
-
-        .send-option:hover {
-            background: var(--surface-soft);
-        }
-
-        .send-option input {
-            width: auto;
-            margin-top: 2px;
-        }
-
-        .send-option strong {
-            display: block;
-            font-size: 13px;
-        }
-
-        .send-option span {
-            display: block;
+        .campaign-meta {
             color: var(--muted);
-            font-size: 12px;
-            margin-top: 2px;
-        }
 
-        .create-actions {
-            display: flex;
-            gap: 9px;
-            justify-content: flex-end;
-            margin-top: 22px;
-            padding-top: 18px;
-            border-top: 1px solid var(--border);
-        }
+            font-size: 9px;
 
-        /* CAMPAIGN LIST */
-
-        .campaign-list {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .campaign-card {
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 18px 20px;
-            box-shadow: var(--shadow);
-        }
-
-        .campaign-top {
-            display: flex;
-            justify-content: space-between;
-            gap: 18px;
-            align-items: flex-start;
-        }
-
-        .campaign-title {
-            margin: 0;
-            font-size: 16px;
-            font-weight: 700;
-        }
-
-        .campaign-subject {
             margin-top: 4px;
-            color: var(--muted);
-            font-size: 13px;
         }
 
         .status {
             display: inline-flex;
             align-items: center;
+            gap: 6px;
+
+            width: max-content;
+
+            padding: 5px 8px;
+
             border-radius: 999px;
-            padding: 5px 9px;
-            font-size: 11px;
-            font-weight: 750;
+
+            font-size: 8px;
+            font-weight: 800;
+
             text-transform: uppercase;
-            letter-spacing: 0.35px;
-            white-space: nowrap;
+            letter-spacing: 0.45px;
         }
 
-        .status-draft {
-            background: #f3f4f6;
-            color: #4b5563;
+        .status-dot {
+            width: 5px;
+            height: 5px;
+
+            border-radius: 50%;
+
+            background: currentColor;
         }
 
-        .status-sending {
-            background: var(--info-bg);
-            color: var(--info);
+        .status.draft {
+            background: rgba(115, 118, 106, 0.12);
+            color: var(--sage);
         }
 
-        .status-completed {
-            background: var(--success-bg);
-            color: var(--success);
+        .status.scheduled {
+            background: rgba(254, 215, 165, 0.25);
+            color: var(--plum);
         }
 
-        .status-failed {
-            background: var(--danger-bg);
-            color: var(--danger);
+        .status.sending {
+            background: rgba(45, 67, 84, 0.11);
+            color: var(--navy);
         }
 
-        .status-scheduled {
-            background: var(--warning-bg);
-            color: var(--warning);
+        .status.completed {
+            background: rgba(115, 118, 106, 0.12);
+            color: var(--sage);
         }
 
-        .campaign-meta {
-            display: flex;
-            gap: 18px;
-            flex-wrap: wrap;
-            margin-top: 15px;
+        body.dark .status.scheduled {
+            color: #E9D9C5;
+        }
+
+        body.dark .status.sending {
+            color: #D8E2E9;
+        }
+
+        .data {
+            color: var(--dark);
+
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        body.dark .data {
+            color: #F8F8F4;
+        }
+
+        .data-muted {
             color: var(--muted);
-            font-size: 12px;
+
+            font-size: 10px;
+
+            margin-top: 3px;
         }
 
-        .campaign-meta strong {
-            color: var(--text);
+        .progress-wrap {
+            min-width: 90px;
         }
 
-        .scheduled-meta {
-            color: var(--warning);
-        }
-
-        .progress-area {
-            margin-top: 16px;
-        }
-
-        .progress-label {
+        .progress-top {
             display: flex;
             justify-content: space-between;
-            margin-bottom: 7px;
-            font-size: 12px;
+
+            margin-bottom: 6px;
+
+            font-size: 9px;
             color: var(--muted);
         }
 
-        .progress-track {
-            height: 7px;
-            background: #eef0f2;
-            border-radius: 999px;
+        .progress {
+            height: 5px;
+
+            border-radius: 99px;
+
+            background: var(--surface-2);
+
             overflow: hidden;
         }
 
         .progress-bar {
             height: 100%;
-            background: #111827;
+
             border-radius: inherit;
-            transition: width 0.3s ease;
+
+            background: var(--navy);
+
+            width: 0;
         }
 
-        .campaign-footer {
-            display: flex;
-            justify-content: space-between;
-            gap: 12px;
-            align-items: center;
-            margin-top: 17px;
-            padding-top: 14px;
-            border-top: 1px solid var(--border);
-        }
+        .row-menu {
+            width: 31px;
+            height: 31px;
 
-        .campaign-stats {
-            display: flex;
-            gap: 15px;
-            font-size: 12px;
-        }
+            margin-left: auto;
 
-        .stat-sent {
-            color: var(--success);
-        }
+            border-radius: 9px;
 
-        .stat-failed {
-            color: var(--danger);
-        }
+            background: transparent;
 
-        .stat-pending {
             color: var(--muted);
+
+            font-size: 15px;
+
+            display: grid;
+            place-items: center;
         }
 
-        .campaign-actions {
-            display: flex;
-            gap: 7px;
+        .row-menu:hover {
+            background: var(--surface-2);
         }
-
-        /* EMPTY / ALERT */
 
         .empty {
-            padding: 50px 20px;
+            padding: 65px 25px;
+
             text-align: center;
-            border: 1px dashed var(--border-dark);
-            border-radius: var(--radius);
+
             color: var(--muted);
-            background: white;
+        }
+
+        .empty-icon {
+            width: 53px;
+            height: 53px;
+
+            margin: 0 auto 14px;
+
+            border-radius: 17px;
+
+            background: var(--surface-2);
+
+            display: grid;
+            place-items: center;
+
+            font-size: 21px;
         }
 
         .empty strong {
             display: block;
-            color: var(--text);
+
+            color: var(--dark);
+
+            font-size: 13px;
+
             margin-bottom: 5px;
         }
 
-        .alert {
-            position: fixed;
-            right: 22px;
-            bottom: 22px;
-            z-index: 1000;
-            max-width: 390px;
-            padding: 13px 15px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-            background: white;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.12);
-            font-size: 13px;
-            display: none;
+        body.dark .empty strong {
+            color: #F8F8F4;
         }
 
-        .alert.show {
-            display: block;
+        .empty span {
+            font-size: 10px;
         }
 
-        .alert.success {
-            border-color: #bbf7d0;
-            color: var(--success);
-        }
-
-        .alert.error {
-            border-color: #fecaca;
-            color: var(--danger);
-        }
-
-        .alert.info {
-            border-color: #bfdbfe;
-            color: var(--info);
-        }
-
-        /* MODAL */
+        /* =========================
+           CREATE MODAL
+        ========================= */
 
         .modal-backdrop {
             position: fixed;
+
             inset: 0;
-            background: rgba(17,24,39,0.45);
+
+            background: rgba(32, 33, 43, 0.40);
+
+            backdrop-filter: blur(8px);
+
             display: none;
+
             align-items: center;
             justify-content: center;
+
             padding: 20px;
-            z-index: 900;
+
+            z-index: 50;
         }
 
-        .modal-backdrop.show {
+        .modal-backdrop.open {
             display: flex;
         }
 
         .modal {
             width: min(760px, 100%);
+
             max-height: 90vh;
+
             overflow-y: auto;
-            background: white;
-            border-radius: 16px;
-            box-shadow: 0 30px 80px rgba(0,0,0,0.2);
+
+            background: var(--white-soft);
+
+            border: 1px solid var(--border);
+
+            border-radius: 21px;
+
+            box-shadow:
+                0 30px 80px rgba(0,0,0,0.20);
         }
 
         .modal-header {
+            padding: 21px 22px;
+
+            border-bottom: 1px solid var(--border);
+
             display: flex;
             justify-content: space-between;
-            gap: 15px;
             align-items: center;
-            padding: 18px 20px;
-            border-bottom: 1px solid var(--border);
         }
 
-        .modal-header h3 {
-            margin: 0;
-            font-size: 17px;
+        .modal-title {
+            font-size: 18px;
+            font-weight: 760;
+            letter-spacing: -0.5px;
         }
 
-        .modal-close {
-            border: none;
-            background: transparent;
+        .modal-subtitle {
             color: var(--muted);
-            font-size: 22px;
-            line-height: 1;
+
+            font-size: 10px;
+
+            margin-top: 4px;
+        }
+
+        .close-btn {
+            width: 34px;
+            height: 34px;
+
+            border-radius: 10px;
+
+            background: var(--surface-2);
+
+            color: var(--muted);
+
+            font-size: 16px;
         }
 
         .modal-body {
-            padding: 20px;
+            padding: 22px;
         }
 
-        .detail-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-bottom: 20px;
+        .field {
+            margin-bottom: 17px;
         }
 
-        .detail {
-            padding: 12px;
-            background: var(--surface-soft);
-            border-radius: 9px;
-        }
-
-        .detail span {
+        .field-label {
             display: block;
+
+            margin-bottom: 7px;
+
+            font-size: 10px;
+            font-weight: 800;
+
+            color: var(--dark);
+        }
+
+        body.dark .field-label {
+            color: #F8F8F4;
+        }
+
+        .field-hint {
             color: var(--muted);
+
+            font-size: 9px;
+
+            margin-top: 6px;
+        }
+
+        .input,
+        .textarea,
+        .select {
+            width: 100%;
+
+            border: 1px solid var(--border-strong);
+
+            background: var(--surface);
+
+            color: var(--dark);
+
+            border-radius: 11px;
+
+            outline: none;
+
+            transition:
+                border-color 0.18s ease,
+                box-shadow 0.18s ease;
+        }
+
+        .input,
+        .select {
+            height: 42px;
+
+            padding: 0 12px;
+
             font-size: 11px;
-            margin-bottom: 3px;
         }
 
-        .detail strong {
-            font-size: 14px;
+        .textarea {
+            min-height: 145px;
+
+            resize: vertical;
+
+            padding: 12px;
+
+            font-size: 11px;
+            line-height: 1.6;
         }
 
-        /* ANALYTICS */
-
-        .analytics-section {
-            margin-bottom: 20px;
+        body.dark .input,
+        body.dark .textarea,
+        body.dark .select {
+            color: #F8F8F4;
+            background: var(--surface-2);
         }
 
-        .section-title {
+        .input:focus,
+        .textarea:focus,
+        .select:focus {
+            border-color: var(--navy);
+
+            box-shadow:
+                0 0 0 3px rgba(45, 67, 84, 0.08);
+        }
+
+        .form-grid {
+            display: grid;
+
+            grid-template-columns: 1fr 1fr;
+
+            gap: 13px;
+        }
+
+        .recipient-box {
+            border: 1px solid var(--border-strong);
+
+            background: var(--surface);
+
+            border-radius: 12px;
+
+            padding: 10px;
+        }
+
+        .recipient-tabs {
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
+            gap: 4px;
+
             margin-bottom: 9px;
         }
 
-        .section-title strong {
-            font-size: 13px;
-        }
+        .recipient-tab {
+            height: 28px;
 
-        .section-title span {
-            color: var(--muted-light);
-            font-size: 11px;
-        }
+            padding: 0 9px;
 
-        .analytics-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-        }
+            border-radius: 8px;
 
-        .analytics-card {
-            padding: 13px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            background: white;
-        }
+            background: transparent;
 
-        .analytics-card-label {
             color: var(--muted);
-            font-size: 11px;
-            margin-bottom: 5px;
-        }
 
-        .analytics-card-value {
-            font-size: 19px;
+            font-size: 9px;
             font-weight: 750;
-            letter-spacing: -0.3px;
         }
 
-        .analytics-card-success .analytics-card-value {
-            color: var(--success);
+        .recipient-tab.active {
+            background: var(--white-soft);
+
+            color: var(--dark);
+
+            box-shadow:
+                0 2px 6px rgba(0,0,0,0.05);
         }
 
-        .analytics-card-danger .analytics-card-value {
-            color: var(--danger);
+        body.dark .recipient-tab.active {
+            color: #F8F8F4;
         }
 
-        .analytics-card-warning .analytics-card-value {
-            color: var(--warning);
-        }
+        .attachment {
+            border: 1px dashed var(--border-strong);
 
-        .analytics-card-info .analytics-card-value {
-            color: var(--info);
-        }
+            border-radius: 11px;
 
-        .analytics-card-muted .analytics-card-value {
-            color: var(--text);
-        }
+            padding: 12px;
 
-        .analytics-timeline {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-top: 10px;
-        }
-
-        .analytics-time {
-            padding: 11px 12px;
-            border-radius: 9px;
-            background: var(--surface-soft);
-        }
-
-        .analytics-time span {
-            display: block;
-            color: var(--muted);
-            font-size: 11px;
-            margin-bottom: 3px;
-        }
-
-        .analytics-time strong {
-            font-size: 12px;
-        }
-
-        .recipient-detail-list {
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            overflow: hidden;
-        }
-
-        .activity-list {
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            overflow: hidden;
-        }
-
-        .activity-row {
             display: flex;
-            gap: 12px;
-            align-items: flex-start;
-            padding: 11px 12px;
-            border-bottom: 1px solid var(--border);
-        }
+            align-items: center;
+            gap: 10px;
 
-        .activity-row:last-child {
-            border-bottom: none;
-        }
-
-        .activity-dot {
-            width: 8px;
-            height: 8px;
-            flex: 0 0 8px;
-            margin-top: 5px;
-            border-radius: 50%;
-            background: #9ca3af;
-        }
-
-        .activity-row.activity-sent .activity-dot {
-            background: var(--success);
-        }
-
-        .activity-row.activity-failed .activity-dot {
-            background: var(--danger);
-        }
-
-        .activity-row.activity-start .activity-dot {
-            background: var(--info);
-        }
-
-        .activity-row.activity-complete .activity-dot {
-            background: var(--success);
-        }
-
-        .activity-row.activity-scheduled .activity-dot {
-            background: var(--warning);
-        }
-
-        .activity-row.activity-skipped .activity-dot {
-            background: var(--warning);
-        }
-
-        .activity-content {
-            min-width: 0;
-            flex: 1;
-        }
-
-        .activity-event {
-            font-size: 13px;
-            font-weight: 650;
-            color: var(--text);
-        }
-
-        .activity-row.activity-sent .activity-event,
-        .activity-row.activity-complete .activity-event {
-            color: var(--success);
-        }
-
-        .activity-row.activity-failed .activity-event {
-            color: var(--danger);
-        }
-
-        .activity-row.activity-start .activity-event {
-            color: var(--info);
-        }
-
-        .activity-row.activity-scheduled .activity-event,
-        .activity-row.activity-skipped .activity-event {
-            color: var(--warning);
-        }
-
-        .activity-message {
-            margin-top: 3px;
             color: var(--muted);
-            font-size: 12px;
-            line-height: 1.45;
-            word-break: break-word;
+
+            font-size: 10px;
         }
 
-        .activity-time {
-            flex: 0 0 auto;
-            color: var(--muted-light);
+        .attachment-icon {
+            width: 31px;
+            height: 31px;
+
+            border-radius: 9px;
+
+            background: var(--surface-2);
+
+            display: grid;
+            place-items: center;
+        }
+
+        .modal-footer {
+            padding: 15px 22px;
+
+            border-top: 1px solid var(--border);
+
+            display: flex;
+            justify-content: flex-end;
+
+            gap: 8px;
+        }
+
+        .secondary-btn,
+        .primary-btn {
+            height: 40px;
+
+            padding: 0 14px;
+
+            border-radius: 10px;
+
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .secondary-btn {
+            background: var(--surface-2);
+            color: var(--muted);
+        }
+
+        .primary-btn {
+            background: var(--navy);
+            color: #fff;
+        }
+
+        /* =========================
+           TOAST
+        ========================= */
+
+        .toast {
+            position: fixed;
+
+            right: 24px;
+            bottom: 24px;
+
+            padding: 12px 15px;
+
+            background: var(--dark);
+            color: #fff;
+
+            border-radius: 11px;
+
             font-size: 11px;
-            white-space: nowrap;
+            font-weight: 700;
+
+            opacity: 0;
+
+            transform: translateY(12px);
+
+            pointer-events: none;
+
+            transition: 0.22s ease;
+
+            z-index: 100;
         }
 
-        /* RESPONSIVE */
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
 
-        @media (max-width: 980px) {
-            .create-layout {
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 1100px) {
+
+            .sidebar {
+                width: 205px;
+            }
+
+            .main {
+                padding: 22px 23px 35px;
+            }
+
+            .stats {
+                grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+            }
+
+            .table-header,
+            .campaign-row {
+                grid-template-columns:
+                    minmax(220px, 1.7fr)
+                    0.8fr
+                    0.9fr
+                    0.7fr;
+            }
+
+            .table-header > :nth-child(4),
+            .campaign-row > :nth-child(4) {
+                display: none;
+            }
+        }
+
+        @media (max-width: 780px) {
+
+            .sidebar {
+                width: 72px;
+                padding: 18px 9px;
+            }
+
+            .brand {
+                justify-content: center;
+                padding: 4px 0 24px;
+            }
+
+            .brand-name,
+            .nav-label,
+            .nav-item span:not(.nav-icon),
+            .profile > div:not(.avatar) {
+                display: none;
+            }
+
+            .nav-item {
+                justify-content: center;
+                padding: 0;
+            }
+
+            .nav-badge {
+                position: absolute;
+
+                margin-left: 27px;
+                margin-top: -18px;
+            }
+
+            .profile {
+                justify-content: center;
+            }
+
+            .main {
+                padding: 19px 15px 30px;
+            }
+
+            .search {
+                width: 190px;
+            }
+
+            .page-header {
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .create-btn {
+                white-space: nowrap;
+            }
+
+            .table-header {
+                display: none;
+            }
+
+            .campaign-row {
+                grid-template-columns: 1fr auto;
+                gap: 10px;
+                padding: 15px;
+            }
+
+            .campaign-row > :nth-child(2),
+            .campaign-row > :nth-child(3),
+            .campaign-row > :nth-child(4) {
+                display: none;
+            }
+
+            .row-menu {
+                grid-column: 2;
+                grid-row: 1;
+            }
+
+            .campaign-name-wrap {
+                grid-column: 1;
+                grid-row: 1;
+            }
+
+            .toolbar {
+                align-items: flex-start;
+                gap: 10px;
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 520px) {
+
+            .search {
+                width: 150px;
+            }
+
+            h1 {
+                font-size: 31px;
+            }
+
+            .stats {
                 grid-template-columns: 1fr;
             }
 
@@ -972,60 +1331,11 @@
                 grid-template-columns: 1fr;
             }
 
-            .field.full {
-                grid-column: auto;
-            }
-
-            .analytics-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        @media (max-width: 650px) {
-            .page {
-                padding: 20px 14px 40px;
-            }
-
-            .topbar {
+            .page-header {
                 flex-direction: column;
             }
 
-            .top-actions {
-                width: 100%;
-            }
-
-            .top-actions .btn {
-                flex: 1;
-            }
-
-            .campaign-top,
-            .campaign-footer {
-                flex-direction: column;
-                align-items: stretch;
-            }
-
-            .campaign-actions {
-                justify-content: flex-start;
-            }
-
-            .detail-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .analytics-grid {
-                grid-template-columns: 1fr 1fr;
-            }
-
-            .analytics-timeline {
-                grid-template-columns: 1fr;
-            }
-
-            .recipient-summary {
-                align-items: stretch;
-                flex-direction: column;
-            }
-
-            .recipient-summary .btn {
+            .create-btn {
                 width: 100%;
             }
         }
@@ -1034,752 +1344,649 @@
 
 <body>
 
-<div class="page">
+<div class="app">
 
-    <header class="topbar">
+    <!-- SIDEBAR -->
 
-        <div class="brand-area">
-            <h1>Campaigns</h1>
-            <p>Create, send and track email campaigns from one place.</p>
-        </div>
+    <aside class="sidebar">
 
-        <div class="top-actions">
+        <a href="/dashboard" class="brand">
+            <div class="brand-mark">P</div>
+            <div class="brand-name">PlatRemo</div>
+        </a>
 
-            <button
-                class="btn"
-                type="button"
-                onclick="loadCampaigns()"
-            >
-                Refresh
-            </button>
+        <div class="nav-section">
 
-            <button
-                class="btn btn-primary"
-                type="button"
-                onclick="showCreateTab()"
-            >
-                + New campaign
-            </button>
-
-        </div>
-
-    </header>
-
-
-    <div class="tabs">
-
-        <button
-            id="tab-create"
-            class="tab active"
-            type="button"
-            onclick="switchTab('create')"
-        >
-            Create campaign
-        </button>
-
-        <button
-            id="tab-campaigns"
-            class="tab"
-            type="button"
-            onclick="switchTab('campaigns')"
-        >
-            My campaigns
-        </button>
-
-    </div>
-
-
-    <section id="create-section">
-
-        <div class="create-layout">
-
-            <div class="card">
-
-                <div class="card-header">
-                    <h2>Campaign details</h2>
-                    <p>Prepare your message and recipient list.</p>
-                </div>
-
-                <div class="card-body">
-
-                    <div class="form-grid">
-
-                        <div class="field">
-
-                            <label for="campaign-name">
-                                Campaign name
-                                <span class="required">*</span>
-                            </label>
-
-                            <input
-                                id="campaign-name"
-                                type="text"
-                                placeholder="e.g. September product launch"
-                            >
-
-                        </div>
-
-
-                        <div class="field">
-
-                            <label for="sender-email">
-                                From
-                                <span class="required">*</span>
-                            </label>
-
-                            <input
-                                id="sender-email"
-                                type="email"
-                                placeholder="your@email.com"
-                            >
-
-                            <div class="helper">
-                                Use the Gmail account connected to PlatRemo.
-                            </div>
-
-                        </div>
-
-
-                        <div class="field full">
-
-                            <label for="campaign-subject">
-                                Subject
-                                <span class="required">*</span>
-                            </label>
-
-                            <input
-                                id="campaign-subject"
-                                type="text"
-                                placeholder="Write your email subject"
-                                oninput="updatePreview()"
-                            >
-
-                        </div>
-
-
-                        <div class="field full">
-
-                            <label for="campaign-body">
-                                Message
-                                <span class="required">*</span>
-                            </label>
-
-                            <textarea
-                                id="campaign-body"
-                                placeholder="Write your email here...
-
-You can personalize messages using:
-[NAME]
-[EMAIL]"
-                                oninput="updatePreview()"
-                            ></textarea>
-
-                            <div class="counter">
-                                <span id="body-count">0</span> characters
-                            </div>
-
-                        </div>
-
-
-                        <div class="field">
-
-                            <label for="speed-setting">
-                                Send speed
-                            </label>
-
-                            <select id="speed-setting">
-
-                                <option value="slow">
-                                    Slow · safer pacing
-                                </option>
-
-                                <option
-                                    value="normal"
-                                    selected
-                                >
-                                    Normal · balanced
-                                </option>
-
-                                <option value="fast">
-                                    Fast · maximum speed
-                                </option>
-
-                            </select>
-
-                        </div>
-
-
-                        <div class="field">
-
-                            <label>
-                                Recipients
-                                <span class="required">*</span>
-                            </label>
-
-                            <div class="helper">
-                                Add email addresses below.
-                            </div>
-
-                        </div>
-
-
-                        <div class="field full">
-
-                            <div class="recipient-tools">
-
-                                <button
-                                    class="btn btn-small"
-                                    type="button"
-                                    onclick="document.getElementById('csv-file').click()"
-                                >
-                                    Upload CSV
-                                </button>
-
-                                <button
-                                    class="btn btn-small"
-                                    type="button"
-                                    onclick="clearRecipients()"
-                                >
-                                    Clear list
-                                </button>
-
-                                <input
-                                    id="csv-file"
-                                    type="file"
-                                    accept=".csv,text/csv"
-                                    style="display:none"
-                                    onchange="handleCSV(event)"
-                                >
-
-                            </div>
-
-
-                            <div class="recipient-box">
-
-                                <textarea
-                                    id="recipient-input"
-                                    class="recipient-input"
-                                    placeholder="Paste email addresses here, one per line.
-
-Example:
-john@example.com
-sarah@example.com
-michael@example.com
-
-You can also use:
-John Doe <john@example.com>"
-                                ></textarea>
-
-
-                                <div class="recipient-summary">
-
-                                    <span>
-                                        Valid recipients:
-                                        <span
-                                            id="recipient-count"
-                                            class="recipient-count"
-                                        >
-                                            0
-                                        </span>
-                                    </span>
-
-
-                                    <button
-                                        id="add-recipients-btn"
-                                        class="btn btn-small"
-                                        type="button"
-                                        onclick="addRecipients()"
-                                    >
-                                        Add recipients
-                                    </button>
-
-                                </div>
-
-
-                                <div
-                                    id="recipient-added-note"
-                                    class="recipient-added-note"
-                                    style="display:none;"
-                                ></div>
-
-
-                                <div
-                                    id="recipient-preview"
-                                    class="recipient-preview"
-                                    style="display:none;"
-                                ></div>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="create-actions">
-
-                        <button
-                            class="btn"
-                            type="button"
-                            onclick="resetForm()"
-                        >
-                            Reset
-                        </button>
-
-                        <button
-                            class="btn btn-primary"
-                            type="button"
-                            onclick="handleCreateCampaign()"
-                        >
-                            Create campaign
-                        </button>
-
-                    </div>
-
-                </div>
-
+            <div class="nav-label">
+                Workspace
             </div>
 
+            <a href="/dashboard" class="nav-item">
+                <span class="nav-icon">⌂</span>
+                <span>Overview</span>
+            </a>
 
-            <aside class="card">
+            <a href="/history" class="nav-item">
+                <span class="nav-icon">◷</span>
+                <span>History</span>
+                <span class="nav-badge" id="historyBadge">0</span>
+            </a>
 
-                <div class="card-header">
-                    <h2>Live preview</h2>
-                    <p>See how the first personalized message will look.</p>
-                </div>
+            <a href="/campaigns" class="nav-item active">
+                <span class="nav-icon">✦</span>
+                <span>Campaigns</span>
+            </a>
 
-                <div class="card-body">
-
-                    <div class="preview-box">
-
-                        <div class="preview-header">
-
-                            <div
-                                id="preview-subject"
-                                class="preview-subject"
-                            >
-                                Your subject will appear here
-                            </div>
-
-                            <div
-                                id="preview-from"
-                                class="preview-from"
-                            >
-                                From: your@email.com
-                            </div>
-
-                        </div>
-
-                        <div
-                            id="preview-body"
-                            class="preview-body"
-                        >
-                            Your message preview will appear here.
-                        </div>
-
-                    </div>
-
-
-                    <div class="send-options">
-
-                        <div class="send-options-title">
-                            After creating
-                        </div>
-
-
-                        <label class="send-option">
-
-                            <input
-                                type="radio"
-                                name="after-create"
-                                value="draft"
-                                checked
-                                onchange="toggleScheduleOptions()"
-                            >
-
-                            <div>
-                                <strong>Save as draft</strong>
-
-                                <span>
-                                    Create the campaign without sending.
-                                </span>
-                            </div>
-
-                        </label>
-
-
-                        <label class="send-option">
-
-                            <input
-                                type="radio"
-                                name="after-create"
-                                value="send"
-                                onchange="toggleScheduleOptions()"
-                            >
-
-                            <div>
-                                <strong>Create and send</strong>
-
-                                <span>
-                                    Start sending immediately after creation.
-                                </span>
-                            </div>
-
-                        </label>
-
-
-                        <label class="send-option">
-
-                            <input
-                                type="radio"
-                                name="after-create"
-                                value="schedule"
-                                onchange="toggleScheduleOptions()"
-                            >
-
-                            <div>
-                                <strong>Schedule for later</strong>
-
-                                <span>
-                                    Automatically start sending at a chosen time.
-                                </span>
-                            </div>
-
-                        </label>
-
-
-                        <div
-                            id="schedule-box"
-                            class="schedule-box"
-                        >
-
-                            <label for="scheduled-at">
-                                Scheduled date and time
-                                <span class="required">*</span>
-                            </label>
-
-                            <input
-                                id="scheduled-at"
-                                type="datetime-local"
-                            >
-
-                            <div class="schedule-info">
-                                Your local browser time will be converted automatically.
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </aside>
+            <a href="/review" class="nav-item">
+                <span class="nav-icon">✓</span>
+                <span>Human Review</span>
+                <span class="nav-badge" id="reviewBadge">0</span>
+            </a>
 
         </div>
-
-    </section>
-
-
-    <section
-        id="campaigns-section"
-        style="display:none;"
-    >
 
         <div
-            id="campaign-list"
-            class="campaign-list"
+            class="nav-section"
+            style="margin-top: 25px;"
         >
-            <div class="empty">
-                <strong>No campaigns yet</strong>
-                Create your first campaign to see it here.
+
+            <div class="nav-label">
+                AI Agents
             </div>
+
+            <a href="/dashboard" class="nav-item">
+                <span class="nav-icon">✉</span>
+                <span>Email Agent</span>
+            </a>
+
+            <a href="/dashboard" class="nav-item">
+                <span class="nav-icon">⌁</span>
+                <span>Notifications</span>
+            </a>
+
         </div>
 
-    </section>
+        <div class="sidebar-spacer"></div>
+
+        <div class="profile">
+
+            <div class="avatar">
+                A
+            </div>
+
+            <div>
+                <div class="profile-name">
+                    Adrian
+                </div>
+
+                <div class="profile-role">
+                    Workspace owner
+                </div>
+            </div>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN -->
+
+    <main class="main">
+
+        <div class="topbar">
+
+            <div class="search">
+
+                <span>⌕</span>
+
+                <input
+                    id="searchInput"
+                    type="text"
+                    placeholder="Search campaigns..."
+                    autocomplete="off"
+                >
+
+            </div>
+
+            <div class="top-actions">
+
+                <button
+                    class="icon-btn"
+                    id="themeToggle"
+                    title="Toggle theme"
+                >
+                    ◐
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- HEADER -->
+
+        <section class="page-header">
+
+            <div>
+
+                <div class="eyebrow">
+                    Outreach workspace
+                </div>
+
+                <h1>
+                    Campaigns.
+                </h1>
+
+                <p class="subtitle">
+                    Create, schedule and monitor email campaigns
+                    from one place.
+                </p>
+
+            </div>
+
+            <button
+                class="create-btn"
+                id="openCreate"
+            >
+                + Create campaign
+            </button>
+
+        </section>
+
+        <!-- STATS -->
+
+        <section class="stats">
+
+            <div class="stat-card">
+
+                <div class="stat-label">
+                    Total campaigns
+                </div>
+
+                <div
+                    class="stat-value"
+                    id="totalCampaigns"
+                >
+                    0
+                </div>
+
+                <div class="stat-description">
+                    All campaigns in your workspace.
+                </div>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-label">
+                    Drafts
+                </div>
+
+                <div
+                    class="stat-value"
+                    id="draftCampaigns"
+                >
+                    0
+                </div>
+
+                <div class="stat-description">
+                    Campaigns waiting to be prepared.
+                </div>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-label">
+                    Scheduled
+                </div>
+
+                <div
+                    class="stat-value"
+                    id="scheduledCampaigns"
+                >
+                    0
+                </div>
+
+                <div class="stat-description">
+                    Ready for their scheduled send.
+                </div>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-label">
+                    Completed
+                </div>
+
+                <div
+                    class="stat-value"
+                    id="completedCampaigns"
+                >
+                    0
+                </div>
+
+                <div class="stat-description">
+                    Campaigns that have finished.
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- TOOLBAR -->
+
+        <div class="toolbar">
+
+            <div class="tabs">
+
+                <button
+                    class="tab active"
+                    data-filter="all"
+                >
+                    All campaigns
+                </button>
+
+                <button
+                    class="tab"
+                    data-filter="draft"
+                >
+                    Drafts
+                </button>
+
+                <button
+                    class="tab"
+                    data-filter="scheduled"
+                >
+                    Scheduled
+                </button>
+
+                <button
+                    class="tab"
+                    data-filter="completed"
+                >
+                    Completed
+                </button>
+
+            </div>
+
+            <div class="toolbar-right">
+
+                <select
+                    class="filter"
+                    id="statusFilter"
+                >
+                    <option value="all">
+                        All statuses
+                    </option>
+
+                    <option value="draft">
+                        Draft
+                    </option>
+
+                    <option value="scheduled">
+                        Scheduled
+                    </option>
+
+                    <option value="sending">
+                        Sending
+                    </option>
+
+                    <option value="completed">
+                        Completed
+                    </option>
+                </select>
+
+            </div>
+
+        </div>
+
+        <!-- CAMPAIGNS -->
+
+        <section class="campaign-panel">
+
+            <div class="table-header">
+
+                <div>
+                    Campaign
+                </div>
+
+                <div>
+                    Status
+                </div>
+
+                <div>
+                    Recipients
+                </div>
+
+                <div>
+                    Schedule
+                </div>
+
+                <div>
+                    Progress
+                </div>
+
+            </div>
+
+            <div id="campaignList">
+
+                <div class="empty">
+
+                    <div class="empty-icon">
+                        ✦
+                    </div>
+
+                    <strong>
+                        No campaigns yet
+                    </strong>
+
+                    <span>
+                        Create your first campaign to start sending.
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
 
 </div>
 
+<!-- CREATE CAMPAIGN MODAL -->
 
 <div
-    id="alert"
-    class="alert"
-></div>
-
-
-<div
-    id="details-modal"
     class="modal-backdrop"
-    onclick="closeModalOnBackdrop(event)"
+    id="createModal"
 >
 
     <div class="modal">
 
         <div class="modal-header">
 
-            <h3 id="modal-title">
-                Campaign details
-            </h3>
+            <div>
+
+                <div class="modal-title">
+                    Create campaign
+                </div>
+
+                <div class="modal-subtitle">
+                    Prepare your campaign before sending.
+                </div>
+
+            </div>
 
             <button
-                class="modal-close"
-                type="button"
-                onclick="closeDetails()"
+                class="close-btn"
+                id="closeCreate"
             >
                 ×
             </button>
 
         </div>
 
-        <div
-            id="modal-body"
-            class="modal-body"
-        >
-            Loading...
+        <div class="modal-body">
+
+            <div class="field">
+
+                <label class="field-label">
+                    Campaign name
+                </label>
+
+                <input
+                    class="input"
+                    id="campaignName"
+                    type="text"
+                    placeholder="e.g. September product outreach"
+                >
+
+            </div>
+
+            <div class="field">
+
+                <label class="field-label">
+                    Recipients
+                </label>
+
+                <div class="recipient-box">
+
+                    <div class="recipient-tabs">
+
+                        <button
+                            class="recipient-tab active"
+                        >
+                            Paste list
+                        </button>
+
+                        <button
+                            class="recipient-tab"
+                        >
+                            Upload CSV
+                        </button>
+
+                        <button
+                            class="recipient-tab"
+                        >
+                            Database
+                        </button>
+
+                    </div>
+
+                    <textarea
+                        class="textarea"
+                        id="recipients"
+                        style="min-height: 95px;"
+                        placeholder="name@example.com&#10;another@example.com"
+                    ></textarea>
+
+                    <div class="field-hint">
+                        One email address per line.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="form-grid">
+
+                <div class="field">
+
+                    <label class="field-label">
+                        Subject
+                    </label>
+
+                    <input
+                        class="input"
+                        id="subject"
+                        type="text"
+                        placeholder="Your email subject"
+                    >
+
+                </div>
+
+                <div class="field">
+
+                    <label class="field-label">
+                        Sending speed
+                    </label>
+
+                    <select
+                        class="select"
+                        id="speed"
+                    >
+
+                        <option value="slow">
+                            Slow
+                        </option>
+
+                        <option
+                            value="normal"
+                            selected
+                        >
+                            Normal
+                        </option>
+
+                        <option value="fast">
+                            Fast
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <div class="field">
+
+                <label class="field-label">
+                    Message
+                </label>
+
+                <textarea
+                    class="textarea"
+                    id="message"
+                    placeholder="Write your campaign message here...
+
+You can personalize it with:
+[NAME]
+[EMAIL]"
+                ></textarea>
+
+                <div class="field-hint">
+                    Personalization tokens: [NAME] and [EMAIL]
+                </div>
+
+            </div>
+
+            <div class="form-grid">
+
+                <div class="field">
+
+                    <label class="field-label">
+                        Schedule
+                    </label>
+
+                    <select
+                        class="select"
+                        id="schedule"
+                    >
+
+                        <option value="now">
+                            Send manually
+                        </option>
+
+                        <option value="later">
+                            Schedule for later
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="field">
+
+                    <label class="field-label">
+                        Attachment
+                    </label>
+
+                    <div class="attachment">
+
+                        <div class="attachment-icon">
+                            +
+                        </div>
+
+                        <div>
+                            <strong>
+                                Add attachment
+                            </strong>
+
+                            <div>
+                                Optional campaign file
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="modal-footer">
+
+            <button
+                class="secondary-btn"
+                id="cancelCreate"
+            >
+                Cancel
+            </button>
+
+            <button
+                class="primary-btn"
+                id="saveCampaign"
+            >
+                Save campaign
+            </button>
+
         </div>
 
     </div>
 
 </div>
 
+<div
+    class="toast"
+    id="toast"
+></div>
 
 <script>
 
-    // ========================================================
-    // STATE
-    // ========================================================
+    let campaigns = [];
 
-    let recipients = [];
-    let campaignPollingTimer = null;
+    const campaignList =
+        document.getElementById("campaignList");
 
+    const searchInput =
+        document.getElementById("searchInput");
 
-    // ========================================================
-    // INITIALIZATION
-    // ========================================================
+    const statusFilter =
+        document.getElementById("statusFilter");
 
-    document.addEventListener("DOMContentLoaded", () => {
+    const createModal =
+        document.getElementById("createModal");
 
-        updatePreview();
-        toggleScheduleOptions();
-
-        document
-            .getElementById("sender-email")
-            .addEventListener(
-                "input",
-                updatePreview
-            );
-
-        loadCampaigns();
-    });
+    const themeToggle =
+        document.getElementById("themeToggle");
 
 
-    // ========================================================
-    // TABS
-    // ========================================================
+    /* =========================
+       HELPERS
+    ========================= */
 
-    function switchTab(tab) {
+    function escapeHtml(value) {
 
-        const createSection =
-            document.getElementById("create-section");
-
-        const campaignsSection =
-            document.getElementById("campaigns-section");
-
-        const createTab =
-            document.getElementById("tab-create");
-
-        const campaignsTab =
-            document.getElementById("tab-campaigns");
-
-        if (tab === "create") {
-
-            createSection.style.display = "block";
-            campaignsSection.style.display = "none";
-
-            createTab.classList.add("active");
-            campaignsTab.classList.remove("active");
-
-        } else {
-
-            createSection.style.display = "none";
-            campaignsSection.style.display = "block";
-
-            createTab.classList.remove("active");
-            campaignsTab.classList.add("active");
-
-            loadCampaigns();
-        }
-    }
-
-
-    function showCreateTab() {
-
-        switchTab("create");
-
-        window.scrollTo({
-            top: 0,
-            behavior: "smooth"
-        });
-    }
-
-
-    // ========================================================
-    // PREVIEW
-    // ========================================================
-
-    function updatePreview() {
-
-        const subject =
-            document
-                .getElementById("campaign-subject")
-                .value
-                .trim();
-
-        const body =
-            document
-                .getElementById("campaign-body")
-                .value;
-
-        const sender =
-            document
-                .getElementById("sender-email")
-                .value
-                .trim();
-
-        document
-            .getElementById("preview-subject")
-            .textContent =
-                subject ||
-                "Your subject will appear here";
-
-        document
-            .getElementById("preview-from")
-            .textContent =
-                `From: ${
-                    sender ||
-                    "your@email.com"
-                }`;
-
-        let preview = body;
-
-        if (!preview) {
-
-            preview =
-                "Your message preview will appear here.";
-
-        } else {
-
-            preview = preview
-                .replace(
-                    /\[NAME\]/gi,
-                    "John"
-                )
-                .replace(
-                    /\[EMAIL\]/gi,
-                    "john@example.com"
-                );
+        if (
+            value === null ||
+            value === undefined
+        ) {
+            return "";
         }
 
-        document
-            .getElementById("preview-body")
-            .textContent = preview;
-
-        document
-            .getElementById("body-count")
-            .textContent = body.length;
+        return String(value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
     }
 
 
-    // ========================================================
-    // SCHEDULE
-    // ========================================================
-
-    function toggleScheduleOptions() {
-
-        const selected =
-            document.querySelector(
-                'input[name="after-create"]:checked'
-            )?.value;
-
-        const scheduleBox =
-            document.getElementById(
-                "schedule-box"
-            );
-
-        if (selected === "schedule") {
-
-            scheduleBox.classList.add("show");
-
-            setMinimumScheduleTime();
-
-        } else {
-
-            scheduleBox.classList.remove("show");
-        }
-    }
-
-
-    function setMinimumScheduleTime() {
-
-        const input =
-            document.getElementById(
-                "scheduled-at"
-            );
-
-        if (!input) {
-            return;
-        }
-
-        const now =
-            new Date();
-
-        now.setMinutes(
-            now.getMinutes() + 1
-        );
-
-        const local =
-            toDatetimeLocalValue(now);
-
-        input.min = local;
-
-        if (!input.value) {
-            input.value = local;
-        }
-    }
-
-
-    function toDatetimeLocalValue(date) {
-
-        const year =
-            date.getFullYear();
-
-        const month =
-            String(
-                date.getMonth() + 1
-            ).padStart(2, "0");
-
-        const day =
-            String(
-                date.getDate()
-            ).padStart(2, "0");
-
-        const hours =
-            String(
-                date.getHours()
-            ).padStart(2, "0");
-
-        const minutes =
-            String(
-                date.getMinutes()
-            ).padStart(2, "0");
-
-        return `${year}-${month}-${day}T${hours}:${minutes}`;
-    }
-
-
-    function localDatetimeToISO(value) {
+    function formatDate(value) {
 
         if (!value) {
-            return null;
+            return "Not scheduled";
         }
 
         const date =
@@ -1790,1149 +1997,336 @@ John Doe <john@example.com>"
                 date.getTime()
             )
         ) {
-            return null;
+            return value;
         }
 
-        return date.toISOString();
+        return date.toLocaleString([], {
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+        });
     }
 
 
-    // ========================================================
-    // RECIPIENT PARSING
-    // ========================================================
+    function showToast(message) {
 
-    function parseRecipientLine(line) {
+        const toast =
+            document.getElementById("toast");
 
-        line = line.trim();
+        toast.textContent =
+            message;
 
-        if (!line) {
-            return null;
-        }
+        toast.classList.add("show");
 
-        let name = "";
-        let email = "";
-
-        const angleMatch =
-            line.match(
-                /^(.+?)\s*<([^>]+)>$/
-            );
-
-        if (angleMatch) {
-
-            name = angleMatch[1].trim();
-            email = angleMatch[2].trim();
-
-        } else {
-
-            email = line.trim();
-        }
-
-        if (!isValidEmail(email)) {
-            return null;
-        }
-
-        return {
-            email: email.toLowerCase(),
-            name: name
-        };
+        setTimeout(() => {
+            toast.classList.remove("show");
+        }, 2500);
     }
 
 
-    function isValidEmail(email) {
+    function normalizeStatus(status) {
 
-        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
-            email
-        );
+        return String(
+            status || "draft"
+        )
+            .toLowerCase()
+            .replace(/\s+/g, "_");
     }
 
 
-    /*
-     * IMPORTANT:
-     * This function reads the textarea only.
-     * It does NOT replace the existing recipients.
-     */
-    function parseRecipientInput() {
+    /* =========================
+       API
+    ========================= */
 
-        const input =
-            document
-                .getElementById("recipient-input")
-                .value;
+    async function loadCampaigns() {
 
-        const lines =
-            input
-                .split(/\r?\n/)
-                .map(line => line.trim())
-                .filter(Boolean);
+        try {
 
-        const parsed = [];
-        const seen = new Set();
+            const response =
+                await fetch("/api/campaigns");
 
-        for (const line of lines) {
+            if (!response.ok) {
+                throw new Error(
+                    "Campaign endpoint unavailable"
+                );
+            }
 
-            /*
-             * Also support multiple emails separated by commas
-             * or semicolons.
-             */
-            const possibleLines =
-                line
-                    .split(/[;,]/)
-                    .map(item => item.trim())
-                    .filter(Boolean);
+            const data =
+                await response.json();
 
-            for (const possibleLine of possibleLines) {
-
-                const recipient =
-                    parseRecipientLine(
-                        possibleLine
+            campaigns =
+                Array.isArray(data)
+                    ? data
+                    : (
+                        Array.isArray(data.campaigns)
+                            ? data.campaigns
+                            : []
                     );
 
-                if (!recipient) {
-                    continue;
+            updateStats();
+
+            renderCampaigns();
+
+        } catch (error) {
+
+            console.log(
+                "Campaign data not available yet:",
+                error
+            );
+
+            campaigns = [];
+
+            updateStats();
+
+            renderCampaigns();
+        }
+    }
+
+
+    async function loadSidebarStats() {
+
+        try {
+
+            const response =
+                await fetch("/api/stats");
+
+            if (!response.ok) return;
+
+            const stats =
+                await response.json();
+
+            document.getElementById(
+                "historyBadge"
+            ).textContent =
+                stats.total ?? 0;
+
+            document.getElementById(
+                "reviewBadge"
+            ).textContent =
+                stats.human_review ?? 0;
+
+        } catch (error) {
+
+            console.log(error);
+
+        }
+    }
+
+
+    /* =========================
+       STATS
+    ========================= */
+
+    function updateStats() {
+
+        const total =
+            campaigns.length;
+
+        const drafts =
+            campaigns.filter(
+                c =>
+                    normalizeStatus(c.status)
+                    === "draft"
+            ).length;
+
+        const scheduled =
+            campaigns.filter(
+                c =>
+                    normalizeStatus(c.status)
+                    === "scheduled"
+            ).length;
+
+        const completed =
+            campaigns.filter(
+                c =>
+                    normalizeStatus(c.status)
+                    === "completed"
+            ).length;
+
+        document.getElementById(
+            "totalCampaigns"
+        ).textContent = total;
+
+        document.getElementById(
+            "draftCampaigns"
+        ).textContent = drafts;
+
+        document.getElementById(
+            "scheduledCampaigns"
+        ).textContent = scheduled;
+
+        document.getElementById(
+            "completedCampaigns"
+        ).textContent = completed;
+    }
+
+
+    /* =========================
+       RENDER
+    ========================= */
+
+    let activeTab = "all";
+
+
+    function renderCampaigns() {
+
+        const query =
+            searchInput.value
+                .trim()
+                .toLowerCase();
+
+        const selectedStatus =
+            statusFilter.value;
+
+
+        const filtered =
+            campaigns.filter(campaign => {
+
+                const status =
+                    normalizeStatus(
+                        campaign.status
+                    );
+
+                if (
+                    activeTab !== "all" &&
+                    status !== activeTab
+                ) {
+                    return false;
                 }
 
                 if (
-                    seen.has(
-                        recipient.email
-                    )
+                    selectedStatus !== "all" &&
+                    status !== selectedStatus
                 ) {
-                    continue;
+                    return false;
                 }
 
-                seen.add(
-                    recipient.email
+                if (!query) {
+                    return true;
+                }
+
+                const searchable = [
+                    campaign.name,
+                    campaign.subject,
+                    campaign.status
+                ]
+                    .filter(Boolean)
+                    .join(" ")
+                    .toLowerCase();
+
+                return searchable.includes(
+                    query
                 );
-
-                parsed.push(
-                    recipient
-                );
-            }
-        }
-
-        return parsed;
-    }
+            });
 
 
-    /*
-     * REAL "ADD RECIPIENTS" ACTION
-     *
-     * New recipients are appended to the existing list.
-     * Existing recipients are never removed.
-     */
-    function addRecipients() {
+        if (!filtered.length) {
 
-        const input =
-            document
-                .getElementById("recipient-input");
+            campaignList.innerHTML = `
+                <div class="empty">
 
-        const newRecipients =
-            parseRecipientInput();
+                    <div class="empty-icon">
+                        ✦
+                    </div>
 
-        if (!newRecipients.length) {
+                    <strong>
+                        ${
+                            campaigns.length
+                                ? "No matching campaigns"
+                                : "No campaigns yet"
+                        }
+                    </strong>
 
-            showAlert(
-                "No valid email addresses found.",
-                "error"
-            );
-
-            return;
-        }
-
-        const existingEmails =
-            new Set(
-                recipients.map(
-                    recipient =>
-                        recipient.email
-                )
-            );
-
-        let addedCount = 0;
-        let duplicateCount = 0;
-
-        for (
-            const recipient
-            of newRecipients
-        ) {
-
-            if (
-                existingEmails.has(
-                    recipient.email
-                )
-            ) {
-
-                duplicateCount++;
-                continue;
-            }
-
-            recipients.push(
-                recipient
-            );
-
-            existingEmails.add(
-                recipient.email
-            );
-
-            addedCount++;
-        }
-
-        input.value = "";
-
-        renderRecipients();
-
-        if (addedCount > 0) {
-
-            let message =
-                `${addedCount} recipient${
-                    addedCount === 1
-                        ? ""
-                        : "s"
-                } added.`;
-
-            if (duplicateCount > 0) {
-
-                message +=
-                    ` ${duplicateCount} duplicate${
-                        duplicateCount === 1
-                            ? ""
-                            : "s"
-                    } skipped.`;
-            }
-
-            showAlert(
-                message,
-                "success"
-            );
-
-        } else {
-
-            showAlert(
-                "All entered recipients are already in the list.",
-                "info"
-            );
-        }
-    }
-
-
-    function renderRecipients() {
-
-        const count =
-            document
-                .getElementById(
-                    "recipient-count"
-                );
-
-        const preview =
-            document
-                .getElementById(
-                    "recipient-preview"
-                );
-
-        const note =
-            document
-                .getElementById(
-                    "recipient-added-note"
-                );
-
-        count.textContent =
-            recipients.length;
-
-        if (!recipients.length) {
-
-            preview.style.display = "none";
-            preview.innerHTML = "";
-
-            note.style.display = "none";
-            note.textContent = "";
-
-            return;
-        }
-
-        preview.style.display = "block";
-
-        const visible =
-            recipients.slice(
-                0,
-                50
-            );
-
-        preview.innerHTML =
-            visible
-                .map(
-                    (recipient, index) => {
-
-                        return `
-                            <div class="recipient-row">
-
-                                <span class="recipient-email">
-                                    ${escapeHtml(
-                                        recipient.email
-                                    )}
-                                </span>
-
-                                ${
-                                    recipient.name
-                                        ? `
-                                            <span class="recipient-name">
-                                                ${escapeHtml(
-                                                    recipient.name
-                                                )}
-                                            </span>
-                                          `
-                                        : `
-                                            <span class="recipient-name">
-                                                #${index + 1}
-                                            </span>
-                                          `
-                                }
-
-                            </div>
-                        `;
-
-                    }
-                )
-                .join("");
-
-        if (
-            recipients.length > 50
-        ) {
-
-            preview.innerHTML += `
-                <div class="recipient-row">
-
-                    <span class="recipient-name">
-                        + ${
-                            recipients.length - 50
-                        } more recipients
+                    <span>
+                        ${
+                            campaigns.length
+                                ? "Try another search or filter."
+                                : "Create your first campaign to start sending."
+                        }
                     </span>
 
                 </div>
             `;
-        }
-
-        note.style.display = "block";
-
-        note.textContent =
-            `${recipients.length} recipient${
-                recipients.length === 1
-                    ? ""
-                    : "s"
-            } ready for this campaign.`;
-    }
-
-
-    function clearRecipients() {
-
-        recipients = [];
-
-        document
-            .getElementById(
-                "recipient-input"
-            )
-            .value = "";
-
-        renderRecipients();
-
-        showAlert(
-            "Recipient list cleared.",
-            "info"
-        );
-    }
-
-
-    // ========================================================
-    // CSV
-    // ========================================================
-
-    function handleCSV(event) {
-
-        const file =
-            event.target.files[0];
-
-        if (!file) {
-            return;
-        }
-
-        if (
-            !file.name
-                .toLowerCase()
-                .endsWith(".csv")
-        ) {
-
-            showAlert(
-                "Please select a CSV file.",
-                "error"
-            );
-
-            event.target.value = "";
 
             return;
         }
 
-        const reader =
-            new FileReader();
 
-        reader.onload = function(e) {
-
-            const text =
-                e.target.result || "";
-
-            const lines =
-                text
-                    .split(/\r?\n/)
-                    .map(
-                        line =>
-                            line.trim()
-                    )
-                    .filter(Boolean);
-
-            const imported = [];
-            const seen = new Set();
-
-            for (
-                const line
-                of lines
-            ) {
-
-                const columns =
-                    parseCSVLine(line);
-
-                if (!columns.length) {
-                    continue;
-                }
-
-                const first =
-                    columns[0]
-                        .trim()
-                        .toLowerCase();
-
-                if (
-                    first === "email" ||
-                    first === "e-mail"
-                ) {
-                    continue;
-                }
-
-                let email = "";
-                let name = "";
-
-                const emailIndex =
-                    columns.findIndex(
-                        column =>
-                            isValidEmail(
-                                column.trim()
-                            )
-                    );
-
-                if (emailIndex >= 0) {
-
-                    email =
-                        columns[emailIndex]
-                            .trim();
-
-                    if (
-                        emailIndex > 0
-                    ) {
-
-                        name =
-                            columns
-                                .slice(
-                                    0,
-                                    emailIndex
-                                )
-                                .join(" ")
-                                .trim();
-                    }
-
-                } else {
-
-                    continue;
-                }
-
-                if (!isValidEmail(email)) {
-                    continue;
-                }
-
-                email =
-                    email.toLowerCase();
-
-                if (
-                    seen.has(email)
-                ) {
-                    continue;
-                }
-
-                seen.add(email);
-
-                imported.push({
-                    email,
-                    name
-                });
-            }
-
-            const existingEmails =
-                new Set(
-                    recipients.map(
-                        recipient =>
-                            recipient.email
-                    )
-                );
-
-            let addedCount = 0;
-            let duplicateCount = 0;
-
-            for (
-                const recipient
-                of imported
-            ) {
-
-                if (
-                    existingEmails.has(
-                        recipient.email
-                    )
-                ) {
-
-                    duplicateCount++;
-                    continue;
-                }
-
-                recipients.push(
-                    recipient
-                );
-
-                existingEmails.add(
-                    recipient.email
-                );
-
-                addedCount++;
-            }
-
-            renderRecipients();
-
-            if (addedCount > 0) {
-
-                let message =
-                    `${addedCount} recipient${
-                        addedCount === 1
-                            ? ""
-                            : "s"
-                    } imported from CSV.`;
-
-                if (
-                    duplicateCount > 0
-                ) {
-
-                    message +=
-                        ` ${duplicateCount} duplicate${
-                            duplicateCount === 1
-                                ? ""
-                                : "s"
-                        } skipped.`;
-                }
-
-                showAlert(
-                    message,
-                    "success"
-                );
-
-            } else {
-
-                showAlert(
-                    "No new valid recipients were found in the CSV.",
-                    "error"
-                );
-            }
-        };
-
-        reader.onerror = function() {
-
-            showAlert(
-                "Could not read the CSV file.",
-                "error"
-            );
-        };
-
-        reader.readAsText(file);
-
-        event.target.value = "";
-    }
-
-
-    function parseCSVLine(line) {
-
-        const result = [];
-        let current = "";
-        let insideQuotes = false;
-
-        for (
-            let i = 0;
-            i < line.length;
-            i++
-        ) {
-
-            const char = line[i];
-
-            if (char === '"') {
-
-                if (
-                    insideQuotes &&
-                    line[i + 1] === '"'
-                ) {
-
-                    current += '"';
-                    i++;
-
-                } else {
-
-                    insideQuotes =
-                        !insideQuotes;
-                }
-
-            } else if (
-                char === "," &&
-                !insideQuotes
-            ) {
-
-                result.push(current);
-                current = "";
-
-            } else {
-
-                current += char;
-            }
-        }
-
-        result.push(current);
-
-        return result;
-    }
-
-
-    // ========================================================
-    // CREATE CAMPAIGN
-    // ========================================================
-
-    async function handleCreateCampaign() {
-
-        const name =
-            document
-                .getElementById("campaign-name")
-                .value
-                .trim();
-
-        const senderEmail =
-            document
-                .getElementById("sender-email")
-                .value
-                .trim();
-
-        const subject =
-            document
-                .getElementById("campaign-subject")
-                .value
-                .trim();
-
-        const body =
-            document
-                .getElementById("campaign-body")
-                .value;
-
-        const speed =
-            document
-                .getElementById("speed-setting")
-                .value;
-
-        const action =
-            document
-                .querySelector(
-                    'input[name="after-create"]:checked'
-                )
-                ?.value || "draft";
-
-        const scheduledInput =
-            document
-                .getElementById("scheduled-at")
-                .value;
-
-        if (!name) {
-
-            showAlert(
-                "Campaign name is required.",
-                "error"
-            );
-
-            return;
-        }
-
-        if (!senderEmail) {
-
-            showAlert(
-                "Sender email is required.",
-                "error"
-            );
-
-            return;
-        }
-
-        if (!isValidEmail(senderEmail)) {
-
-            showAlert(
-                "Please enter a valid sender email.",
-                "error"
-            );
-
-            return;
-        }
-
-        if (!subject) {
-
-            showAlert(
-                "Campaign subject is required.",
-                "error"
-            );
-
-            return;
-        }
-
-        if (!body.trim()) {
-
-            showAlert(
-                "Campaign message is required.",
-                "error"
-            );
-
-            return;
-        }
-
-        if (!recipients.length) {
-
-            showAlert(
-                "Add at least one valid recipient.",
-                "error"
-            );
-
-            return;
-        }
-
-        let scheduledAt = null;
-
-        if (action === "schedule") {
-
-            if (!scheduledInput) {
-
-                showAlert(
-                    "Choose a date and time for the campaign.",
-                    "error"
-                );
-
-                return;
-            }
-
-            scheduledAt =
-                localDatetimeToISO(
-                    scheduledInput
-                );
-
-            if (!scheduledAt) {
-
-                showAlert(
-                    "Please choose a valid scheduled time.",
-                    "error"
-                );
-
-                return;
-            }
-
-            if (
-                new Date(scheduledAt).getTime()
-                <= Date.now()
-            ) {
-
-                showAlert(
-                    "Scheduled time must be in the future.",
-                    "error"
-                );
-
-                return;
-            }
-        }
-
-        const payload = {
-            name,
-            sender_email: senderEmail,
-            subject,
-            body,
-            speed_setting: speed,
-            action,
-            scheduled_at: scheduledAt,
-            recipients: recipients.map(
-                recipient => ({
-                    email: recipient.email,
-                    name: recipient.name
-                })
-            )
-        };
-
-        setCreateButtonLoading(true);
-
-        try {
-
-            const response =
-                await fetch(
-                    "/api/campaigns",
-                    {
-                        method: "POST",
-                        headers: {
-                            "Content-Type":
-                                "application/json"
-                        },
-                        body:
-                            JSON.stringify(
-                                payload
-                            )
-                    }
-                );
-
-            const data =
-                await response.json();
-
-            if (!response.ok) {
-
-                throw new Error(
-                    data.error ||
-                    "Could not create campaign."
-                );
-            }
-
-            const campaignId =
-                data.campaign_id;
-
-            if (action === "send") {
-
-                showAlert(
-                    "Campaign created. Sending started.",
-                    "success"
-                );
-
-                await sendCampaign(
-                    campaignId,
-                    true
-                );
-
-            } else if (action === "schedule") {
-
-                showAlert(
-                    "Campaign scheduled successfully.",
-                    "success"
-                );
-
-                resetForm();
-
-                switchTab(
-                    "campaigns"
-                );
-
-                startCampaignPolling();
-
-            } else {
-
-                showAlert(
-                    "Campaign saved as draft.",
-                    "success"
-                );
-
-                resetForm();
-
-                switchTab(
-                    "campaigns"
-                );
-            }
-
-        } catch (error) {
-
-            showAlert(
-                error.message ||
-                "Something went wrong.",
-                "error"
-            );
-
-        } finally {
-
-            setCreateButtonLoading(
-                false
-            );
-        }
-    }
-
-
-    // ========================================================
-    // SEND CAMPAIGN
-    // ========================================================
-
-    async function sendCampaign(
-        campaignId,
-        silent = false
-    ) {
-
-        try {
-
-            const response =
-                await fetch(
-                    `/api/campaigns/${encodeURIComponent(campaignId)}/send`,
-                    {
-                        method: "POST",
-                        headers: {
-                            "Content-Type":
-                                "application/json"
-                        }
-                    }
-                );
-
-            const data =
-                await response.json();
-
-            if (!response.ok) {
-
-                throw new Error(
-                    data.error ||
-                    "Could not start campaign."
-                );
-            }
-
-            if (!silent) {
-
-                showAlert(
-                    "Campaign sending started.",
-                    "success"
-                );
-            }
-
-            switchTab(
-                "campaigns"
-            );
-
-            await loadCampaigns();
-
-            startCampaignPolling();
-
-        } catch (error) {
-
-            showAlert(
-                error.message ||
-                "Could not start campaign.",
-                "error"
-            );
-        }
-    }
-
-
-    // ========================================================
-    // LOAD CAMPAIGNS
-    // ========================================================
-
-    async function loadCampaigns() {
-
-        const list =
-            document
-                .getElementById(
-                    "campaign-list"
-                );
-
-        try {
-
-            const response =
-                await fetch(
-                    "/api/campaigns"
-                );
-
-            const data =
-                await response.json();
-
-            if (!response.ok) {
-
-                throw new Error(
-                    data.error ||
-                    "Could not load campaigns."
-                );
-            }
-
-            const campaigns =
-                Array.isArray(
-                    data.campaigns
-                )
-                    ? data.campaigns
-                    : [];
-
-            renderCampaigns(
-                campaigns
-            );
-
-        } catch (error) {
-
-            list.innerHTML = `
-                <div class="empty">
-
-                    <strong>
-                        Could not load campaigns
-                    </strong>
-
-                    ${escapeHtml(
-                        error.message ||
-                        "Unknown error"
-                    )}
-
-                </div>
-            `;
-        }
-    }
-
-
-    // ========================================================
-    // RENDER CAMPAIGNS
-    // ========================================================
-
-    function renderCampaigns(
-        campaigns
-    ) {
-
-        const list =
-            document
-                .getElementById(
-                    "campaign-list"
-                );
-
-        if (!campaigns.length) {
-
-            list.innerHTML = `
-                <div class="empty">
-
-                    <strong>
-                        No campaigns yet
-                    </strong>
-
-                    Create your first campaign to see it here.
-
-                </div>
-            `;
-
-            return;
-        }
-
-        list.innerHTML =
-            campaigns
+        campaignList.innerHTML =
+            filtered
                 .map(
                     campaign =>
-                        campaignCard(
+                        createCampaignRow(
                             campaign
                         )
                 )
                 .join("");
-
-        const hasActiveCampaign =
-            campaigns.some(
-                campaign => {
-
-                    const status =
-                        String(
-                            campaign.status ||
-                            ""
-                        ).toLowerCase();
-
-                    return (
-                        status === "sending" ||
-                        status === "scheduled"
-                    );
-                }
-            );
-
-        if (hasActiveCampaign) {
-            startCampaignPolling();
-        }
     }
 
 
-    function campaignCard(
-        campaign
-    ) {
-
-        const stats =
-            campaign.stats || {};
-
-        const total =
-            Number(
-                stats.total ||
-                campaign.recipient_count ||
-                0
-            );
-
-        const sent =
-            Number(
-                stats.sent || 0
-            );
-
-        const failed =
-            Number(
-                stats.failed || 0
-            );
-
-        const pending =
-            Number(
-                stats.pending || 0
-            );
-
-        const progress =
-            total > 0
-                ? Math.round(
-                    (
-                        (sent + failed) /
-                        total
-                    ) * 100
-                )
-                : 0;
+    function createCampaignRow(campaign) {
 
         const status =
-            String(
-                campaign.status ||
-                "draft"
-            ).toLowerCase();
-
-        const statusClass =
-            `status-${status}`;
-
-        const canSend =
-            status === "draft" ||
-            status === "scheduled";
-
-        const created =
-            formatDate(
-                campaign.created_at
+            normalizeStatus(
+                campaign.status
             );
 
-        const scheduled =
-            campaign.scheduled_at
-                ? formatDate(
-                    campaign.scheduled_at
+        const statusLabel =
+            status.replace(
+                /_/g,
+                " "
+            );
+
+        const recipients =
+            campaign.recipient_count ??
+            campaign.recipients_count ??
+            campaign.total_recipients ??
+            0;
+
+        const sent =
+            campaign.sent_count ??
+            campaign.sent ??
+            0;
+
+        const progress =
+            recipients > 0
+                ? Math.min(
+                    100,
+                    Math.round(
+                        (sent / recipients) *
+                        100
+                    )
                 )
-                : "";
+                : (
+                    status === "completed"
+                        ? 100
+                        : 0
+                );
+
+        const schedule =
+            campaign.scheduled_at ||
+            campaign.schedule_at;
 
         return `
-            <article
-                class="campaign-card"
-                data-campaign-id="${escapeHtml(
-                    campaign.id
-                )}"
-            >
+            <div class="campaign-row">
 
-                <div class="campaign-top">
+                <div class="campaign-name-wrap">
 
-                    <div>
+                    <div class="campaign-icon">
+                        ✦
+                    </div>
 
-                        <h3 class="campaign-title">
+                    <div style="min-width:0;">
+
+                        <div class="campaign-name">
                             ${escapeHtml(
                                 campaign.name ||
                                 "Untitled campaign"
                             )}
-                        </h3>
+                        </div>
 
-                        <div class="campaign-subject">
+                        <div class="campaign-meta">
                             ${escapeHtml(
                                 campaign.subject ||
                                 "No subject"
@@ -2941,83 +2335,77 @@ John Doe <john@example.com>"
 
                     </div>
 
-                    <span
-                        class="status ${statusClass}"
-                    >
-                        ${escapeHtml(
-                            formatStatus(
-                                status
-                            )
-                        )}
+                </div>
+
+
+                <div>
+
+                    <span class="status ${escapeHtml(status)}">
+
+                        <span class="status-dot"></span>
+
+                        ${escapeHtml(statusLabel)}
+
                     </span>
 
                 </div>
 
 
-                <div class="campaign-meta">
+                <div>
 
-                    <span>
-                        From:
-                        <strong>
-                            ${escapeHtml(
-                                campaign.sender_email ||
-                                "Not specified"
-                            )}
-                        </strong>
-                    </span>
+                    <div class="data">
+                        ${escapeHtml(recipients)}
+                    </div>
 
-                    <span>
-                        Created:
-                        <strong>
-                            ${escapeHtml(
-                                created
-                            )}
-                        </strong>
-                    </span>
-
-                    <span>
-                        Speed:
-                        <strong>
-                            ${escapeHtml(
-                                campaign.speed_setting ||
-                                "normal"
-                            )}
-                        </strong>
-                    </span>
-
-                    ${
-                        scheduled
-                            ? `
-                                <span class="scheduled-meta">
-                                    Scheduled:
-                                    <strong>
-                                        ${escapeHtml(
-                                            scheduled
-                                        )}
-                                    </strong>
-                                </span>
-                              `
-                            : ""
-                    }
+                    <div class="data-muted">
+                        recipients
+                    </div>
 
                 </div>
 
 
-                <div class="progress-area">
+                <div>
 
-                    <div class="progress-label">
+                    <div class="data">
+
+                        ${
+                            schedule
+                                ? escapeHtml(
+                                    formatDate(
+                                        schedule
+                                    )
+                                )
+                                : "Manual"
+                        }
+
+                    </div>
+
+                    <div class="data-muted">
+                        ${
+                            schedule
+                                ? "scheduled"
+                                : "send manually"
+                        }
+                    </div>
+
+                </div>
+
+
+                <div class="progress-wrap">
+
+                    <div class="progress-top">
 
                         <span>
-                            Progress
+                            ${progress}%
                         </span>
 
                         <span>
-                            ${sent + failed} / ${total}
+                            ${sent}/${recipients}
                         </span>
 
                     </div>
 
-                    <div class="progress-track">
+                    <div class="progress">
 
                         <div
                             class="progress-bar"
@@ -3029,1083 +2417,216 @@ John Doe <john@example.com>"
                 </div>
 
 
-                <div class="campaign-footer">
+                <button
+                    class="row-menu"
+                    title="Campaign options"
+                >
+                    ···
+                </button>
 
-                    <div class="campaign-stats">
-
-                        <span class="stat-sent">
-                            Sent: ${sent}
-                        </span>
-
-                        <span class="stat-failed">
-                            Failed: ${failed}
-                        </span>
-
-                        <span class="stat-pending">
-                            Pending: ${pending}
-                        </span>
-
-                    </div>
-
-
-                    <div class="campaign-actions">
-
-                        <button
-                            class="btn btn-small"
-                            type="button"
-                            onclick="viewCampaign('${escapeJs(
-                                campaign.id
-                            )}')"
-                        >
-                            Details
-                        </button>
-
-                        ${
-                            canSend
-                                ? `
-                                    <button
-                                        class="btn btn-small btn-primary"
-                                        type="button"
-                                        onclick="confirmSend('${escapeJs(
-                                            campaign.id
-                                        )}')"
-                                    >
-                                        ${
-                                            status === "scheduled"
-                                                ? "Send now"
-                                                : "Send"
-                                        }
-                                    </button>
-                                  `
-                                : ""
-                        }
-
-                    </div>
-
-                </div>
-
-            </article>
+            </div>
         `;
     }
 
 
-    // ========================================================
-    // CONFIRM SEND
-    // ========================================================
+    /* =========================
+       TABS
+    ========================= */
 
-    async function confirmSend(
-        campaignId
-    ) {
+    document
+        .querySelectorAll(".tab")
+        .forEach(tab => {
 
-        const confirmed =
-            window.confirm(
-                "Send this campaign now?\n\n" +
-                "The emails will be sent to all valid recipients."
+            tab.addEventListener(
+                "click",
+                () => {
+
+                    document
+                        .querySelectorAll(".tab")
+                        .forEach(item =>
+                            item.classList.remove(
+                                "active"
+                            )
+                        );
+
+                    tab.classList.add(
+                        "active"
+                    );
+
+                    activeTab =
+                        tab.dataset.filter;
+
+                    renderCampaigns();
+                }
             );
+        });
 
-        if (!confirmed) {
-            return;
-        }
 
-        await sendCampaign(
-            campaignId
+    searchInput.addEventListener(
+        "input",
+        renderCampaigns
+    );
+
+
+    statusFilter.addEventListener(
+        "change",
+        renderCampaigns
+    );
+
+
+    /* =========================
+       MODAL
+    ========================= */
+
+    function openModal() {
+
+        createModal.classList.add(
+            "open"
         );
     }
 
 
-    // ========================================================
-    // POLLING
-    // ========================================================
+    function closeModal() {
 
-    function startCampaignPolling() {
-
-        if (campaignPollingTimer) {
-            return;
-        }
-
-        campaignPollingTimer =
-            setInterval(
-                async () => {
-
-                    await loadCampaigns();
-
-                    const activeCards =
-                        document.querySelectorAll(
-                            ".status-sending, .status-scheduled"
-                        );
-
-                    if (
-                        activeCards.length === 0
-                    ) {
-
-                        clearInterval(
-                            campaignPollingTimer
-                        );
-
-                        campaignPollingTimer =
-                            null;
-                    }
-
-                },
-                5000
-            );
+        createModal.classList.remove(
+            "open"
+        );
     }
 
 
-    // ========================================================
-    // DETAILS + ANALYTICS
-    // ========================================================
-
-    async function viewCampaign(
-        campaignId
-    ) {
-
-        const modal =
-            document
-                .getElementById(
-                    "details-modal"
-                );
-
-        const body =
-            document
-                .getElementById(
-                    "modal-body"
-                );
-
-        modal.classList.add(
-            "show"
+    document
+        .getElementById("openCreate")
+        .addEventListener(
+            "click",
+            openModal
         );
 
-        body.innerHTML =
-            "Loading...";
 
-        try {
+    document
+        .getElementById("closeCreate")
+        .addEventListener(
+            "click",
+            closeModal
+        );
 
-            const [
-                campaignResponse,
-                logsResponse,
-                analyticsResponse
-            ] = await Promise.all([
-                fetch(
-                    `/api/campaigns/${encodeURIComponent(campaignId)}`
-                ),
-                fetch(
-                    `/api/campaigns/${encodeURIComponent(campaignId)}/logs`
-                ),
-                fetch(
-                    `/api/campaigns/${encodeURIComponent(campaignId)}/analytics`
-                )
-            ]);
 
-            const data =
-                await campaignResponse.json();
+    document
+        .getElementById("cancelCreate")
+        .addEventListener(
+            "click",
+            closeModal
+        );
 
-            if (!campaignResponse.ok) {
 
-                throw new Error(
-                    data.error ||
-                    "Could not load campaign."
-                );
+    createModal.addEventListener(
+        "click",
+        event => {
+
+            if (
+                event.target ===
+                createModal
+            ) {
+                closeModal();
             }
-
-            const logsData =
-                logsResponse.ok
-                    ? await logsResponse.json()
-                    : {};
-
-            const analyticsData =
-                analyticsResponse.ok
-                    ? await analyticsResponse.json()
-                    : {};
-
-            const campaign =
-                data.campaign;
-
-            const stats =
-                campaign.stats || {};
-
-            const campaignRecipients =
-                campaign.recipients || [];
-
-            const logs =
-                Array.isArray(
-                    logsData.logs
-                )
-                    ? logsData.logs
-                    : [];
-
-            const analytics =
-                analyticsData.analytics ||
-                {};
-
-            body.innerHTML = `
-
-                <div class="detail-grid">
-
-                    <div class="detail">
-                        <span>Status</span>
-
-                        <strong>
-                            ${escapeHtml(
-                                formatStatus(
-                                    campaign.status
-                                )
-                            )}
-                        </strong>
-                    </div>
-
-                    <div class="detail">
-                        <span>Recipients</span>
-
-                        <strong>
-                            ${
-                                analytics.total ??
-                                campaignRecipients.length
-                            }
-                        </strong>
-                    </div>
-
-                    <div class="detail">
-                        <span>Sent</span>
-
-                        <strong>
-                            ${
-                                analytics.sent ??
-                                stats.sent ??
-                                0
-                            }
-                        </strong>
-                    </div>
-
-                    <div class="detail">
-                        <span>Failed</span>
-
-                        <strong>
-                            ${
-                                analytics.failed ??
-                                stats.failed ??
-                                0
-                            }
-                        </strong>
-                    </div>
-
-                </div>
-
-
-                <div class="analytics-section">
-
-                    <div class="section-title">
-
-                        <strong>
-                            Campaign analytics
-                        </strong>
-
-                        <span>
-                            Delivery performance
-                        </span>
-
-                    </div>
-
-
-                    <div class="analytics-grid">
-
-                        <div class="analytics-card analytics-card-success">
-
-                            <div class="analytics-card-label">
-                                Success rate
-                            </div>
-
-                            <div class="analytics-card-value">
-                                ${formatPercentage(
-                                    analytics.success_rate
-                                )}
-                            </div>
-
-                        </div>
-
-
-                        <div class="analytics-card analytics-card-danger">
-
-                            <div class="analytics-card-label">
-                                Failure rate
-                            </div>
-
-                            <div class="analytics-card-value">
-                                ${formatPercentage(
-                                    analytics.failure_rate
-                                )}
-                            </div>
-
-                        </div>
-
-
-                        <div class="analytics-card analytics-card-warning">
-
-                            <div class="analytics-card-label">
-                                Pending rate
-                            </div>
-
-                            <div class="analytics-card-value">
-                                ${formatPercentage(
-                                    analytics.pending_rate
-                                )}
-                            </div>
-
-                        </div>
-
-
-                        <div class="analytics-card analytics-card-warning">
-
-                            <div class="analytics-card-label">
-                                Skipped
-                            </div>
-
-                            <div class="analytics-card-value">
-                                ${
-                                    analytics.skipped ??
-                                    0
-                                }
-                            </div>
-
-                        </div>
-
-
-                        <div class="analytics-card analytics-card-info">
-
-                            <div class="analytics-card-label">
-                                Pending
-                            </div>
-
-                            <div class="analytics-card-value">
-                                ${
-                                    analytics.pending ??
-                                    stats.pending ??
-                                    0
-                                }
-                            </div>
-
-                        </div>
-
-
-                        <div class="analytics-card analytics-card-muted">
-
-                            <div class="analytics-card-label">
-                                Duration
-                            </div>
-
-                            <div class="analytics-card-value">
-                                ${escapeHtml(
-                                    analytics.duration ||
-                                    "—"
-                                )}
-                            </div>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="analytics-timeline">
-
-                        <div class="analytics-time">
-
-                            <span>
-                                Started
-                            </span>
-
-                            <strong>
-                                ${
-                                    analytics.started_at
-                                        ? escapeHtml(
-                                            formatDate(
-                                                analytics.started_at
-                                            )
-                                        )
-                                        : "Not started"
-                                }
-                            </strong>
-
-                        </div>
-
-
-                        <div class="analytics-time">
-
-                            <span>
-                                Completed
-                            </span>
-
-                            <strong>
-                                ${
-                                    analytics.completed_at
-                                        ? escapeHtml(
-                                            formatDate(
-                                                analytics.completed_at
-                                            )
-                                        )
-                                        : "Not completed"
-                                }
-                            </strong>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <div class="detail-grid">
-
-                    <div class="detail">
-
-                        <span>
-                            From
-                        </span>
-
-                        <strong>
-                            ${escapeHtml(
-                                campaign.sender_email ||
-                                ""
-                            )}
-                        </strong>
-
-                    </div>
-
-
-                    <div class="detail">
-
-                        <span>
-                            Speed
-                        </span>
-
-                        <strong>
-                            ${escapeHtml(
-                                campaign.speed_setting ||
-                                "normal"
-                            )}
-                        </strong>
-
-                    </div>
-
-
-                    ${
-                        campaign.scheduled_at
-                            ? `
-                                <div class="detail">
-
-                                    <span>
-                                        Scheduled
-                                    </span>
-
-                                    <strong>
-                                        ${escapeHtml(
-                                            formatDate(
-                                                campaign.scheduled_at
-                                            )
-                                        )}
-                                    </strong>
-
-                                </div>
-                              `
-                            : ""
-                    }
-
-                </div>
-
-
-                <div class="detail">
-
-                    <span>
-                        Subject
-                    </span>
-
-                    <strong>
-                        ${escapeHtml(
-                            campaign.subject ||
-                            ""
-                        )}
-                    </strong>
-
-                </div>
-
-
-                <div style="height:14px;"></div>
-
-
-                <div class="detail">
-
-                    <span>
-                        Message
-                    </span>
-
-                    <div
-                        style="
-                            white-space:pre-wrap;
-                            margin-top:7px;
-                            line-height:1.5;
-                            font-size:13px;
-                        "
-                    >
-                        ${escapeHtml(
-                            campaign.body ||
-                            ""
-                        )}
-                    </div>
-
-                </div>
-
-
-                <div style="height:20px;"></div>
-
-
-                <div>
-
-                    <strong
-                        style="
-                            display:block;
-                            margin-bottom:8px;
-                            font-size:13px;
-                        "
-                    >
-                        Recipients
-                    </strong>
-
-
-                    <div class="recipient-detail-list">
-
-                        ${
-                            campaignRecipients.length
-                                ? campaignRecipients
-                                    .map(
-                                        recipient =>
-                                            `
-                                                <div class="recipient-row">
-
-                                                    <span class="recipient-email">
-                                                        ${escapeHtml(
-                                                            recipient.email
-                                                        )}
-                                                    </span>
-
-                                                    <span class="recipient-status ${getRecipientStatusClass(
-                                                        recipient.status
-                                                    )}">
-                                                        ${escapeHtml(
-                                                            formatStatus(
-                                                                recipient.status
-                                                            )
-                                                        )}
-                                                    </span>
-
-                                                </div>
-                                            `
-                                    )
-                                    .join("")
-                                : `
-                                    <div class="recipient-row">
-                                        No recipients.
-                                    </div>
-                                `
-                        }
-
-                    </div>
-
-                </div>
-
-
-                <div style="height:20px;"></div>
-
-
-                <div>
-
-                    <strong
-                        style="
-                            display:block;
-                            margin-bottom:8px;
-                            font-size:13px;
-                        "
-                    >
-                        Activity
-                    </strong>
-
-
-                    <div class="activity-list">
-
-                        ${
-                            logs.length
-                                ? logs
-                                    .map(
-                                        log => `
-                                            <div class="activity-row ${getActivityClass(
-                                                log.event_type
-                                            )}">
-
-                                                <span class="activity-dot"></span>
-
-                                                <div class="activity-content">
-
-                                                    <div class="activity-event">
-                                                        ${escapeHtml(
-                                                            formatStatus(
-                                                                log.event_type
-                                                            )
-                                                        )}
-                                                    </div>
-
-                                                    ${
-                                                        log.message
-                                                            ? `
-                                                                <div class="activity-message">
-                                                                    ${escapeHtml(
-                                                                        log.message
-                                                                    )}
-                                                                </div>
-                                                              `
-                                                            : ""
-                                                    }
-
-                                                </div>
-
-                                                <span class="activity-time">
-                                                    ${escapeHtml(
-                                                        formatDate(
-                                                            log.timestamp
-                                                        )
-                                                    )}
-                                                </span>
-
-                                            </div>
-                                        `
-                                    )
-                                    .join("")
-                                : `
-                                    <div class="activity-row">
-
-                                        <div class="activity-content">
-
-                                            <div class="activity-message">
-                                                No activity logs available.
-                                            </div>
-
-                                        </div>
-
-                                    </div>
-                                `
-                        }
-
-                    </div>
-
-                </div>
-            `;
-
-        } catch (error) {
-
-            body.innerHTML = `
-                <div class="empty">
-
-                    <strong>
-                        Could not load campaign
-                    </strong>
-
-                    ${escapeHtml(
-                        error.message ||
-                        "Unknown error"
-                    )}
-
-                </div>
-            `;
         }
-    }
+    );
 
 
-    // ========================================================
-    // CLOSE MODAL
-    // ========================================================
+    /* =========================
+       SAVE VISUAL DRAFT
+    ========================= */
 
-    function closeDetails() {
-
-        document
-            .getElementById(
-                "details-modal"
-            )
-            .classList.remove(
-                "show"
-            );
-    }
-
-
-    function closeModalOnBackdrop(
-        event
-    ) {
-
-        if (
-            event.target ===
-            event.currentTarget
-        ) {
-
-            closeDetails();
-        }
-    }
-
-
-    // ========================================================
-    // RESET
-    // ========================================================
-
-    function resetForm() {
-
-        document
-            .getElementById(
-                "campaign-name"
-            )
-            .value = "";
-
-        document
-            .getElementById(
-                "sender-email"
-            )
-            .value = "";
-
-        document
-            .getElementById(
-                "campaign-subject"
-            )
-            .value = "";
-
-        document
-            .getElementById(
-                "campaign-body"
-            )
-            .value = "";
-
-        document
-            .getElementById(
-                "speed-setting"
-            )
-            .value = "normal";
-
-        document
-            .getElementById(
-                "recipient-input"
-            )
-            .value = "";
-
-        document
-            .getElementById(
-                "scheduled-at"
-            )
-            .value = "";
-
-        document
-            .querySelector(
-                'input[name="after-create"][value="draft"]'
-            )
-            .checked = true;
-
-        recipients = [];
-
-        renderRecipients();
-
-        updatePreview();
-
-        toggleScheduleOptions();
-    }
-
-
-    // ========================================================
-    // BUTTON STATE
-    // ========================================================
-
-    function setCreateButtonLoading(
-        loading
-    ) {
-
-        const buttons =
-            document.querySelectorAll(
-                "#create-section .create-actions button"
-            );
-
-        const createButton =
-            buttons[1];
-
-        if (!createButton) {
-            return;
-        }
-
-        if (loading) {
-
-            createButton.disabled =
-                true;
-
-            createButton.textContent =
-                "Creating...";
-
-        } else {
-
-            createButton.disabled =
-                false;
-
-            createButton.textContent =
-                "Create campaign";
-        }
-    }
-
-
-    // ========================================================
-    // ALERT
-    // ========================================================
-
-    function showAlert(
-        message,
-        type = "info"
-    ) {
-
-        const alert =
-            document
-                .getElementById(
-                    "alert"
-                );
-
-        alert.textContent =
-            message;
-
-        alert.className =
-            `alert show ${type}`;
-
-        setTimeout(
+    document
+        .getElementById("saveCampaign")
+        .addEventListener(
+            "click",
             () => {
 
-                alert.classList.remove(
-                    "show"
+                const name =
+                    document
+                        .getElementById(
+                            "campaignName"
+                        )
+                        .value
+                        .trim();
+
+                const subject =
+                    document
+                        .getElementById(
+                            "subject"
+                        )
+                        .value
+                        .trim();
+
+                if (!name) {
+
+                    showToast(
+                        "Add a campaign name first."
+                    );
+
+                    return;
+                }
+
+                /*
+                 * Design-only for now.
+                 * Real campaign creation will be
+                 * connected after the UI is finished.
+                 */
+
+                showToast(
+                    "Campaign interface ready."
                 );
 
-            },
-            4500
+                closeModal();
+            }
+        );
+
+
+    /* =========================
+       THEME
+    ========================= */
+
+    const savedTheme =
+        localStorage.getItem(
+            "platremo-theme"
+        );
+
+    if (
+        savedTheme === "dark"
+    ) {
+        document.body.classList.add(
+            "dark"
         );
     }
 
 
-    // ========================================================
-    // ANALYTICS
-    // ========================================================
+    themeToggle.addEventListener(
+        "click",
+        () => {
 
-    function formatPercentage(
-        value
-    ) {
-
-        if (
-            value === null ||
-            value === undefined ||
-            value === ""
-        ) {
-            return "—";
-        }
-
-        const number =
-            Number(value);
-
-        if (
-            !Number.isFinite(number)
-        ) {
-            return "—";
-        }
-
-        return `${number.toFixed(1)}%`;
-    }
-
-
-    // ========================================================
-    // GENERAL HELPERS
-    // ========================================================
-
-    function formatStatus(
-        status
-    ) {
-
-        if (!status) {
-            return "Unknown";
-        }
-
-        return String(status)
-            .replace(
-                /_/g,
-                " "
-            )
-            .replace(
-                /\b\w/g,
-                letter =>
-                    letter.toUpperCase()
+            document.body.classList.toggle(
+                "dark"
             );
-    }
 
-
-    function getRecipientStatusClass(
-        status
-    ) {
-
-        const normalized =
-            String(
-                status || ""
-            )
-                .toLowerCase()
-                .replace(
-                    /_/g,
-                    " "
+            localStorage.setItem(
+                "platremo-theme",
+                document.body.classList.contains(
+                    "dark"
                 )
-                .trim();
-
-        if (normalized === "sent") {
-            return "recipient-status-sent";
-        }
-
-        if (normalized === "failed") {
-            return "recipient-status-failed";
-        }
-
-        if (normalized === "pending") {
-            return "recipient-status-pending";
-        }
-
-        if (normalized === "skipped") {
-            return "recipient-status-skipped";
-        }
-
-        return "recipient-status-default";
-    }
-
-
-    function getActivityClass(
-        eventType
-    ) {
-
-        const normalized =
-            String(
-                eventType || ""
-            )
-                .toLowerCase()
-                .replace(
-                    /_/g,
-                    " "
-                )
-                .trim();
-
-        if (normalized === "sent") {
-            return "activity-sent";
-        }
-
-        if (normalized === "failed") {
-            return "activity-failed";
-        }
-
-        if (
-            normalized === "start" ||
-            normalized === "started"
-        ) {
-            return "activity-start";
-        }
-
-        if (
-            normalized === "complete" ||
-            normalized === "completed"
-        ) {
-            return "activity-complete";
-        }
-
-        if (
-            normalized === "scheduled" ||
-            normalized === "schedule"
-        ) {
-            return "activity-scheduled";
-        }
-
-        if (normalized === "skipped") {
-            return "activity-skipped";
-        }
-
-        return "activity-default";
-    }
-
-
-    function formatDate(
-        value
-    ) {
-
-        if (!value) {
-            return "Unknown";
-        }
-
-        const date =
-            new Date(value);
-
-        if (
-            Number.isNaN(
-                date.getTime()
-            )
-        ) {
-            return String(value);
-        }
-
-        return date.toLocaleString();
-    }
-
-
-    function escapeHtml(
-        value
-    ) {
-
-        return String(
-            value ?? ""
-        )
-            .replace(
-                /&/g,
-                "&amp;"
-            )
-            .replace(
-                /</g,
-                "&lt;"
-            )
-            .replace(
-                />/g,
-                "&gt;"
-            )
-            .replace(
-                /"/g,
-                "&quot;"
-            )
-            .replace(
-                /'/g,
-                "&#039;"
+                    ? "dark"
+                    : "light"
             );
-    }
+        }
+    );
 
 
-    function escapeJs(
-        value
-    ) {
+    /* =========================
+       INITIAL LOAD
+    ========================= */
 
-        return String(
-            value ?? ""
-        )
-            .replace(
-                /\\/g,
-                "\\\\"
-            )
-            .replace(
-                /'/g,
-                "\\'"
-            )
-            .replace(
-                /"/g,
-                '\\"'
-            )
-            .replace(
-                /\n/g,
-                "\\n"
-            )
-            .replace(
-                /\r/g,
-                "\\r"
-            );
-    }
+    loadCampaigns();
+
+    loadSidebarStats();
 
 </script>
 
