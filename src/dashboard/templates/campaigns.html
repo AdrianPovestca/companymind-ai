@@ -343,6 +343,11 @@
             word-break: break-all;
         }
 
+        .recipient-name {
+            color: var(--muted);
+            text-align: right;
+        }
+
         .recipient-status {
             display: inline-flex;
             align-items: center;
@@ -722,7 +727,7 @@
         }
 
         .modal {
-            width: min(620px, 100%);
+            width: min(760px, 100%);
             max-height: 90vh;
             overflow-y: auto;
             background: white;
@@ -778,6 +783,100 @@
 
         .detail strong {
             font-size: 14px;
+        }
+
+        /* =====================================================
+           ANALYTICS
+        ===================================================== */
+
+        .analytics-section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 9px;
+        }
+
+        .section-title strong {
+            font-size: 13px;
+        }
+
+        .section-title span {
+            color: var(--muted-light);
+            font-size: 11px;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .analytics-card {
+            padding: 13px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: white;
+        }
+
+        .analytics-card-label {
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 5px;
+        }
+
+        .analytics-card-value {
+            font-size: 19px;
+            font-weight: 750;
+            letter-spacing: -0.3px;
+        }
+
+        .analytics-card-success .analytics-card-value {
+            color: var(--success);
+        }
+
+        .analytics-card-danger .analytics-card-value {
+            color: var(--danger);
+        }
+
+        .analytics-card-warning .analytics-card-value {
+            color: var(--warning);
+        }
+
+        .analytics-card-info .analytics-card-value {
+            color: var(--info);
+        }
+
+        .analytics-card-muted .analytics-card-value {
+            color: var(--text);
+        }
+
+        .analytics-timeline {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .analytics-time {
+            padding: 11px 12px;
+            border-radius: 9px;
+            background: var(--surface-soft);
+        }
+
+        .analytics-time span {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 3px;
+        }
+
+        .analytics-time strong {
+            font-size: 12px;
         }
 
         .recipient-detail-list {
@@ -897,6 +996,10 @@
             .field.full {
                 grid-column: auto;
             }
+
+            .analytics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
         }
 
         @media (max-width: 650px) {
@@ -927,6 +1030,14 @@
             }
 
             .detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .analytics-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .analytics-timeline {
                 grid-template-columns: 1fr;
             }
         }
@@ -1004,7 +1115,6 @@
 
         <div class="create-layout">
 
-            <!-- LEFT -->
             <div class="card">
 
                 <div class="card-header">
@@ -1016,7 +1126,6 @@
 
                     <div class="form-grid">
 
-                        <!-- Campaign name -->
                         <div class="field">
                             <label for="campaign-name">
                                 Campaign name
@@ -1030,8 +1139,6 @@
                             >
                         </div>
 
-
-                        <!-- Sender -->
                         <div class="field">
                             <label for="sender-email">
                                 From
@@ -1049,8 +1156,6 @@
                             </div>
                         </div>
 
-
-                        <!-- Subject -->
                         <div class="field full">
                             <label for="campaign-subject">
                                 Subject
@@ -1065,8 +1170,6 @@
                             >
                         </div>
 
-
-                        <!-- Message -->
                         <div class="field full">
 
                             <label for="campaign-body">
@@ -1090,8 +1193,6 @@ You can personalize messages using:
 
                         </div>
 
-
-                        <!-- Speed -->
                         <div class="field">
 
                             <label for="speed-setting">
@@ -1119,8 +1220,6 @@ You can personalize messages using:
 
                         </div>
 
-
-                        <!-- Recipients -->
                         <div class="field">
 
                             <label>
@@ -1134,8 +1233,6 @@ You can personalize messages using:
 
                         </div>
 
-
-                        <!-- Recipient tools -->
                         <div class="field full">
 
                             <div class="recipient-tools">
@@ -1216,9 +1313,6 @@ John Doe <john@example.com>"
 
                     </div>
 
-
-                    <!-- CREATE ACTIONS -->
-
                     <div class="create-actions">
 
                         <button
@@ -1244,7 +1338,6 @@ John Doe <john@example.com>"
             </div>
 
 
-            <!-- RIGHT -->
             <aside class="card">
 
                 <div class="card-header">
@@ -2817,7 +2910,7 @@ John Doe <john@example.com>"
 
 
     // ========================================================
-    // DETAILS
+    // DETAILS + ANALYTICS
     // ========================================================
 
     async function viewCampaign(
@@ -2845,15 +2938,21 @@ John Doe <john@example.com>"
 
         try {
 
-            const [campaignResponse, logsResponse] =
-                await Promise.all([
-                    fetch(
-                        `/api/campaigns/${encodeURIComponent(campaignId)}`
-                    ),
-                    fetch(
-                        `/api/campaigns/${encodeURIComponent(campaignId)}/logs`
-                    )
-                ]);
+            const [
+                campaignResponse,
+                logsResponse,
+                analyticsResponse
+            ] = await Promise.all([
+                fetch(
+                    `/api/campaigns/${encodeURIComponent(campaignId)}`
+                ),
+                fetch(
+                    `/api/campaigns/${encodeURIComponent(campaignId)}/logs`
+                ),
+                fetch(
+                    `/api/campaigns/${encodeURIComponent(campaignId)}/analytics`
+                )
+            ]);
 
             const data =
                 await campaignResponse.json();
@@ -2871,6 +2970,11 @@ John Doe <john@example.com>"
                     ? await logsResponse.json()
                     : {};
 
+            const analyticsData =
+                analyticsResponse.ok
+                    ? await analyticsResponse.json()
+                    : {};
+
             const campaign =
                 data.campaign;
 
@@ -2885,7 +2989,15 @@ John Doe <john@example.com>"
                     ? logsData.logs
                     : [];
 
+            const analytics =
+                analyticsData.analytics ||
+                {};
+
             body.innerHTML = `
+
+                <!-- =========================================
+                     BASIC CAMPAIGN STATS
+                ========================================== -->
 
                 <div class="detail-grid">
 
@@ -2903,25 +3015,205 @@ John Doe <john@example.com>"
                     <div class="detail">
                         <span>Recipients</span>
                         <strong>
-                            ${recipients.length}
+                            ${
+                                analytics.total ??
+                                recipients.length
+                            }
                         </strong>
                     </div>
 
                     <div class="detail">
                         <span>Sent</span>
                         <strong>
-                            ${stats.sent || 0}
+                            ${
+                                analytics.sent ??
+                                stats.sent ??
+                                0
+                            }
                         </strong>
                     </div>
 
                     <div class="detail">
                         <span>Failed</span>
                         <strong>
-                            ${stats.failed || 0}
+                            ${
+                                analytics.failed ??
+                                stats.failed ??
+                                0
+                            }
                         </strong>
                     </div>
 
                 </div>
+
+
+                <!-- =========================================
+                     ANALYTICS
+                ========================================== -->
+
+                <div class="analytics-section">
+
+                    <div class="section-title">
+
+                        <strong>
+                            Campaign analytics
+                        </strong>
+
+                        <span>
+                            Delivery performance
+                        </span>
+
+                    </div>
+
+                    <div class="analytics-grid">
+
+                        <div class="analytics-card analytics-card-success">
+
+                            <div class="analytics-card-label">
+                                Success rate
+                            </div>
+
+                            <div class="analytics-card-value">
+                                ${formatPercentage(
+                                    analytics.success_rate
+                                )}
+                            </div>
+
+                        </div>
+
+
+                        <div class="analytics-card analytics-card-danger">
+
+                            <div class="analytics-card-label">
+                                Failure rate
+                            </div>
+
+                            <div class="analytics-card-value">
+                                ${formatPercentage(
+                                    analytics.failure_rate
+                                )}
+                            </div>
+
+                        </div>
+
+
+                        <div class="analytics-card analytics-card-warning">
+
+                            <div class="analytics-card-label">
+                                Pending rate
+                            </div>
+
+                            <div class="analytics-card-value">
+                                ${formatPercentage(
+                                    analytics.pending_rate
+                                )}
+                            </div>
+
+                        </div>
+
+
+                        <div class="analytics-card analytics-card-warning">
+
+                            <div class="analytics-card-label">
+                                Skipped
+                            </div>
+
+                            <div class="analytics-card-value">
+                                ${
+                                    analytics.skipped ??
+                                    0
+                                }
+                            </div>
+
+                        </div>
+
+
+                        <div class="analytics-card analytics-card-info">
+
+                            <div class="analytics-card-label">
+                                Pending
+                            </div>
+
+                            <div class="analytics-card-value">
+                                ${
+                                    analytics.pending ??
+                                    stats.pending ??
+                                    0
+                                }
+                            </div>
+
+                        </div>
+
+
+                        <div class="analytics-card analytics-card-muted">
+
+                            <div class="analytics-card-label">
+                                Duration
+                            </div>
+
+                            <div class="analytics-card-value">
+                                ${escapeHtml(
+                                    analytics.duration ||
+                                    "—"
+                                )}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="analytics-timeline">
+
+                        <div class="analytics-time">
+
+                            <span>
+                                Started
+                            </span>
+
+                            <strong>
+                                ${
+                                    analytics.started_at
+                                        ? escapeHtml(
+                                            formatDate(
+                                                analytics.started_at
+                                            )
+                                        )
+                                        : "Not started"
+                                }
+                            </strong>
+
+                        </div>
+
+
+                        <div class="analytics-time">
+
+                            <span>
+                                Completed
+                            </span>
+
+                            <strong>
+                                ${
+                                    analytics.completed_at
+                                        ? escapeHtml(
+                                            formatDate(
+                                                analytics.completed_at
+                                            )
+                                        )
+                                        : "Not completed"
+                                }
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =========================================
+                     CAMPAIGN INFO
+                ========================================== -->
 
                 <div class="detail-grid">
 
@@ -2964,20 +3256,40 @@ John Doe <john@example.com>"
 
                 </div>
 
+
+                <!-- =========================================
+                     SUBJECT
+                ========================================== -->
+
                 <div class="detail">
-                    <span>Subject</span>
+
+                    <span>
+                        Subject
+                    </span>
+
                     <strong>
                         ${escapeHtml(
                             campaign.subject ||
                             ""
                         )}
                     </strong>
+
                 </div>
+
 
                 <div style="height:14px;"></div>
 
+
+                <!-- =========================================
+                     MESSAGE
+                ========================================== -->
+
                 <div class="detail">
-                    <span>Message</span>
+
+                    <span>
+                        Message
+                    </span>
+
                     <div
                         style="
                             white-space:pre-wrap;
@@ -2991,11 +3303,19 @@ John Doe <john@example.com>"
                             ""
                         )}
                     </div>
+
                 </div>
+
 
                 <div style="height:20px;"></div>
 
+
+                <!-- =========================================
+                     RECIPIENTS
+                ========================================== -->
+
                 <div>
+
                     <strong
                         style="
                             display:block;
@@ -3015,6 +3335,7 @@ John Doe <john@example.com>"
                                         recipient =>
                                             `
                                                 <div class="recipient-row">
+
                                                     <span class="recipient-email">
                                                         ${escapeHtml(
                                                             recipient.email
@@ -3030,6 +3351,7 @@ John Doe <john@example.com>"
                                                             )
                                                         )}
                                                     </span>
+
                                                 </div>
                                             `
                                     )
@@ -3042,11 +3364,19 @@ John Doe <john@example.com>"
                         }
 
                     </div>
+
                 </div>
+
 
                 <div style="height:20px;"></div>
 
+
+                <!-- =========================================
+                     ACTIVITY
+                ========================================== -->
+
                 <div>
+
                     <strong
                         style="
                             display:block;
@@ -3058,6 +3388,7 @@ John Doe <john@example.com>"
                     </strong>
 
                     <div class="activity-list">
+
                         ${
                             logs.length
                                 ? logs
@@ -3066,9 +3397,11 @@ John Doe <john@example.com>"
                                             <div class="activity-row ${getActivityClass(
                                                 log.event_type
                                             )}">
+
                                                 <span class="activity-dot"></span>
 
                                                 <div class="activity-content">
+
                                                     <div class="activity-event">
                                                         ${escapeHtml(
                                                             formatStatus(
@@ -3088,6 +3421,7 @@ John Doe <john@example.com>"
                                                               `
                                                             : ""
                                                     }
+
                                                 </div>
 
                                                 <span class="activity-time">
@@ -3097,21 +3431,28 @@ John Doe <john@example.com>"
                                                         )
                                                     )}
                                                 </span>
+
                                             </div>
                                         `
                                     )
                                     .join("")
                                 : `
                                     <div class="activity-row">
+
                                         <div class="activity-content">
+
                                             <div class="activity-message">
                                                 No activity logs available.
                                             </div>
+
                                         </div>
+
                                     </div>
                                 `
                         }
+
                     </div>
+
                 </div>
             `;
 
@@ -3129,6 +3470,10 @@ John Doe <john@example.com>"
         }
     }
 
+
+    // ========================================================
+    // CLOSE MODAL
+    // ========================================================
 
     function closeDetails() {
 
@@ -3293,7 +3638,36 @@ John Doe <john@example.com>"
 
 
     // ========================================================
-    // HELPERS
+    // ANALYTICS HELPERS
+    // ========================================================
+
+    function formatPercentage(
+        value
+    ) {
+
+        if (
+            value === null ||
+            value === undefined ||
+            value === ""
+        ) {
+            return "—";
+        }
+
+        const number =
+            Number(value);
+
+        if (
+            Number.isNaN(number)
+        ) {
+            return "—";
+        }
+
+        return `${number.toFixed(1)}%`;
+    }
+
+
+    // ========================================================
+    // GENERAL HELPERS
     // ========================================================
 
     function formatStatus(
