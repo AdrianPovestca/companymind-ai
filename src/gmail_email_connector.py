@@ -5,6 +5,7 @@ Handles:
 - Gmail OAuth authentication
 - Reading Gmail messages
 - Paginated Gmail synchronization
+- Gmail API rate-limit protection
 - Sending plain-text emails
 - Sending emails with attachments
 - Railway environment-variable based OAuth credentials
@@ -16,7 +17,7 @@ import base64
 import json
 import mimetypes
 import os
-import tempfile
+import time
 from email import encoders
 from email.mime.application import MIMEApplication
 from email.mime.base import MIMEBase
@@ -27,8 +28,8 @@ from typing import Any, Dict, List, Optional
 
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
-from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
+from googleapiclient.errors import HttpError
 
 from src.email_database import save_email
 from src.email_models import Email
@@ -49,6 +50,27 @@ DEFAULT_CREDENTIALS_PATH = (
 DEFAULT_TOKEN_PATH = (
     BASE_DIR / "gmail_token.json"
 )
+
+
+# ================================================================
+# GMAIL API RATE LIMIT SETTINGS
+# ================================================================
+
+# Keep the initial sync intentionally small.
+DEFAULT_SYNC_LIMIT = 50
+
+# Maximum number of times one Gmail request will be retried.
+MAX_RATE_LIMIT_RETRIES = 4
+
+# Initial delay before retrying a rate-limited request.
+INITIAL_BACKOFF_SECONDS = 2
+
+# Never wait longer than this for one retry.
+MAX_BACKOFF_SECONDS = 30
+
+
+class GmailRateLimitError(RuntimeError):
+    """Raised when Gmail API quota/rate limiting is encountered."""
 
 
 class GmailEmailConnector:
@@ -119,6 +141,7 @@ class GmailEmailConnector:
             return None
 
         try:
+
             parsed = json.loads(raw_value)
 
         except json.JSONDecodeError as exc:
@@ -331,7 +354,128 @@ class GmailEmailConnector:
             )
 
     # ============================================================
-    # HELPERS
+    # GMAIL API REQUEST HELPER
+    # ============================================================
+
+    def _execute_with_backoff(
+        self,
+        request: Any,
+        operation: str,
+    ) -> Dict[str, Any]:
+        """
+        Execute a Gmail API request with exponential backoff.
+
+        Gmail can return HTTP 403 rateLimitExceeded when the
+        per-user quota is temporarily exhausted.
+
+        We retry a small number of times and then stop cleanly
+        instead of continuing to hammer the Gmail API.
+        """
+
+        delay = INITIAL_BACKOFF_SECONDS
+
+        for attempt in range(
+            MAX_RATE_LIMIT_RETRIES + 1
+        ):
+
+            try:
+
+                return request.execute()
+
+            except HttpError as exc:
+
+                status_code = getattr(
+                    exc.resp,
+                    "status",
+                    None,
+                )
+
+                error_text = str(exc)
+
+                is_rate_limit = (
+                    status_code in (403, 429)
+                    and (
+                        "rateLimitExceeded"
+                        in error_text
+                        or "Quota exceeded"
+                        in error_text
+                        or "userRateLimitExceeded"
+                        in error_text
+                    )
+                )
+
+                if not is_rate_limit:
+
+                    raise
+
+                if attempt >= MAX_RATE_LIMIT_RETRIES:
+
+                    raise GmailRateLimitError(
+                        "Gmail API rate limit reached during "
+                        f"{operation}. Stopping sync to avoid "
+                        "sending more requests."
+                    ) from exc
+
+                print(
+                    "Gmail API rate limit reached during "
+                    f"{operation}. "
+                    f"Retry {attempt + 1}/"
+                    f"{MAX_RATE_LIMIT_RETRIES} "
+                    f"in {delay}s..."
+                )
+
+                time.sleep(delay)
+
+                delay = min(
+                    delay * 2,
+                    MAX_BACKOFF_SECONDS,
+                )
+
+        raise GmailRateLimitError(
+            f"Gmail API rate limit reached during {operation}."
+        )
+
+    # ============================================================
+    # DATABASE HELPERS
+    # ============================================================
+
+    @staticmethod
+    def _message_exists_in_database(
+        message_id: str,
+    ) -> bool:
+        """
+        Check whether a Gmail message is already stored.
+
+        This prevents unnecessary Gmail messages.get() calls
+        on messages that have already been synchronized.
+        """
+
+        if not message_id:
+            return False
+
+        try:
+
+            from src.email_database import get_email
+
+            existing = get_email(
+                message_id
+            )
+
+            return existing is not None
+
+        except Exception as exc:
+
+            print(
+                "Warning: could not check existing Gmail message "
+                f"{message_id}: {exc}"
+            )
+
+            # If the database check itself fails, do not silently
+            # skip the Gmail message.
+            return False
+
+    # ============================================================
+    # BODY / MESSAGE HELPERS
     # ============================================================
 
     @staticmethod
@@ -607,33 +751,36 @@ class GmailEmailConnector:
     def get_emails(
         self,
         query: Optional[str] = None,
-        max_results: int = 100,
+        max_results: int = DEFAULT_SYNC_LIMIT,
     ) -> List[Email]:
         """
         Retrieve Gmail messages using pagination.
 
-        max_results is the total number of messages requested,
-        not merely the size of the first Gmail API page.
+        max_results is the total number of NEW Gmail messages
+        requested for synchronization.
+
+        Existing messages are skipped before messages.get()
+        so we do not waste Gmail API quota fetching them again.
         """
 
         if max_results <= 0:
 
             return []
 
-        messages: List[Dict[str, Any]] = []
+        message_refs: List[Dict[str, Any]] = []
 
         page_token: Optional[str] = None
 
-        while len(messages) < max_results:
+        while len(message_refs) < max_results:
 
             remaining = (
                 max_results
-                - len(messages)
+                - len(message_refs)
             )
 
             page_size = min(
                 remaining,
-                500,
+                100,
             )
 
             request_kwargs = {
@@ -648,15 +795,27 @@ class GmailEmailConnector:
                     "pageToken"
                 ] = page_token
 
-            response = (
-                self.service
-                .users()
-                .messages()
-                .list(
-                    **request_kwargs
+            try:
+
+                response = (
+                    self._execute_with_backoff(
+                        self.service
+                        .users()
+                        .messages()
+                        .list(
+                            **request_kwargs
+                        ),
+                        "messages.list",
+                    )
                 )
-                .execute()
-            )
+
+            except GmailRateLimitError as exc:
+
+                print(
+                    f"Stopping Gmail sync: {exc}"
+                )
+
+                break
 
             page_messages = (
                 response.get(
@@ -670,7 +829,7 @@ class GmailEmailConnector:
 
                 break
 
-            messages.extend(
+            message_refs.extend(
                 page_messages
             )
 
@@ -684,13 +843,16 @@ class GmailEmailConnector:
 
                 break
 
-        messages = messages[
+        message_refs = message_refs[
             :max_results
         ]
 
         emails: List[Email] = []
 
-        for message_ref in messages:
+        for index, message_ref in enumerate(
+            message_refs,
+            start=1,
+        ):
 
             message_id = (
                 message_ref.get(
@@ -702,18 +864,38 @@ class GmailEmailConnector:
 
                 continue
 
+            # ----------------------------------------------------
+            # IMPORTANT:
+            # Do not call Gmail messages.get() for messages
+            # already stored in our database.
+            # ----------------------------------------------------
+
+            if self._message_exists_in_database(
+                message_id
+            ):
+
+                print(
+                    f"Skipping existing Gmail message "
+                    f"{message_id} "
+                    f"({index}/{len(message_refs)})"
+                )
+
+                continue
+
             try:
 
                 message = (
-                    self.service
-                    .users()
-                    .messages()
-                    .get(
-                        userId="me",
-                        id=message_id,
-                        format="full",
+                    self._execute_with_backoff(
+                        self.service
+                        .users()
+                        .messages()
+                        .get(
+                            userId="me",
+                            id=message_id,
+                            format="full",
+                        ),
+                        "messages.get",
                     )
-                    .execute()
                 )
 
                 emails.append(
@@ -721,6 +903,20 @@ class GmailEmailConnector:
                         message
                     )
                 )
+
+                print(
+                    f"Read Gmail message "
+                    f"{message_id} "
+                    f"({index}/{len(message_refs)})"
+                )
+
+            except GmailRateLimitError as exc:
+
+                print(
+                    f"Stopping Gmail message sync: {exc}"
+                )
+
+                break
 
             except Exception as exc:
 
@@ -738,14 +934,22 @@ class GmailEmailConnector:
     def sync_to_database(
         self,
         query: str = "in:inbox",
-        max_results: int = 100,
+        max_results: int = DEFAULT_SYNC_LIMIT,
     ) -> int:
         """
         Synchronize Gmail messages into SQLite.
 
         Returns the number of Gmail messages processed.
-        INSERT OR IGNORE in email_database prevents duplicates.
+
+        Existing messages are skipped before Gmail API
+        messages.get() is called.
         """
+
+        print(
+            "Starting Gmail synchronization: "
+            f"query='{query}', "
+            f"limit={max_results}"
+        )
 
         emails = self.get_emails(
             query=query,
@@ -771,6 +975,11 @@ class GmailEmailConnector:
                     "Failed to save Gmail message "
                     f"{email.message_id}: {exc}"
                 )
+
+        print(
+            "Gmail synchronization complete. "
+            f"Processed {saved} new messages."
+        )
 
         return saved
 
@@ -1074,7 +1283,7 @@ def main() -> None:
 
     max_results_raw = os.getenv(
         "GMAIL_MAX_RESULTS",
-        "1000",
+        str(DEFAULT_SYNC_LIMIT),
     )
 
     try:
@@ -1085,7 +1294,7 @@ def main() -> None:
 
     except ValueError:
 
-        max_results = 1000
+        max_results = DEFAULT_SYNC_LIMIT
 
     connector = GmailEmailConnector()
 
