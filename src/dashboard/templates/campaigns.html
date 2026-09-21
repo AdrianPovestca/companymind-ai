@@ -715,6 +715,59 @@
             overflow: hidden;
         }
 
+        .activity-list {
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            overflow: hidden;
+        }
+
+        .activity-row {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            padding: 11px 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .activity-row:last-child {
+            border-bottom: none;
+        }
+
+        .activity-dot {
+            width: 8px;
+            height: 8px;
+            flex: 0 0 8px;
+            margin-top: 5px;
+            border-radius: 50%;
+            background: #9ca3af;
+        }
+
+        .activity-content {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .activity-event {
+            font-size: 13px;
+            font-weight: 650;
+            color: var(--text);
+        }
+
+        .activity-message {
+            margin-top: 3px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.45;
+            word-break: break-word;
+        }
+
+        .activity-time {
+            flex: 0 0 auto;
+            color: var(--muted-light);
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
         /* =====================================================
            RESPONSIVE
         ===================================================== */
@@ -2411,21 +2464,31 @@ John Doe <john@example.com>"
 
         try {
 
-            const response =
-                await fetch(
-                    `/api/campaigns/${encodeURIComponent(campaignId)}`
-                );
+            const [campaignResponse, logsResponse] =
+                await Promise.all([
+                    fetch(
+                        `/api/campaigns/${encodeURIComponent(campaignId)}`
+                    ),
+                    fetch(
+                        `/api/campaigns/${encodeURIComponent(campaignId)}/logs`
+                    )
+                ]);
 
             const data =
-                await response.json();
+                await campaignResponse.json();
 
-            if (!response.ok) {
+            if (!campaignResponse.ok) {
 
                 throw new Error(
                     data.error ||
                     "Could not load campaign."
                 );
             }
+
+            const logsData =
+                logsResponse.ok
+                    ? await logsResponse.json()
+                    : {};
 
             const campaign =
                 data.campaign;
@@ -2435,6 +2498,11 @@ John Doe <john@example.com>"
 
             const recipients =
                 campaign.recipients || [];
+
+            const logs =
+                Array.isArray(logsData.logs)
+                    ? logsData.logs
+                    : [];
 
             body.innerHTML = `
 
@@ -2573,6 +2641,74 @@ John Doe <john@example.com>"
                                 `
                         }
 
+                    </div>
+                </div>
+
+                <div style="height:20px;"></div>
+
+                <div>
+                    <strong
+                        style="
+                            display:block;
+                            margin-bottom:8px;
+                            font-size:13px;
+                        "
+                    >
+                        Activity
+                    </strong>
+
+                    <div class="activity-list">
+                        ${
+                            logs.length
+                                ? logs
+                                    .map(
+                                        log => `
+                                            <div class="activity-row">
+                                                <span class="activity-dot"></span>
+
+                                                <div class="activity-content">
+                                                    <div class="activity-event">
+                                                        ${escapeHtml(
+                                                            formatStatus(
+                                                                log.event_type
+                                                            )
+                                                        )}
+                                                    </div>
+
+                                                    ${
+                                                        log.message
+                                                            ? `
+                                                                <div class="activity-message">
+                                                                    ${escapeHtml(
+                                                                        log.message
+                                                                    )}
+                                                                </div>
+                                                              `
+                                                            : ""
+                                                    }
+                                                </div>
+
+                                                <span class="activity-time">
+                                                    ${escapeHtml(
+                                                        formatDate(
+                                                            log.timestamp
+                                                        )
+                                                    )}
+                                                </span>
+                                            </div>
+                                        `
+                                    )
+                                    .join("")
+                                : `
+                                    <div class="activity-row">
+                                        <div class="activity-content">
+                                            <div class="activity-message">
+                                                No activity logs available.
+                                            </div>
+                                        </div>
+                                    </div>
+                                `
+                        }
                     </div>
                 </div>
             `;
