@@ -354,34 +354,35 @@ class SmartEmailAgent:
 
         conn = get_connection()
 
-        conn.execute(
-            """
-            UPDATE emails
-            SET
-                status = 'processed',
-                decision_action = ?,
-                decision_reason = ?,
-                decision_urgency = ?,
-                decision_intent = ?,
-                requires_human = ?,
-                human_review_status = ?,
-                email_category = ?
-            WHERE message_id = ?
-            """,
-            (
-                action,
-                f"Category: {decision['category']}",
-                decision["urgency"],
-                decision["category"],
-                requires_human,
-                human_review_status,
-                decision["category"],
-                message_id,
-            ),
-        )
+        try:
+            conn.execute(
+                """
+                UPDATE emails
+                SET
+                    status = 'processed',
+                    decision_action = ?,
+                    decision_reason = ?,
+                    urgency = ?,
+                    decision_intent = ?,
+                    requires_human = ?,
+                    human_review_status = ?
+                WHERE message_id = ?
+                """,
+                (
+                    action,
+                    f"Category: {decision['category']}",
+                    decision["urgency"],
+                    decision["category"],
+                    requires_human,
+                    human_review_status,
+                    message_id,
+                ),
+            )
 
-        conn.commit()
-        conn.close()
+            conn.commit()
+
+        finally:
+            conn.close()
 
 
 def main():
