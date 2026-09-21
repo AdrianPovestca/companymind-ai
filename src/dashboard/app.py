@@ -15,7 +15,10 @@ from flask_cors import CORS
 from src.email_database import get_connection, init_email_db
 from src.gmail_reply_sender import send_replies
 from src.notifications import check_and_notify
-from src.campaign_database import init_campaign_db
+from src.campaign_database import (
+    get_campaign_analytics,
+    init_campaign_db,
+)
 from src.campaign_sender import CampaignSender
 
 
@@ -1783,7 +1786,14 @@ def campaign_details(campaign_id):
                         THEN 1
                         ELSE 0
                     END
-                ) AS pending
+                ) AS pending,
+                SUM(
+                    CASE
+                        WHEN status = 'skipped'
+                        THEN 1
+                        ELSE 0
+                    END
+                ) AS skipped
             FROM campaign_recipients
             WHERE campaign_id = ?
             """,
@@ -1815,7 +1825,12 @@ def campaign_details(campaign_id):
             "sent": stats["sent"] or 0,
             "failed": stats["failed"] or 0,
             "pending": stats["pending"] or 0,
+            "skipped": stats["skipped"] or 0,
         }
+
+        campaign["analytics"] = get_campaign_analytics(
+            campaign_id
+        )
 
         campaign["recipients"] = [
             dict(recipient)
@@ -1833,6 +1848,66 @@ def campaign_details(campaign_id):
 
         app.logger.exception(
             "Campaign details failed"
+        )
+
+        return jsonify(
+            {
+                "ok": False,
+                "error": str(exc),
+            }
+        ), 500
+
+
+# ============================================================
+# CAMPAIGN ANALYTICS
+# ============================================================
+
+@app.route(
+    "/api/campaigns/<campaign_id>/analytics"
+)
+def campaign_analytics(campaign_id):
+
+    try:
+
+        init_campaign_db()
+
+        conn = get_connection()
+
+        row = conn.execute(
+            """
+            SELECT id
+            FROM campaigns
+            WHERE id = ?
+            """,
+            (campaign_id,),
+        ).fetchone()
+
+        conn.close()
+
+        if not row:
+            return jsonify(
+                {
+                    "ok": False,
+                    "error": "Campaign not found.",
+                }
+            ), 404
+
+        analytics = get_campaign_analytics(
+            campaign_id
+        )
+
+        return jsonify(
+            {
+                "ok": True,
+                "campaign_id": campaign_id,
+                "analytics": analytics,
+            }
+        )
+
+    except Exception as exc:
+
+        app.logger.exception(
+            "Campaign analytics failed"
         )
 
         return jsonify(
@@ -2008,8 +2083,6 @@ def _campaign_scheduler_loop():
             now = datetime.now(
                 timezone.utc
             )
-
-            now_iso = now.isoformat()
 
             conn = get_connection()
 
