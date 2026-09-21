@@ -1962,6 +1962,25 @@ html.dark table tbody tr:hover { background: rgba(254,215,165,.025); }
                 <div class="field">
 
                     <label class="field-label">
+                        Sender email
+                    </label>
+
+                    <input
+                        class="input"
+                        id="senderEmail"
+                        type="email"
+                        placeholder="you@example.com"
+                    >
+
+                    <div class="field-hint">
+                        The Gmail address used to send the campaign.
+                    </div>
+
+                </div>
+
+                <div class="field">
+
+                    <label class="field-label">
                         Subject
                     </label>
 
@@ -2702,51 +2721,135 @@ You can personalize it with:
 
 
     /* =========================
-       SAVE VISUAL DRAFT
+       CREATE REAL DRAFT
     ========================= */
 
     document
         .getElementById("saveCampaign")
         .addEventListener(
             "click",
-            () => {
+            async () => {
 
                 const name =
-                    document
-                        .getElementById(
-                            "campaignName"
-                        )
-                        .value
-                        .trim();
+                    document.getElementById("campaignName")
+                        .value.trim();
+
+                const senderEmail =
+                    document.getElementById("senderEmail")
+                        .value.trim();
 
                 const subject =
-                    document
-                        .getElementById(
-                            "subject"
-                        )
+                    document.getElementById("subject")
+                        .value.trim();
+
+                const body =
+                    document.getElementById("message")
+                        .value.trim();
+
+                const speed =
+                    document.getElementById("speed")
+                        .value;
+
+                const recipientLines =
+                    document.getElementById("recipients")
                         .value
-                        .trim();
+                        .split(/\r?\n/)
+                        .map(line => line.trim())
+                        .filter(Boolean);
 
                 if (!name) {
-
-                    showToast(
-                        "Add a campaign name first."
-                    );
-
+                    showToast("Add a campaign name first.");
                     return;
                 }
 
-                /*
-                 * Design-only for now.
-                 * Real campaign creation will be
-                 * connected after the UI is finished.
-                 */
+                if (!senderEmail) {
+                    showToast("Add the sender email first.");
+                    return;
+                }
 
-                showToast(
-                    "Campaign interface ready."
-                );
+                if (!subject) {
+                    showToast("Add a subject first.");
+                    return;
+                }
 
-                closeModal();
+                if (!body) {
+                    showToast("Add a message first.");
+                    return;
+                }
+
+                if (!recipientLines.length) {
+                    showToast("Add at least one recipient.");
+                    return;
+                }
+
+                const recipients = recipientLines.map(line => {
+                    const match = line.match(/^(.+?)\s*<([^>]+)>$/);
+
+                    if (match) {
+                        return {
+                            name: match[1].trim(),
+                            email: match[2].trim()
+                        };
+                    }
+
+                    return {
+                        name: "",
+                        email: line
+                    };
+                });
+
+                const button =
+                    document.getElementById("saveCampaign");
+
+                button.disabled = true;
+                button.textContent = "Saving...";
+
+                try {
+                    const response = await fetch(
+                        "/api/campaigns",
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                name,
+                                sender_email: senderEmail,
+                                subject,
+                                body,
+                                speed_setting: speed,
+                                recipients,
+                                action: "draft"
+                            })
+                        }
+                    );
+
+                    const data = await response.json();
+
+                    if (!response.ok || !data.ok) {
+                        throw new Error(
+                            data.error || "Could not create campaign."
+                        );
+                    }
+
+                    showToast("Campaign draft saved.");
+                    closeModal();
+
+                    document.getElementById("campaignName").value = "";
+                    document.getElementById("senderEmail").value = "";
+                    document.getElementById("recipients").value = "";
+                    document.getElementById("subject").value = "";
+                    document.getElementById("message").value = "";
+
+                    await loadCampaigns();
+
+                } catch (error) {
+                    console.error("Campaign creation error:", error);
+                    showToast(error.message || "Could not create campaign.");
+                } finally {
+                    button.disabled = false;
+                    button.textContent = "Save campaign";
+                }
             }
         );
 
