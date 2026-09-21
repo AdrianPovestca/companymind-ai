@@ -12,7 +12,14 @@ from pathlib import Path
 from flask import Flask, jsonify, render_template, request
 from flask_cors import CORS
 
-from src.email_database import get_connection, init_email_db
+from src.email_database import (
+    get_connection,
+    init_email_db,
+    get_email_history,
+    get_email_stats,
+    get_history_stats,
+    get_human_review_queue,
+)
 from src.gmail_reply_sender import send_replies
 from src.notifications import check_and_notify
 from src.campaign_database import (
@@ -69,8 +76,13 @@ def credentials_available():
     - Environment variables containing JSON
     """
 
-    credentials_json = os.environ.get("GMAIL_CREDENTIALS_JSON")
-    token_json = os.environ.get("GMAIL_TOKEN_JSON")
+    credentials_json = os.environ.get(
+        "GMAIL_CREDENTIALS_JSON"
+    )
+
+    token_json = os.environ.get(
+        "GMAIL_TOKEN_JSON"
+    )
 
     credentials_ok = (
         bool(credentials_json)
@@ -169,12 +181,6 @@ def validate_uploaded_attachments(files):
 
     Returns:
         (validated_files, error_message)
-
-    validated_files contains dictionaries with:
-        filename
-        mime_type
-        size
-        data
     """
 
     validated = []
@@ -362,13 +368,16 @@ def _pipeline():
                 " ".join(command),
             )
 
-            return_code, output = _run_command(command)
+            return_code, output = _run_command(
+                command
+            )
 
             agent_state["last_output"] = output
 
             print(output)
 
             if return_code != 0:
+
                 agent_state["last_error"] = (
                     f"Step {' '.join(command)} "
                     f"exited with code {return_code}. "
@@ -394,6 +403,7 @@ def _pipeline():
     finally:
 
         agent_state["running"] = False
+
         agent_state["last_run"] = time.strftime(
             "%Y-%m-%d %H:%M:%S"
         )
@@ -492,7 +502,9 @@ def start_agent():
         return jsonify(
             {
                 "ok": False,
-                "error": "Gmail credentials are not available.",
+                "error": (
+                    "Gmail credentials are not available."
+                ),
             }
         ), 400
 
@@ -500,7 +512,9 @@ def start_agent():
         return jsonify(
             {
                 "ok": False,
-                "error": "Gmail token is not available.",
+                "error": (
+                    "Gmail token is not available."
+                ),
             }
         ), 400
 
@@ -548,71 +562,44 @@ def get_stats():
 
     try:
 
-        init_email_db()
-
-        conn = get_connection()
-
-        total = conn.execute(
-            """
-            SELECT COUNT(*) AS count
-            FROM emails
-            """
-        ).fetchone()["count"]
-
-        processed = conn.execute(
-            """
-            SELECT COUNT(*) AS count
-            FROM emails
-            WHERE status = 'processed'
-            """
-        ).fetchone()["count"]
-
-        sent = conn.execute(
-            """
-            SELECT COUNT(*) AS count
-            FROM emails
-            WHERE status = 'sent'
-            """
-        ).fetchone()["count"]
-
-        human_review = conn.execute(
-            """
-            SELECT COUNT(*) AS count
-            FROM emails
-            WHERE requires_human = 1
-            AND human_review_status = 'pending'
-            """
-        ).fetchone()["count"]
-
-        urgent = conn.execute(
-            """
-            SELECT COUNT(*) AS count
-            FROM emails
-            WHERE decision_urgency = 'high'
-            """
-        ).fetchone()["count"]
-
-        conn.close()
+        stats = get_email_stats()
 
         return jsonify(
             {
-                "total": total,
-                "processed": processed,
-                "sent": sent,
-                "human_review": human_review,
-                "urgent": urgent,
+                "total": stats.get("total", 0),
+                "processed": stats.get(
+                    "processed",
+                    0,
+                ),
+                "sent": stats.get(
+                    "sent",
+                    0,
+                ),
+                "human_review": stats.get(
+                    "human_review",
+                    0,
+                ),
+                "urgent": stats.get(
+                    "urgent",
+                    0,
+                ),
             }
         )
 
     except Exception as exc:
 
         app.logger.exception(
-            "Stats endpoint failed"
+            "Stats endpoint failed."
         )
 
         return jsonify(
             {
                 "error": str(exc),
+                "total": 0,
+                "processed": 0,
+                "sent": 0,
+                "human_review": 0,
+                "urgent": 0,
             }
         ), 500
 
@@ -647,77 +634,15 @@ def pending_emails():
                 decision_urgency,
                 requires_human,
                 human_review_status,
-                email_category,
                 created_at
             FROM emails
             WHERE status = 'processed'
-            ORDER BY created_at DESC
-            LIMIT 100
-            """
-        ).fetchall()
-
-        conn.close()
-
-        return jsonify(
-            {
-                "emails": [
-                    dict(row)
-                    for row in rows
-                ],
-                "count": len(rows),
-            }
-        )
-
-    except Exception as exc:
-
-        app.logger.exception(
-            "Pending emails endpoint failed"
-        )
-
-        return jsonify(
-            {
-                "error": str(exc),
-                "emails": [],
-                "count": 0,
-            }
-        ), 500
-
-
-# ============================================================
-# HUMAN REVIEW QUEUE
-# ============================================================
-
-@app.route("/api/human-review-queue")
-def human_review_queue():
-
-    try:
-
-        init_email_db()
-
-        conn = get_connection()
-
-        rows = conn.execute(
-            """
-            SELECT
-                message_id,
-                sender,
-                subject,
-                body,
-                decision_urgency,
-                decision_action,
-                human_review_status,
-                created_at
-            FROM emails
-            WHERE
-                requires_human = 1
-                AND human_review_status = 'pending'
             ORDER BY
-                CASE
-                    WHEN decision_urgency = 'high'
-                    THEN 0
-                    ELSE 1
-                END,
-                created_at DESC
+                COALESCE(
+                    NULLIF(timestamp, ''),
+                    created_at
+                ) DESC,
+                id DESC
             LIMIT 100
             """
         ).fetchall()
@@ -739,7 +664,42 @@ def human_review_queue():
     except Exception as exc:
 
         app.logger.exception(
-            "Human review queue failed"
+            "Pending emails endpoint failed."
+        )
+
+        return jsonify(
+            {
+                "error": str(exc),
+                "emails": [],
+                "count": 0,
+            }
+        ), 500
+
+
+# ============================================================
+# HUMAN REVIEW QUEUE
+# ============================================================
+
+@app.route("/api/human-review-queue")
+def human_review_queue():
+
+    try:
+
+        emails = get_human_review_queue(
+            limit=100
+        )
+
+        return jsonify(
+            {
+                "emails": emails,
+                "count": len(emails),
+            }
+        )
+
+    except Exception as exc:
+
+        app.logger.exception(
+            "Human review queue failed."
         )
 
         return jsonify(
@@ -814,7 +774,7 @@ def resolve_email(email_id):
     except Exception as exc:
 
         app.logger.exception(
-            "Resolve email failed"
+            "Resolve email failed."
         )
 
         return jsonify(
@@ -863,7 +823,7 @@ def email_details(email_id):
     except Exception as exc:
 
         app.logger.exception(
-            "Email details failed"
+            "Email details failed."
         )
 
         return jsonify(
@@ -936,7 +896,7 @@ def approve_email(email_id):
     except Exception as exc:
 
         app.logger.exception(
-            "Approve email failed"
+            "Approve email failed."
         )
 
         return jsonify(
@@ -1010,7 +970,7 @@ def reject_email(email_id):
     except Exception as exc:
 
         app.logger.exception(
-            "Reject email failed"
+            "Reject email failed."
         )
 
         return jsonify(
@@ -1041,6 +1001,28 @@ def process_emails():
                 }
             ), 409
 
+        credentials_ok, token_ok = credentials_available()
+
+        if not credentials_ok:
+            return jsonify(
+                {
+                    "ok": False,
+                    "error": (
+                        "Gmail credentials are not available."
+                    ),
+                }
+            ), 400
+
+        if not token_ok:
+            return jsonify(
+                {
+                    "ok": False,
+                    "error": (
+                        "Gmail token is not available."
+                    ),
+                }
+            ), 400
+
         thread = threading.Thread(
             target=_pipeline,
             daemon=True,
@@ -1058,7 +1040,7 @@ def process_emails():
     except Exception as exc:
 
         app.logger.exception(
-            "Process emails failed"
+            "Process emails failed."
         )
 
         return jsonify(
@@ -1095,7 +1077,7 @@ def trigger_jobs():
     except Exception as exc:
 
         app.logger.exception(
-            "Trigger jobs failed"
+            "Trigger jobs failed."
         )
 
         return jsonify(
@@ -1115,36 +1097,53 @@ def email_history():
 
     try:
 
-        init_email_db()
+        limit_raw = request.args.get(
+            "limit",
+            "500",
+        )
 
-        conn = get_connection()
+        offset_raw = request.args.get(
+            "offset",
+            "0",
+        )
 
-        rows = conn.execute(
-            """
-            SELECT *
-            FROM emails
-            ORDER BY
-                COALESCE(timestamp, created_at) DESC
-            LIMIT 500
-            """
-        ).fetchall()
+        try:
+            limit = max(
+                1,
+                min(
+                    int(limit_raw),
+                    1000,
+                ),
+            )
+        except ValueError:
+            limit = 500
 
-        conn.close()
+        try:
+            offset = max(
+                0,
+                int(offset_raw),
+            )
+        except ValueError:
+            offset = 0
+
+        emails = get_email_history(
+            limit=limit,
+            offset=offset,
+        )
 
         return jsonify(
             {
-                "emails": [
-                    dict(row)
-                    for row in rows
-                ],
-                "count": len(rows),
+                "emails": emails,
+                "count": len(emails),
+                "limit": limit,
+                "offset": offset,
             }
         )
 
     except Exception as exc:
 
         app.logger.exception(
-            "Email history failed"
+            "Email history failed."
         )
 
         return jsonify(
@@ -1174,30 +1173,42 @@ def spam_emails():
             SELECT *
             FROM emails
             WHERE
-                email_category = 'spam'
-                OR decision_intent = 'spam'
+                LOWER(
+                    COALESCE(
+                        decision_intent,
+                        ''
+                    )
+                ) = 'spam'
             ORDER BY
-                COALESCE(timestamp, created_at) DESC
+                CASE
+                    WHEN timestamp IS NULL
+                         OR timestamp = ''
+                    THEN created_at
+                    ELSE timestamp
+                END DESC,
+                id DESC
             LIMIT 500
             """
         ).fetchall()
 
         conn.close()
 
+        emails = [
+            dict(row)
+            for row in rows
+        ]
+
         return jsonify(
             {
-                "emails": [
-                    dict(row)
-                    for row in rows
-                ],
-                "count": len(rows),
+                "emails": emails,
+                "count": len(emails),
             }
         )
 
     except Exception as exc:
 
         app.logger.exception(
-            "Spam emails failed"
+            "Spam emails failed."
         )
 
         return jsonify(
@@ -1218,79 +1229,47 @@ def history_stats():
 
     try:
 
-        init_email_db()
-
-        conn = get_connection()
-
-        total = conn.execute(
-            """
-            SELECT COUNT(*) AS count
-            FROM emails
-            """
-        ).fetchone()["count"]
-
-        auto_replies = conn.execute(
-            """
-            SELECT COUNT(*) AS count
-            FROM emails
-            WHERE
-                decision_action IN (
-                    'auto_reply',
-                    'auto_reply_sent'
-                )
-            """
-        ).fetchone()["count"]
-
-        human_reviews = conn.execute(
-            """
-            SELECT COUNT(*) AS count
-            FROM emails
-            WHERE
-                requires_human = 1
-            """
-        ).fetchone()["count"]
-
-        promotions = conn.execute(
-            """
-            SELECT COUNT(*) AS count
-            FROM emails
-            WHERE
-                email_category = 'promotion'
-                OR decision_action = 'ignored_promotion'
-            """
-        ).fetchone()["count"]
-
-        spam = conn.execute(
-            """
-            SELECT COUNT(*) AS count
-            FROM emails
-            WHERE
-                email_category = 'spam'
-                OR decision_intent = 'spam'
-            """
-        ).fetchone()["count"]
-
-        conn.close()
+        stats = get_history_stats()
 
         return jsonify(
             {
-                "total": total,
-                "auto_replies": auto_replies,
-                "human_reviews": human_reviews,
-                "promotions": promotions,
-                "spam": spam,
+                "total": stats.get(
+                    "total",
+                    0,
+                ),
+                "auto_replies": stats.get(
+                    "auto_replies",
+                    0,
+                ),
+                "human_reviews": stats.get(
+                    "human_reviews",
+                    0,
+                ),
+                "promotions": stats.get(
+                    "promotions",
+                    0,
+                ),
+                "spam": stats.get(
+                    "spam",
+                    0,
+                ),
             }
         )
 
     except Exception as exc:
 
         app.logger.exception(
-            "History stats failed"
+            "History stats failed."
         )
 
         return jsonify(
             {
                 "error": str(exc),
+                "total": 0,
+                "auto_replies": 0,
+                "human_reviews": 0,
+                "promotions": 0,
+                "spam": 0,
             }
         ), 500
 
@@ -1315,16 +1294,6 @@ def valid_email(email):
 def normalize_recipients(recipients):
     """
     Normalize recipient input.
-
-    Supported formats:
-
-    [
-        "email@example.com",
-        {
-            "email": "email@example.com",
-            "name": "John"
-        }
-    ]
     """
 
     normalized = []
@@ -1378,10 +1347,7 @@ def normalize_recipients(recipients):
 
 def normalize_scheduled_at(value):
     """
-    Convert a scheduled datetime into a normalized UTC ISO string.
-
-    The frontend sends a full ISO timestamp with timezone information.
-    Naive timestamps are interpreted as UTC for safety.
+    Convert a scheduled datetime into UTC ISO format.
     """
 
     if value is None:
@@ -1395,7 +1361,10 @@ def normalize_scheduled_at(value):
     try:
 
         parsed = datetime.fromisoformat(
-            value.replace("Z", "+00:00")
+            value.replace(
+                "Z",
+                "+00:00",
+            )
         )
 
         if parsed.tzinfo is None:
@@ -1414,9 +1383,6 @@ def normalize_scheduled_at(value):
 
 
 def scheduled_time_is_future(value):
-    """
-    Check whether a normalized ISO datetime is in the future.
-    """
 
     if not value:
         return False
@@ -1424,7 +1390,10 @@ def scheduled_time_is_future(value):
     try:
 
         scheduled = datetime.fromisoformat(
-            value.replace("Z", "+00:00")
+            value.replace(
+                "Z",
+                "+00:00",
+            )
         )
 
         if scheduled.tzinfo is None:
@@ -1527,6 +1496,7 @@ def get_campaigns():
             ).fetchone()["count"]
 
             campaign["attachments"] = []
+
             campaign["attachment_count"] = (
                 attachment_count or 0
             )
@@ -1538,7 +1508,9 @@ def get_campaigns():
                 "pending": stats["pending"] or 0,
             }
 
-            campaigns_data.append(campaign)
+            campaigns_data.append(
+                campaign
+            )
 
         conn.close()
 
@@ -1552,7 +1524,7 @@ def get_campaigns():
     except Exception as exc:
 
         app.logger.exception(
-            "Campaigns endpoint failed"
+            "Campaigns endpoint failed."
         )
 
         return jsonify(
@@ -1574,10 +1546,6 @@ def get_campaigns():
 )
 def create_campaign():
 
-    # --------------------------------------------------------
-    # SUPPORT BOTH JSON AND MULTIPART FORM DATA
-    # --------------------------------------------------------
-
     if request.content_type and (
         request.content_type.startswith(
             "multipart/form-data"
@@ -1595,7 +1563,10 @@ def create_campaign():
             recipients = json.loads(
                 recipients_raw
             )
-        except (TypeError, json.JSONDecodeError):
+        except (
+            TypeError,
+            json.JSONDecodeError,
+        ):
             recipients = []
 
         uploaded_files = request.files.getlist(
@@ -1632,7 +1603,10 @@ def create_campaign():
     ).strip()
 
     speed_setting = str(
-        data.get("speed_setting", "normal")
+        data.get(
+            "speed_setting",
+            "normal",
+        )
     ).strip().lower()
 
     scheduled_at_input = data.get(
@@ -1640,18 +1614,19 @@ def create_campaign():
     )
 
     action = str(
-        data.get("action", "draft")
+        data.get(
+            "action",
+            "draft",
+        )
     ).strip().lower()
-
-    # --------------------------------------------------------
-    # VALIDATION
-    # --------------------------------------------------------
 
     if not name:
         return jsonify(
             {
                 "ok": False,
-                "error": "Campaign name is required.",
+                "error": (
+                    "Campaign name is required."
+                ),
             }
         ), 400
 
@@ -1659,7 +1634,9 @@ def create_campaign():
         return jsonify(
             {
                 "ok": False,
-                "error": "Campaign subject is required.",
+                "error": (
+                    "Campaign subject is required."
+                ),
             }
         ), 400
 
@@ -1667,7 +1644,9 @@ def create_campaign():
         return jsonify(
             {
                 "ok": False,
-                "error": "Campaign message is required.",
+                "error": (
+                    "Campaign message is required."
+                ),
             }
         ), 400
 
@@ -1675,7 +1654,9 @@ def create_campaign():
         return jsonify(
             {
                 "ok": False,
-                "error": "Sender email is required.",
+                "error": (
+                    "Sender email is required."
+                ),
             }
         ), 400
 
@@ -1683,7 +1664,9 @@ def create_campaign():
         return jsonify(
             {
                 "ok": False,
-                "error": "Sender email is not valid.",
+                "error": (
+                    "Sender email is not valid."
+                ),
             }
         ), 400
 
@@ -1756,7 +1739,9 @@ def create_campaign():
         return jsonify(
             {
                 "ok": False,
-                "error": "Recipients must be a list.",
+                "error": (
+                    "Recipients must be a list."
+                ),
             }
         ), 400
 
@@ -1775,10 +1760,6 @@ def create_campaign():
             }
         ), 400
 
-    # --------------------------------------------------------
-    # ATTACHMENT VALIDATION
-    # --------------------------------------------------------
-
     attachments, attachment_error = (
         validate_uploaded_attachments(
             uploaded_files
@@ -1793,10 +1774,6 @@ def create_campaign():
             }
         ), 400
 
-    # --------------------------------------------------------
-    # DATABASE
-    # --------------------------------------------------------
-
     conn = None
 
     try:
@@ -1807,16 +1784,13 @@ def create_campaign():
             uuid.uuid4()
         )
 
-        if action == "schedule":
-            initial_status = "scheduled"
-        else:
-            initial_status = "draft"
+        initial_status = (
+            "scheduled"
+            if action == "schedule"
+            else "draft"
+        )
 
         conn = get_connection()
-
-        # ----------------------------------------------------
-        # CREATE CAMPAIGN
-        # ----------------------------------------------------
 
         conn.execute(
             """
@@ -1845,10 +1819,6 @@ def create_campaign():
                 initial_status,
             ),
         )
-
-        # ----------------------------------------------------
-        # CREATE RECIPIENTS
-        # ----------------------------------------------------
 
         for recipient in normalized:
 
@@ -1882,10 +1852,6 @@ def create_campaign():
                 ),
             )
 
-        # ----------------------------------------------------
-        # STORE ATTACHMENTS AS SQLITE BLOBS
-        # ----------------------------------------------------
-
         for attachment in attachments:
 
             attachment_id = str(
@@ -1914,10 +1880,6 @@ def create_campaign():
                 ),
             )
 
-        # ----------------------------------------------------
-        # SCHEDULE LOG
-        # ----------------------------------------------------
-
         if action == "schedule":
 
             conn.execute(
@@ -1940,10 +1902,6 @@ def create_campaign():
                     ),
                 ),
             )
-
-        # ----------------------------------------------------
-        # ATTACHMENT LOG
-        # ----------------------------------------------------
 
         if attachments:
 
@@ -1974,12 +1932,9 @@ def create_campaign():
             )
 
         conn.commit()
+
         conn.close()
         conn = None
-
-        # ----------------------------------------------------
-        # SEND NOW
-        # ----------------------------------------------------
 
         if action == "send":
 
@@ -2041,6 +1996,7 @@ def create_campaign():
     except Exception as exc:
 
         if conn is not None:
+
             try:
                 conn.rollback()
                 conn.close()
@@ -2048,7 +2004,7 @@ def create_campaign():
                 pass
 
         app.logger.exception(
-            "Create campaign failed"
+            "Create campaign failed."
         )
 
         return jsonify(
@@ -2102,7 +2058,9 @@ def campaign_details(campaign_id):
             return jsonify(
                 {
                     "ok": False,
-                    "error": "Campaign not found.",
+                    "error": (
+                        "Campaign not found."
+                    ),
                 }
             ), 404
 
@@ -2163,9 +2121,11 @@ def campaign_details(campaign_id):
             (campaign_id,),
         ).fetchall()
 
-        attachments = get_campaign_attachment_metadata(
-            conn,
-            campaign_id,
+        attachments = (
+            get_campaign_attachment_metadata(
+                conn,
+                campaign_id,
+            )
         )
 
         conn.close()
@@ -2180,8 +2140,10 @@ def campaign_details(campaign_id):
             "skipped": stats["skipped"] or 0,
         }
 
-        campaign["analytics"] = get_campaign_analytics(
-            campaign_id
+        campaign["analytics"] = (
+            get_campaign_analytics(
+                campaign_id
+            )
         )
 
         campaign["recipients"] = [
@@ -2190,6 +2152,7 @@ def campaign_details(campaign_id):
         ]
 
         campaign["attachments"] = attachments
+
         campaign["attachment_count"] = len(
             attachments
         )
@@ -2204,7 +2167,7 @@ def campaign_details(campaign_id):
     except Exception as exc:
 
         app.logger.exception(
-            "Campaign details failed"
+            "Campaign details failed."
         )
 
         return jsonify(
@@ -2242,10 +2205,13 @@ def campaign_analytics(campaign_id):
         conn.close()
 
         if not row:
+
             return jsonify(
                 {
                     "ok": False,
-                    "error": "Campaign not found.",
+                    "error": (
+                        "Campaign not found."
+                    ),
                 }
             ), 404
 
@@ -2264,7 +2230,7 @@ def campaign_analytics(campaign_id):
     except Exception as exc:
 
         app.logger.exception(
-            "Campaign analytics failed"
+            "Campaign analytics failed."
         )
 
         return jsonify(
@@ -2298,8 +2264,7 @@ def _run_campaign(campaign_id):
         )
 
         print(
-            f"✅ Campaign finished: "
-            f"{campaign_id}"
+            f"✅ Campaign finished: {campaign_id}"
         )
 
         print(
@@ -2380,13 +2345,6 @@ def _run_campaign(campaign_id):
 # ============================================================
 
 def start_campaign_thread(campaign_id):
-    """
-    Start one campaign in the background.
-
-    Returns:
-        True if a new thread was started.
-        False if the campaign is already running.
-    """
 
     if campaign_id in campaign_threads:
 
@@ -2420,12 +2378,6 @@ def start_campaign_thread(campaign_id):
 # ============================================================
 
 def _campaign_scheduler_loop():
-    """
-    Background scheduler for campaigns.
-
-    Every few seconds it checks the database for campaigns
-    whose scheduled time has arrived.
-    """
 
     print(
         "🕒 Campaign scheduler started."
@@ -2463,36 +2415,47 @@ def _campaign_scheduler_loop():
             for row in rows:
 
                 campaign_id = row["id"]
-                scheduled_at = row["scheduled_at"]
+
+                scheduled_at = row[
+                    "scheduled_at"
+                ]
 
                 if not scheduled_at:
                     continue
 
                 try:
 
-                    scheduled_time = datetime.fromisoformat(
-                        str(
-                            scheduled_at
-                        ).replace(
-                            "Z",
-                            "+00:00"
+                    scheduled_time = (
+                        datetime.fromisoformat(
+                            str(
+                                scheduled_at
+                            ).replace(
+                                "Z",
+                                "+00:00",
+                            )
                         )
                     )
 
                     if scheduled_time.tzinfo is None:
-                        scheduled_time = scheduled_time.replace(
-                            tzinfo=timezone.utc
+
+                        scheduled_time = (
+                            scheduled_time.replace(
+                                tzinfo=timezone.utc
+                            )
                         )
 
-                    scheduled_time = scheduled_time.astimezone(
-                        timezone.utc
+                    scheduled_time = (
+                        scheduled_time.astimezone(
+                            timezone.utc
+                        )
                     )
 
                 except ValueError:
 
                     app.logger.error(
-                        "Invalid scheduled_at for campaign "
-                        f"{campaign_id}: {scheduled_at}"
+                        "Invalid scheduled_at for "
+                        f"campaign {campaign_id}: "
+                        f"{scheduled_at}"
                     )
 
                     continue
@@ -2530,6 +2493,7 @@ def _campaign_scheduler_loop():
                     if not current:
 
                         check_conn.close()
+
                         continue
 
                     current_status = str(
@@ -2539,31 +2503,20 @@ def _campaign_scheduler_loop():
                     if current_status != "scheduled":
 
                         check_conn.close()
+
                         continue
-
-                    check_conn.execute(
-                        """
-                        UPDATE campaigns
-                        SET
-                            status = 'scheduled'
-                        WHERE
-                            id = ?
-                            AND status = 'scheduled'
-                        """,
-                        (campaign_id,),
-                    )
-
-                    check_conn.commit()
-                    check_conn.close()
 
                     started = start_campaign_thread(
                         campaign_id
                     )
 
+                    check_conn.close()
+
                     if started:
 
                         print(
-                            "⏰ Scheduled campaign is due:",
+                            "⏰ Scheduled campaign "
+                            "is due:",
                             campaign_id,
                         )
 
@@ -2579,9 +2532,6 @@ def _campaign_scheduler_loop():
 
 
 def start_campaign_scheduler():
-    """
-    Start the scheduler once for this application process.
-    """
 
     global campaign_scheduler_thread
     global campaign_scheduler_started
@@ -2596,10 +2546,12 @@ def start_campaign_scheduler():
 
         campaign_scheduler_started = True
 
-        campaign_scheduler_thread = threading.Thread(
-            target=_campaign_scheduler_loop,
-            daemon=True,
-            name="campaign-scheduler",
+        campaign_scheduler_thread = (
+            threading.Thread(
+                target=_campaign_scheduler_loop,
+                daemon=True,
+                name="campaign-scheduler",
+            )
         )
 
         campaign_scheduler_thread.start()
@@ -2619,24 +2571,30 @@ def send_campaign(campaign_id):
 
         init_campaign_db()
 
-        credentials_ok, token_ok = credentials_available()
+        credentials_ok, token_ok = (
+            credentials_available()
+        )
 
         if not credentials_ok:
+
             return jsonify(
                 {
                     "ok": False,
                     "error": (
-                        "Gmail credentials are not available."
+                        "Gmail credentials are "
+                        "not available."
                     ),
                 }
             ), 400
 
         if not token_ok:
+
             return jsonify(
                 {
                     "ok": False,
                     "error": (
-                        "Gmail token is not available."
+                        "Gmail token is not "
+                        "available."
                     ),
                 }
             ), 400
@@ -2659,10 +2617,13 @@ def send_campaign(campaign_id):
         conn.close()
 
         if not row:
+
             return jsonify(
                 {
                     "ok": False,
-                    "error": "Campaign not found.",
+                    "error": (
+                        "Campaign not found."
+                    ),
                 }
             ), 404
 
@@ -2674,11 +2635,12 @@ def send_campaign(campaign_id):
             "draft",
             "scheduled",
         }:
+
             return jsonify(
                 {
                     "ok": False,
                     "error": (
-                        f"Campaign cannot be sent "
+                        "Campaign cannot be sent "
                         f"from status '{status}'."
                     ),
                 }
@@ -2686,9 +2648,11 @@ def send_campaign(campaign_id):
 
         if campaign_id in campaign_threads:
 
-            existing_thread = campaign_threads[
-                campaign_id
-            ]
+            existing_thread = (
+                campaign_threads[
+                    campaign_id
+                ]
+            )
 
             if existing_thread.is_alive():
 
@@ -2721,6 +2685,7 @@ def send_campaign(campaign_id):
         conn.close()
 
         if recipient_count == 0:
+
             return jsonify(
                 {
                     "ok": False,
@@ -2749,7 +2714,9 @@ def send_campaign(campaign_id):
         return jsonify(
             {
                 "ok": True,
-                "message": "Campaign sending started.",
+                "message": (
+                    "Campaign sending started."
+                ),
                 "campaign_id": campaign_id,
                 "status": "sending",
                 "recipient_count": recipient_count,
@@ -2759,7 +2726,7 @@ def send_campaign(campaign_id):
     except Exception as exc:
 
         app.logger.exception(
-            "Send campaign failed"
+            "Send campaign failed."
         )
 
         return jsonify(
@@ -2803,21 +2770,23 @@ def campaign_recipients(campaign_id):
 
         conn.close()
 
+        recipients = [
+            dict(row)
+            for row in rows
+        ]
+
         return jsonify(
             {
                 "ok": True,
-                "recipients": [
-                    dict(row)
-                    for row in rows
-                ],
-                "count": len(rows),
+                "recipients": recipients,
+                "count": len(recipients),
             }
         )
 
     except Exception as exc:
 
         app.logger.exception(
-            "Campaign recipients failed"
+            "Campaign recipients failed."
         )
 
         return jsonify(
@@ -2858,21 +2827,23 @@ def campaign_logs(campaign_id):
 
         conn.close()
 
+        logs = [
+            dict(row)
+            for row in rows
+        ]
+
         return jsonify(
             {
                 "ok": True,
-                "logs": [
-                    dict(row)
-                    for row in rows
-                ],
-                "count": len(rows),
+                "logs": logs,
+                "count": len(logs),
             }
         )
 
     except Exception as exc:
 
         app.logger.exception(
-            "Campaign logs failed"
+            "Campaign logs failed."
         )
 
         return jsonify(
@@ -2892,12 +2863,26 @@ def campaign_logs(campaign_id):
 @app.route("/health")
 def health():
 
-    credentials_ok, token_ok = credentials_available()
+    credentials_ok, token_ok = (
+        credentials_available()
+    )
 
     try:
+
+        init_email_db()
+        email_db_ok = True
+
+    except Exception:
+
+        email_db_ok = False
+
+    try:
+
         init_campaign_db()
         campaign_db_ok = True
+
     except Exception:
+
         campaign_db_ok = False
 
     return jsonify(
@@ -2905,6 +2890,7 @@ def health():
             "status": "ok",
             "credentials_available": credentials_ok,
             "token_available": token_ok,
+            "email_database": email_db_ok,
             "campaign_database": campaign_db_ok,
             "campaign_scheduler": (
                 campaign_scheduler_started
