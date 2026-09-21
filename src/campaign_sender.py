@@ -1,6 +1,9 @@
-"""Campaign sending engine with batching, throttling, personalization, and retry logic."""
+"""Campaign sending engine with batching, throttling, personalization,
+retry logic, and email attachments.
+"""
 
 import json
+import os
 import re
 import time
 import uuid
@@ -94,7 +97,9 @@ class TemplateParser:
 
 
 class CampaignSender:
-    """Send campaigns through Gmail with throttling and retries."""
+    """Send campaigns through Gmail with throttling,
+    retries, personalization, and attachments.
+    """
 
     # Emails per second.
     SPEED_SETTINGS = {
@@ -102,6 +107,20 @@ class CampaignSender:
         "normal": 1.0,
         "fast": 2.0,
     }
+
+    # Supported campaign attachment types.
+    ALLOWED_ATTACHMENT_EXTENSIONS = {
+        ".pdf",
+        ".jpg",
+        ".jpeg",
+        ".png",
+        ".webp",
+    }
+
+    # 25 MB is Gmail's general attachment limit.
+    # We use a slightly lower application limit to leave room
+    # for the MIME/base64 encoding overhead.
+    MAX_ATTACHMENT_SIZE = 20 * 1024 * 1024
 
     def __init__(
         self,
@@ -142,6 +161,143 @@ class CampaignSender:
         return 1.0 / emails_per_second
 
     # ------------------------------------------------------------------
+    # ATTACHMENTS
+    # ------------------------------------------------------------------
+
+    @classmethod
+    def validate_attachments(
+        cls,
+        attachments: Optional[List[Dict]],
+    ) -> tuple[
+        List[Dict],
+        List[str],
+    ]:
+        """
+        Validate campaign attachments.
+
+        Each attachment is expected to contain:
+            {
+                "path": "/path/to/file.pdf",
+                "filename": "file.pdf"
+            }
+
+        The filename is optional when the path already contains
+        the correct filename.
+
+        Returns:
+            (valid_attachments, errors)
+        """
+
+        if not attachments:
+            return [], []
+
+        if not isinstance(
+            attachments,
+            list,
+        ):
+            return [], [
+                "Attachments must be a list."
+            ]
+
+        valid = []
+        errors = []
+
+        for attachment in attachments:
+
+            if not isinstance(
+                attachment,
+                dict,
+            ):
+                errors.append(
+                    "Invalid attachment entry."
+                )
+                continue
+
+            path = str(
+                attachment.get(
+                    "path",
+                    "",
+                )
+                or ""
+            ).strip()
+
+            filename = str(
+                attachment.get(
+                    "filename",
+                    "",
+                )
+                or ""
+            ).strip()
+
+            if not path:
+                errors.append(
+                    "Attachment path is missing."
+                )
+                continue
+
+            if not os.path.isfile(path):
+                errors.append(
+                    f"Attachment not found: {path}"
+                )
+                continue
+
+            if not filename:
+                filename = os.path.basename(
+                    path
+                )
+
+            extension = os.path.splitext(
+                filename
+            )[1].lower()
+
+            if (
+                extension
+                not in cls.ALLOWED_ATTACHMENT_EXTENSIONS
+            ):
+                errors.append(
+                    "Unsupported attachment type: "
+                    f"{filename}"
+                )
+                continue
+
+            try:
+                size = os.path.getsize(
+                    path
+                )
+            except OSError as exc:
+                errors.append(
+                    f"Could not read attachment "
+                    f"{filename}: {exc}"
+                )
+                continue
+
+            if size <= 0:
+                errors.append(
+                    f"Attachment is empty: {filename}"
+                )
+                continue
+
+            if (
+                size
+                > cls.MAX_ATTACHMENT_SIZE
+            ):
+                errors.append(
+                    f"Attachment is too large: "
+                    f"{filename}"
+                )
+                continue
+
+            valid.append(
+                {
+                    "path": path,
+                    "filename": filename,
+                    "size": size,
+                }
+            )
+
+        return valid, errors
+
+    # ------------------------------------------------------------------
     # RECIPIENT VALIDATION
     # ------------------------------------------------------------------
 
@@ -158,6 +314,7 @@ class CampaignSender:
         invalid = []
 
         for recipient in recipients:
+
             email = str(
                 recipient.get(
                     "email",
@@ -167,6 +324,7 @@ class CampaignSender:
             ).strip()
 
             if not email:
+
                 invalid.append(
                     {
                         **recipient,
@@ -177,6 +335,7 @@ class CampaignSender:
             elif not TemplateParser.validate_email(
                 email
             ):
+
                 invalid.append(
                     {
                         **recipient,
@@ -187,6 +346,7 @@ class CampaignSender:
                 )
 
             else:
+
                 valid.append(
                     recipient
                 )
@@ -203,23 +363,42 @@ class CampaignSender:
         subject: str,
         body: str,
         sender_email: str = None,
+        attachments: Optional[List[Dict]] = None,
     ) -> tuple[
         bool,
         Optional[str],
     ]:
-        """Send one campaign email through Gmail."""
+        """
+        Send one campaign email through Gmail.
+
+        Attachments are passed to GmailEmailConnector using the
+        following structure:
+
+            [
+                {
+                    "path": "/path/to/file.pdf",
+                    "filename": "file.pdf",
+                }
+            ]
+
+        The Gmail connector must support the optional
+        `attachments` parameter.
+        """
 
         try:
+
             message_id = (
                 self.gmail.send_email(
                     to_email=to_email,
                     subject=subject,
                     body=body,
                     sender_email=sender_email,
+                    attachments=attachments or [],
                 )
             )
 
             if not message_id:
+
                 return (
                     False,
                     "Gmail did not return a message ID",
@@ -231,6 +410,7 @@ class CampaignSender:
             )
 
         except Exception as exc:
+
             return (
                 False,
                 str(exc),
@@ -247,6 +427,7 @@ class CampaignSender:
         body: str,
         sender_email: str,
         max_retries: int,
+        attachments: Optional[List[Dict]] = None,
     ) -> tuple[
         bool,
         Optional[str],
@@ -254,17 +435,21 @@ class CampaignSender:
         """Send an email and retry temporary failures."""
 
         try:
+
             retries = max(
                 0,
                 int(max_retries),
             )
+
         except (
             TypeError,
             ValueError,
         ):
+
             retries = 3
 
         attempts = retries + 1
+
         last_error = (
             "Unknown sending error"
         )
@@ -273,16 +458,19 @@ class CampaignSender:
             1,
             attempts + 1,
         ):
+
             success, result = (
                 self.send_email(
                     to_email=to_email,
                     subject=subject,
                     body=body,
                     sender_email=sender_email,
+                    attachments=attachments,
                 )
             )
 
             if success:
+
                 return (
                     True,
                     result,
@@ -361,12 +549,15 @@ class CampaignSender:
             extra_data,
             dict,
         ):
+
             personal_data.update(
                 extra_data
             )
+
             return personal_data
 
         try:
+
             parsed_data = json.loads(
                 extra_data
             )
@@ -375,6 +566,7 @@ class CampaignSender:
                 parsed_data,
                 dict,
             ):
+
                 personal_data.update(
                     parsed_data
                 )
@@ -384,6 +576,7 @@ class CampaignSender:
             ValueError,
             json.JSONDecodeError,
         ) as exc:
+
             print(
                 "Could not parse "
                 "personalization data: "
@@ -404,7 +597,7 @@ class CampaignSender:
     ) -> Dict:
         """
         Process a campaign with batching, throttling,
-        personalization, and retries.
+        personalization, retries, and attachments.
         """
 
         campaign = get_campaign(
@@ -412,6 +605,7 @@ class CampaignSender:
         )
 
         if not campaign:
+
             return {
                 "error": "Campaign not found"
             }
@@ -424,6 +618,7 @@ class CampaignSender:
             "draft",
             "scheduled",
         ):
+
             return {
                 "error": (
                     "Campaign status is "
@@ -437,25 +632,31 @@ class CampaignSender:
         # --------------------------------------------------------------
 
         try:
+
             batch_size = max(
                 1,
                 int(batch_size),
             )
+
         except (
             TypeError,
             ValueError,
         ):
+
             batch_size = 50
 
         try:
+
             max_retries = max(
                 0,
                 int(max_retries),
             )
+
         except (
             TypeError,
             ValueError,
         ):
+
             max_retries = 3
 
         # --------------------------------------------------------------
@@ -475,6 +676,7 @@ class CampaignSender:
         )
 
         try:
+
             # ----------------------------------------------------------
             # GET PENDING RECIPIENTS
             # ----------------------------------------------------------
@@ -487,6 +689,7 @@ class CampaignSender:
             )
 
             if not recipients:
+
                 update_campaign_status(
                     campaign_id,
                     "completed",
@@ -521,11 +724,13 @@ class CampaignSender:
             )
 
             for invalid in invalid_recipients:
+
                 recipient_id = invalid.get(
                     "id"
                 )
 
                 if recipient_id:
+
                     update_recipient_status(
                         recipient_id,
                         "failed",
@@ -586,6 +791,118 @@ class CampaignSender:
                 or ""
             ).strip()
 
+            # ----------------------------------------------------------
+            # ATTACHMENTS
+            # ----------------------------------------------------------
+
+            campaign_attachments = (
+                campaign.get(
+                    "attachments",
+                    [],
+                )
+                or []
+            )
+
+            if isinstance(
+                campaign_attachments,
+                str,
+            ):
+
+                try:
+
+                    campaign_attachments = (
+                        json.loads(
+                            campaign_attachments
+                        )
+                    )
+
+                except (
+                    TypeError,
+                    ValueError,
+                    json.JSONDecodeError,
+                ):
+
+                    campaign_attachments = []
+
+            valid_attachments, attachment_errors = (
+                self.validate_attachments(
+                    campaign_attachments
+                )
+            )
+
+            if attachment_errors:
+
+                for error in attachment_errors:
+
+                    add_campaign_log(
+                        str(uuid.uuid4()),
+                        campaign_id,
+                        "attachment_error",
+                        error,
+                    )
+
+                # Attachments are part of the campaign.
+                # If one is configured incorrectly, fail the
+                # campaign instead of silently sending emails
+                # without the requested files.
+
+                update_campaign_status(
+                    campaign_id,
+                    "failed",
+                )
+
+                error_message = (
+                    "Campaign attachments are invalid: "
+                    + "; ".join(
+                        attachment_errors
+                    )
+                )
+
+                add_campaign_log(
+                    str(uuid.uuid4()),
+                    campaign_id,
+                    "error",
+                    error_message,
+                )
+
+                return {
+                    "error": error_message,
+                    "sent": 0,
+                    "failed": 0,
+                    "skipped": 0,
+                    "total": len(
+                        recipients
+                    ),
+                    "failed_emails": [],
+                }
+
+            if valid_attachments:
+
+                attachment_names = ", ".join(
+                    attachment["filename"]
+                    for attachment
+                    in valid_attachments
+                )
+
+                add_campaign_log(
+                    str(uuid.uuid4()),
+                    campaign_id,
+                    "attachments",
+                    (
+                        "Campaign attachments: "
+                        f"{attachment_names}"
+                    ),
+                )
+
+                print(
+                    "Campaign attachments: "
+                    f"{attachment_names}"
+                )
+
+            # ----------------------------------------------------------
+            # STATS
+            # ----------------------------------------------------------
+
             stats = {
                 "sent": 0,
                 "failed": 0,
@@ -611,6 +928,7 @@ class CampaignSender:
                 total_valid,
                 batch_size,
             ):
+
                 batch = valid_recipients[
                     batch_start:
                     batch_start + batch_size
@@ -625,6 +943,7 @@ class CampaignSender:
                 for index, recipient in enumerate(
                     batch
                 ):
+
                     recipient_id = recipient.get(
                         "id"
                     )
@@ -638,7 +957,9 @@ class CampaignSender:
                     ).strip()
 
                     if not email:
+
                         stats["failed"] += 1
+
                         stats[
                             "failed_emails"
                         ].append(
@@ -649,6 +970,7 @@ class CampaignSender:
                                 ),
                             }
                         )
+
                         continue
 
                     # --------------------------------------------------
@@ -686,11 +1008,14 @@ class CampaignSender:
                             body=body,
                             sender_email=sender_email,
                             max_retries=max_retries,
+                            attachments=valid_attachments,
                         )
                     )
 
                     if success:
+
                         if recipient_id:
+
                             update_recipient_status(
                                 recipient_id,
                                 "sent",
@@ -698,18 +1023,31 @@ class CampaignSender:
 
                         stats["sent"] += 1
 
+                        attachment_text = ""
+
+                        if valid_attachments:
+
+                            attachment_text = (
+                                " with "
+                                f"{len(valid_attachments)} "
+                                "attachment(s)"
+                            )
+
                         add_campaign_log(
                             str(uuid.uuid4()),
                             campaign_id,
                             "sent",
                             (
-                                f"Email sent to {email} "
+                                f"Email sent to {email}"
+                                f"{attachment_text} "
                                 f"(message_id: {message_id})"
                             ),
                         )
 
                     else:
+
                         if recipient_id:
+
                             update_recipient_status(
                                 recipient_id,
                                 "failed",
@@ -752,6 +1090,7 @@ class CampaignSender:
                     )
 
                     if not is_last_email:
+
                         time.sleep(
                             delay
                         )
@@ -780,6 +1119,7 @@ class CampaignSender:
             return stats
 
         except Exception as exc:
+
             # ----------------------------------------------------------
             # FAIL SAFELY
             # ----------------------------------------------------------
