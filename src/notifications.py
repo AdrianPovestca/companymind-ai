@@ -19,33 +19,34 @@ TELEGRAM_API_BASE = (
 def ensure_notification_column() -> None:
     """Ensure the database has the urgent notification tracking column."""
 
+    init_email_db()
+
     conn = get_connection()
 
     try:
-        conn.execute(
-            """
-            ALTER TABLE emails
-            ADD COLUMN urgent_notified_at TEXT
-            """
-        )
+        columns = conn.execute(
+            "PRAGMA table_info(emails)"
+        ).fetchall()
 
-        conn.commit()
+        column_names = {
+            row["name"] if hasattr(row, "keys") else row[1]
+            for row in columns
+        }
 
-        print(
-            "Added missing column: "
-            "urgent_notified_at"
-        )
+        if "urgent_notified_at" not in column_names:
+            conn.execute(
+                """
+                ALTER TABLE emails
+                ADD COLUMN urgent_notified_at TEXT
+                """
+            )
 
-    except Exception as exc:
-        error_message = str(exc).lower()
+            conn.commit()
 
-        if (
-            "duplicate column name" in error_message
-            or "already exists" in error_message
-        ):
-            return
-
-        raise
+            print(
+                "Added missing column: "
+                "urgent_notified_at"
+            )
 
     finally:
         conn.close()
