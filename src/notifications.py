@@ -16,6 +16,41 @@ TELEGRAM_API_BASE = (
 )
 
 
+def ensure_notification_column() -> None:
+    """Ensure the database has the urgent notification tracking column."""
+
+    conn = get_connection()
+
+    try:
+        conn.execute(
+            """
+            ALTER TABLE emails
+            ADD COLUMN urgent_notified_at TEXT
+            """
+        )
+
+        conn.commit()
+
+        print(
+            "Added missing column: "
+            "urgent_notified_at"
+        )
+
+    except Exception as exc:
+        error_message = str(exc).lower()
+
+        if (
+            "duplicate column name" in error_message
+            or "already exists" in error_message
+        ):
+            return
+
+        raise
+
+    finally:
+        conn.close()
+
+
 def send_telegram_notification(
     title: str,
     message: str,
@@ -147,6 +182,11 @@ def check_and_notify() -> int:
 
     init_email_db()
 
+    # The current email database schema did not originally
+    # include this tracking column. Create it automatically
+    # if this is the first notification run.
+    ensure_notification_column()
+
     conn = get_connection()
 
     try:
@@ -196,10 +236,6 @@ def check_and_notify() -> int:
             or "(no subject)"
         )
 
-        # --------------------------------------------------------------
-        # ESCAPE EMAIL CONTENT
-        # --------------------------------------------------------------
-
         safe_sender = html.escape(
             str(sender)
         )
@@ -233,10 +269,6 @@ def check_and_notify() -> int:
                 "It will remain pending."
             )
             continue
-
-        # --------------------------------------------------------------
-        # MARK AS NOTIFIED ONLY AFTER SUCCESS
-        # --------------------------------------------------------------
 
         conn = get_connection()
 
