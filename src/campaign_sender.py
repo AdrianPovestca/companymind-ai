@@ -1,10 +1,12 @@
 """Campaign sending engine with batching, throttling, personalization,
-retry logic, and email attachments.
+retry logic, and persistent database-backed email attachments.
 """
 
 import json
 import os
 import re
+import shutil
+import tempfile
 import time
 import uuid
 from typing import Dict, List, Optional
@@ -12,6 +14,7 @@ from typing import Dict, List, Optional
 from src.campaign_database import (
     add_campaign_log,
     get_campaign,
+    get_campaign_attachment_files,
     get_campaign_recipients,
     update_campaign_status,
     update_recipient_status,
@@ -98,7 +101,7 @@ class TemplateParser:
 
 class CampaignSender:
     """Send campaigns through Gmail with throttling,
-    retries, personalization, and attachments.
+    retries, personalization, and persistent attachments.
     """
 
     # Emails per second.
@@ -117,10 +120,13 @@ class CampaignSender:
         ".webp",
     }
 
-    # 25 MB is Gmail's general attachment limit.
-    # We use a slightly lower application limit to leave room
-    # for the MIME/base64 encoding overhead.
+    # 20 MB application limit.
+    # This leaves room for MIME/base64 overhead
+    # before Gmail's general attachment limit.
     MAX_ATTACHMENT_SIZE = 20 * 1024 * 1024
+
+    # Maximum combined attachment size.
+    MAX_TOTAL_ATTACHMENT_SIZE = 20 * 1024 * 1024
 
     def __init__(
         self,
@@ -176,8 +182,9 @@ class CampaignSender:
         Validate campaign attachments.
 
         Each attachment is expected to contain:
+
             {
-                "path": "/path/to/file.pdf",
+                "path": "/tmp/file.pdf",
                 "filename": "file.pdf"
             }
 
@@ -201,6 +208,7 @@ class CampaignSender:
 
         valid = []
         errors = []
+        total_size = 0
 
         for attachment in attachments:
 
@@ -287,15 +295,274 @@ class CampaignSender:
                 )
                 continue
 
+            if (
+                total_size + size
+                > cls.MAX_TOTAL_ATTACHMENT_SIZE
+            ):
+                errors.append(
+                    "Total attachment size is too large. "
+                    f"Maximum allowed is "
+                    f"{cls.MAX_TOTAL_ATTACHMENT_SIZE // (1024 * 1024)} MB."
+                )
+                continue
+
+            total_size += size
+
             valid.append(
                 {
                     "path": path,
                     "filename": filename,
                     "size": size,
+                    "mime_type": attachment.get(
+                        "mime_type"
+                    ),
                 }
             )
 
         return valid, errors
+
+    def _prepare_database_attachments(
+        self,
+        campaign_id: str,
+    ) -> tuple[
+        List[Dict],
+        Optional[str],
+        List[str],
+    ]:
+        """
+        Load campaign attachments from the database and materialize
+        them into temporary files.
+
+        The database stores the attachment bytes as SQLite BLOBs.
+        GmailEmailConnector expects file paths, so the files are
+        temporarily recreated on disk for the duration of the
+        campaign.
+
+        Returns:
+            (
+                attachment_descriptors,
+                temporary_directory,
+                errors,
+            )
+        """
+
+        try:
+
+            rows = get_campaign_attachment_files(
+                campaign_id
+            )
+
+        except Exception as exc:
+
+            return (
+                [],
+                None,
+                [
+                    "Could not load campaign attachments "
+                    f"from database: {exc}"
+                ],
+            )
+
+        if not rows:
+            return [], None, []
+
+        temporary_directory = tempfile.mkdtemp(
+            prefix=f"campaign_{campaign_id}_"
+        )
+
+        attachments = []
+        errors = []
+
+        total_size = 0
+
+        for row in rows:
+
+            attachment_id = row.get(
+                "id"
+            )
+
+            filename = str(
+                row.get(
+                    "filename",
+                    "",
+                )
+                or ""
+            ).strip()
+
+            mime_type = str(
+                row.get(
+                    "mime_type",
+                    "",
+                )
+                or ""
+            ).strip()
+
+            file_data = row.get(
+                "file_data"
+            )
+
+            if not filename:
+
+                errors.append(
+                    "Campaign attachment has no filename."
+                )
+                continue
+
+            if not file_data:
+
+                errors.append(
+                    "Campaign attachment is empty: "
+                    f"{filename}"
+                )
+                continue
+
+            if isinstance(
+                file_data,
+                memoryview,
+            ):
+                file_data = file_data.tobytes()
+
+            if not isinstance(
+                file_data,
+                bytes,
+            ):
+
+                errors.append(
+                    "Campaign attachment data is invalid: "
+                    f"{filename}"
+                )
+                continue
+
+            size = len(file_data)
+
+            if size <= 0:
+
+                errors.append(
+                    f"Campaign attachment is empty: {filename}"
+                )
+                continue
+
+            if (
+                size
+                > self.MAX_ATTACHMENT_SIZE
+            ):
+
+                errors.append(
+                    f"Attachment is too large: {filename}"
+                )
+                continue
+
+            extension = os.path.splitext(
+                filename
+            )[1].lower()
+
+            if (
+                extension
+                not in self.ALLOWED_ATTACHMENT_EXTENSIONS
+            ):
+
+                errors.append(
+                    "Unsupported attachment type: "
+                    f"{filename}"
+                )
+                continue
+
+            if (
+                total_size + size
+                > self.MAX_TOTAL_ATTACHMENT_SIZE
+            ):
+
+                errors.append(
+                    "Total attachment size is too large. "
+                    f"Maximum allowed is "
+                    f"{self.MAX_TOTAL_ATTACHMENT_SIZE // (1024 * 1024)} MB."
+                )
+                continue
+
+            safe_filename = os.path.basename(
+                filename
+            )
+
+            temporary_path = os.path.join(
+                temporary_directory,
+                safe_filename,
+            )
+
+            try:
+
+                with open(
+                    temporary_path,
+                    "wb",
+                ) as file_handle:
+
+                    file_handle.write(
+                        file_data
+                    )
+
+            except OSError as exc:
+
+                errors.append(
+                    "Could not materialize attachment "
+                    f"{filename}: {exc}"
+                )
+                continue
+
+            total_size += size
+
+            attachments.append(
+                {
+                    "path": temporary_path,
+                    "filename": safe_filename,
+                    "size": size,
+                    "mime_type": mime_type or None,
+                    "attachment_id": attachment_id,
+                }
+            )
+
+        if errors:
+
+            try:
+                shutil.rmtree(
+                    temporary_directory,
+                    ignore_errors=True,
+                )
+            except Exception:
+                pass
+
+            return (
+                [],
+                None,
+                errors,
+            )
+
+        return (
+            attachments,
+            temporary_directory,
+            [],
+        )
+
+    @staticmethod
+    def _cleanup_attachment_directory(
+        temporary_directory: Optional[str],
+    ) -> None:
+        """Remove temporary campaign attachment files."""
+
+        if not temporary_directory:
+            return
+
+        try:
+
+            shutil.rmtree(
+                temporary_directory,
+                ignore_errors=True,
+            )
+
+        except Exception as exc:
+
+            print(
+                "Could not clean temporary "
+                f"attachment directory: {exc}"
+            )
 
     # ------------------------------------------------------------------
     # RECIPIENT VALIDATION
@@ -371,18 +638,14 @@ class CampaignSender:
         """
         Send one campaign email through Gmail.
 
-        Attachments are passed to GmailEmailConnector using the
-        following structure:
+        Attachments are passed to GmailEmailConnector using:
 
             [
                 {
-                    "path": "/path/to/file.pdf",
+                    "path": "/tmp/file.pdf",
                     "filename": "file.pdf",
                 }
             ]
-
-        The Gmail connector must support the optional
-        `attachments` parameter.
         """
 
         try:
@@ -484,8 +747,6 @@ class CampaignSender:
             if attempt >= attempts:
                 break
 
-            # Exponential backoff:
-            # 2s, 4s, 8s...
             retry_delay = min(
                 2 ** attempt,
                 30,
@@ -597,7 +858,7 @@ class CampaignSender:
     ) -> Dict:
         """
         Process a campaign with batching, throttling,
-        personalization, retries, and attachments.
+        personalization, retries, and persistent attachments.
         """
 
         campaign = get_campaign(
@@ -659,6 +920,9 @@ class CampaignSender:
 
             max_retries = 3
 
+        # Temporary attachment directory.
+        temporary_attachment_directory = None
+
         # --------------------------------------------------------------
         # START CAMPAIGN
         # --------------------------------------------------------------
@@ -714,7 +978,7 @@ class CampaignSender:
                 }
 
             # ----------------------------------------------------------
-            # VALIDATE
+            # VALIDATE RECIPIENTS
             # ----------------------------------------------------------
 
             valid_recipients, invalid_recipients = (
@@ -792,41 +1056,65 @@ class CampaignSender:
             ).strip()
 
             # ----------------------------------------------------------
-            # ATTACHMENTS
+            # LOAD DATABASE ATTACHMENTS
             # ----------------------------------------------------------
 
-            campaign_attachments = (
-                campaign.get(
-                    "attachments",
-                    [],
-                )
-                or []
+            (
+                database_attachments,
+                temporary_attachment_directory,
+                attachment_load_errors,
+            ) = self._prepare_database_attachments(
+                campaign_id
             )
 
-            if isinstance(
-                campaign_attachments,
-                str,
-            ):
+            if attachment_load_errors:
 
-                try:
+                for error in attachment_load_errors:
 
-                    campaign_attachments = (
-                        json.loads(
-                            campaign_attachments
-                        )
+                    add_campaign_log(
+                        str(uuid.uuid4()),
+                        campaign_id,
+                        "attachment_error",
+                        error,
                     )
 
-                except (
-                    TypeError,
-                    ValueError,
-                    json.JSONDecodeError,
-                ):
+                error_message = (
+                    "Campaign attachments are invalid: "
+                    + "; ".join(
+                        attachment_load_errors
+                    )
+                )
 
-                    campaign_attachments = []
+                update_campaign_status(
+                    campaign_id,
+                    "failed",
+                )
+
+                add_campaign_log(
+                    str(uuid.uuid4()),
+                    campaign_id,
+                    "error",
+                    error_message,
+                )
+
+                return {
+                    "error": error_message,
+                    "sent": 0,
+                    "failed": 0,
+                    "skipped": 0,
+                    "total": len(
+                        recipients
+                    ),
+                    "failed_emails": [],
+                }
+
+            # ----------------------------------------------------------
+            # VALIDATE MATERIALIZED ATTACHMENTS
+            # ----------------------------------------------------------
 
             valid_attachments, attachment_errors = (
                 self.validate_attachments(
-                    campaign_attachments
+                    database_attachments
                 )
             )
 
@@ -841,21 +1129,16 @@ class CampaignSender:
                         error,
                     )
 
-                # Attachments are part of the campaign.
-                # If one is configured incorrectly, fail the
-                # campaign instead of silently sending emails
-                # without the requested files.
-
-                update_campaign_status(
-                    campaign_id,
-                    "failed",
-                )
-
                 error_message = (
                     "Campaign attachments are invalid: "
                     + "; ".join(
                         attachment_errors
                     )
+                )
+
+                update_campaign_status(
+                    campaign_id,
+                    "failed",
                 )
 
                 add_campaign_log(
@@ -889,13 +1172,13 @@ class CampaignSender:
                     campaign_id,
                     "attachments",
                     (
-                        "Campaign attachments: "
+                        "Campaign attachments loaded: "
                         f"{attachment_names}"
                     ),
                 )
 
                 print(
-                    "Campaign attachments: "
+                    "Campaign attachments loaded: "
                     f"{attachment_names}"
                 )
 
@@ -1120,10 +1403,6 @@ class CampaignSender:
 
         except Exception as exc:
 
-            # ----------------------------------------------------------
-            # FAIL SAFELY
-            # ----------------------------------------------------------
-
             error_message = str(exc)
 
             print(
@@ -1158,3 +1437,13 @@ class CampaignSender:
                 else 0,
                 "failed_emails": [],
             }
+
+        finally:
+
+            # ----------------------------------------------------------
+            # CLEANUP TEMPORARY ATTACHMENTS
+            # ----------------------------------------------------------
+
+            self._cleanup_attachment_directory(
+                temporary_attachment_directory
+            )
