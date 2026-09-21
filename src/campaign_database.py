@@ -16,6 +16,7 @@ import json
 import os
 import sqlite3
 import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import List, Optional
 
@@ -1133,6 +1134,83 @@ def update_recipient_status(
 # STATISTICS
 # ============================================================
 
+def _parse_campaign_datetime(
+    value,
+) -> Optional[datetime]:
+    """
+    Parse a campaign datetime into an aware UTC datetime.
+
+    SQLite timestamps may be stored with or without timezone
+    information. Naive timestamps are interpreted as UTC.
+    """
+
+    if not value:
+        return None
+
+    try:
+
+        parsed = datetime.fromisoformat(
+            str(value).replace(
+                "Z",
+                "+00:00",
+            )
+        )
+
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(
+                tzinfo=timezone.utc
+            )
+
+        return parsed.astimezone(
+            timezone.utc
+        )
+
+    except (
+        TypeError,
+        ValueError,
+    ):
+        return None
+
+
+def _format_duration(
+    seconds: Optional[float],
+) -> Optional[str]:
+    """Format duration seconds for human-readable campaign analytics."""
+
+    if seconds is None:
+        return None
+
+    total_seconds = max(
+        0,
+        int(round(seconds)),
+    )
+
+    hours, remainder = divmod(
+        total_seconds,
+        3600,
+    )
+
+    minutes, seconds = divmod(
+        remainder,
+        60,
+    )
+
+    if hours:
+        return (
+            f"{hours}h "
+            f"{minutes}m "
+            f"{seconds}s"
+        )
+
+    if minutes:
+        return (
+            f"{minutes}m "
+            f"{seconds}s"
+        )
+
+    return f"{seconds}s"
+
+
 def get_campaign_stats(
     campaign_id: str,
 ) -> dict:
@@ -1190,7 +1268,21 @@ def get_campaign_stats(
             FROM campaign_recipients
             WHERE
                 campaign_id = ?
-                AND status = 'pending'
+                AND status IN (
+                    'pending',
+                    'sending'
+                )
+            """,
+            (campaign_id,),
+        ).fetchone()["count"]
+
+        skipped = conn.execute(
+            """
+            SELECT COUNT(*) AS count
+            FROM campaign_recipients
+            WHERE
+                campaign_id = ?
+                AND status = 'skipped'
             """,
             (campaign_id,),
         ).fetchone()["count"]
@@ -1200,6 +1292,193 @@ def get_campaign_stats(
             "sent": sent,
             "failed": failed,
             "pending": pending,
+            "skipped": skipped,
+        }
+
+    finally:
+        conn.close()
+
+
+def get_campaign_analytics(
+    campaign_id: str,
+) -> dict:
+    """
+    Return complete analytics for one campaign.
+
+    Analytics are calculated from the existing campaign and
+    campaign_recipients data. No additional database columns
+    are required.
+    """
+
+    empty_result = {
+        "total": 0,
+        "sent": 0,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "success_rate": 0.0,
+        "failure_rate": 0.0,
+        "pending_rate": 0.0,
+        "skipped_rate": 0.0,
+        "started_at": None,
+        "completed_at": None,
+        "duration_seconds": None,
+        "duration": None,
+    }
+
+    if not campaign_id:
+        return empty_result
+
+    init_campaign_db()
+
+    conn = get_connection()
+
+    try:
+
+        campaign = conn.execute(
+            """
+            SELECT
+                id,
+                started_at,
+                completed_at,
+                status
+            FROM campaigns
+            WHERE id = ?
+            """,
+            (campaign_id,),
+        ).fetchone()
+
+        if not campaign:
+            return empty_result
+
+        stats = conn.execute(
+            """
+            SELECT
+                COUNT(*) AS total,
+
+                SUM(
+                    CASE
+                        WHEN status = 'sent'
+                        THEN 1
+                        ELSE 0
+                    END
+                ) AS sent,
+
+                SUM(
+                    CASE
+                        WHEN status = 'failed'
+                        THEN 1
+                        ELSE 0
+                    END
+                ) AS failed,
+
+                SUM(
+                    CASE
+                        WHEN status IN (
+                            'pending',
+                            'sending'
+                        )
+                        THEN 1
+                        ELSE 0
+                    END
+                ) AS pending,
+
+                SUM(
+                    CASE
+                        WHEN status = 'skipped'
+                        THEN 1
+                        ELSE 0
+                    END
+                ) AS skipped
+
+            FROM campaign_recipients
+            WHERE campaign_id = ?
+            """,
+            (campaign_id,),
+        ).fetchone()
+
+        total = stats["total"] or 0
+        sent = stats["sent"] or 0
+        failed = stats["failed"] or 0
+        pending = stats["pending"] or 0
+        skipped = stats["skipped"] or 0
+
+        if total > 0:
+
+            success_rate = round(
+                (sent / total) * 100,
+                2,
+            )
+
+            failure_rate = round(
+                (failed / total) * 100,
+                2,
+            )
+
+            pending_rate = round(
+                (pending / total) * 100,
+                2,
+            )
+
+            skipped_rate = round(
+                (skipped / total) * 100,
+                2,
+            )
+
+        else:
+
+            success_rate = 0.0
+            failure_rate = 0.0
+            pending_rate = 0.0
+            skipped_rate = 0.0
+
+        started_at_value = campaign[
+            "started_at"
+        ]
+
+        completed_at_value = campaign[
+            "completed_at"
+        ]
+
+        started_at = _parse_campaign_datetime(
+            started_at_value
+        )
+
+        completed_at = _parse_campaign_datetime(
+            completed_at_value
+        )
+
+        duration_seconds = None
+
+        if started_at and completed_at:
+
+            duration_seconds = round(
+                (
+                    completed_at
+                    - started_at
+                ).total_seconds(),
+                2,
+            )
+
+            if duration_seconds < 0:
+                duration_seconds = None
+
+        return {
+            "total": total,
+            "sent": sent,
+            "failed": failed,
+            "pending": pending,
+            "skipped": skipped,
+            "success_rate": success_rate,
+            "failure_rate": failure_rate,
+            "pending_rate": pending_rate,
+            "skipped_rate": skipped_rate,
+            "started_at": started_at_value,
+            "completed_at": completed_at_value,
+            "duration_seconds": duration_seconds,
+            "duration": _format_duration(
+                duration_seconds
+            ),
         }
 
     finally:
