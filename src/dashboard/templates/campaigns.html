@@ -257,6 +257,10 @@
             box-shadow: 0 0 0 3px rgba(17,24,39,0.06);
         }
 
+        input[type="datetime-local"] {
+            min-height: 43px;
+        }
+
         textarea {
             min-height: 180px;
             resize: vertical;
@@ -377,6 +381,34 @@
         .recipient-status-default {
             color: var(--muted);
             background: #f3f4f6;
+        }
+
+        /* =====================================================
+           SCHEDULE
+        ===================================================== */
+
+        .schedule-box {
+            display: none;
+            margin-top: 10px;
+            padding: 13px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface-soft);
+        }
+
+        .schedule-box.show {
+            display: block;
+        }
+
+        .schedule-box label {
+            display: block;
+            margin-bottom: 7px;
+        }
+
+        .schedule-info {
+            margin-top: 7px;
+            font-size: 11px;
+            color: var(--muted-light);
         }
 
         /* =====================================================
@@ -552,6 +584,10 @@
 
         .campaign-meta strong {
             color: var(--text);
+        }
+
+        .scheduled-meta {
+            color: var(--warning);
         }
 
         .progress-area {
@@ -793,6 +829,10 @@
             background: var(--success);
         }
 
+        .activity-row.activity-scheduled .activity-dot {
+            background: var(--warning);
+        }
+
         .activity-row.activity-skipped .activity-dot {
             background: var(--warning);
         }
@@ -821,6 +861,7 @@
             color: var(--info);
         }
 
+        .activity-row.activity-scheduled .activity-event,
         .activity-row.activity-skipped .activity-event {
             color: var(--warning);
         }
@@ -1256,6 +1297,7 @@ John Doe <john@example.com>"
                                 name="after-create"
                                 value="draft"
                                 checked
+                                onchange="toggleScheduleOptions()"
                             >
 
                             <div>
@@ -1273,6 +1315,7 @@ John Doe <john@example.com>"
                                 type="radio"
                                 name="after-create"
                                 value="send"
+                                onchange="toggleScheduleOptions()"
                             >
 
                             <div>
@@ -1283,6 +1326,46 @@ John Doe <john@example.com>"
                             </div>
 
                         </label>
+
+                        <label class="send-option">
+
+                            <input
+                                type="radio"
+                                name="after-create"
+                                value="schedule"
+                                onchange="toggleScheduleOptions()"
+                            >
+
+                            <div>
+                                <strong>Schedule for later</strong>
+                                <span>
+                                    Automatically start sending at a chosen time.
+                                </span>
+                            </div>
+
+                        </label>
+
+
+                        <div
+                            id="schedule-box"
+                            class="schedule-box"
+                        >
+
+                            <label for="scheduled-at">
+                                Scheduled date and time
+                                <span class="required">*</span>
+                            </label>
+
+                            <input
+                                id="scheduled-at"
+                                type="datetime-local"
+                            >
+
+                            <div class="schedule-info">
+                                Your local browser time will be converted automatically.
+                            </div>
+
+                        </div>
 
                     </div>
 
@@ -1386,6 +1469,7 @@ John Doe <john@example.com>"
     document.addEventListener("DOMContentLoaded", () => {
 
         updatePreview();
+        toggleScheduleOptions();
 
         document
             .getElementById("recipient-input")
@@ -1519,6 +1603,116 @@ John Doe <john@example.com>"
         document
             .getElementById("body-count")
             .textContent = body.length;
+    }
+
+
+    // ========================================================
+    // SCHEDULE OPTIONS
+    // ========================================================
+
+    function toggleScheduleOptions() {
+
+        const selected =
+            document.querySelector(
+                'input[name="after-create"]:checked'
+            )?.value;
+
+        const scheduleBox =
+            document.getElementById(
+                "schedule-box"
+            );
+
+        if (selected === "schedule") {
+
+            scheduleBox.classList.add("show");
+
+            setMinimumScheduleTime();
+
+        } else {
+
+            scheduleBox.classList.remove("show");
+        }
+    }
+
+
+    function setMinimumScheduleTime() {
+
+        const input =
+            document.getElementById(
+                "scheduled-at"
+            );
+
+        if (!input) {
+            return;
+        }
+
+        const now =
+            new Date();
+
+        now.setMinutes(
+            now.getMinutes() + 1
+        );
+
+        const local =
+            toDatetimeLocalValue(
+                now
+            );
+
+        input.min = local;
+
+        if (!input.value) {
+            input.value = local;
+        }
+    }
+
+
+    function toDatetimeLocalValue(date) {
+
+        const year =
+            date.getFullYear();
+
+        const month =
+            String(
+                date.getMonth() + 1
+            ).padStart(2, "0");
+
+        const day =
+            String(
+                date.getDate()
+            ).padStart(2, "0");
+
+        const hours =
+            String(
+                date.getHours()
+            ).padStart(2, "0");
+
+        const minutes =
+            String(
+                date.getMinutes()
+            ).padStart(2, "0");
+
+        return `${year}-${month}-${day}T${hours}:${minutes}`;
+    }
+
+
+    function localDatetimeToISO(value) {
+
+        if (!value) {
+            return null;
+        }
+
+        const date =
+            new Date(value);
+
+        if (
+            Number.isNaN(
+                date.getTime()
+            )
+        ) {
+            return null;
+        }
+
+        return date.toISOString();
     }
 
 
@@ -1922,6 +2116,18 @@ John Doe <john@example.com>"
                 .getElementById("speed-setting")
                 .value;
 
+        const action =
+            document
+                .querySelector(
+                    'input[name="after-create"]:checked'
+                )
+                ?.value || "draft";
+
+        const scheduledInput =
+            document
+                .getElementById("scheduled-at")
+                .value;
+
         if (!name) {
 
             showAlert(
@@ -1982,12 +2188,48 @@ John Doe <john@example.com>"
             return;
         }
 
-        const createAndSend =
-            document
-                .querySelector(
-                    'input[name="after-create"]:checked'
-                )
-                ?.value === "send";
+        let scheduledAt = null;
+
+        if (action === "schedule") {
+
+            if (!scheduledInput) {
+
+                showAlert(
+                    "Choose a date and time for the campaign.",
+                    "error"
+                );
+
+                return;
+            }
+
+            scheduledAt =
+                localDatetimeToISO(
+                    scheduledInput
+                );
+
+            if (!scheduledAt) {
+
+                showAlert(
+                    "Please choose a valid scheduled time.",
+                    "error"
+                );
+
+                return;
+            }
+
+            if (
+                new Date(scheduledAt).getTime()
+                <= Date.now()
+            ) {
+
+                showAlert(
+                    "Scheduled time must be in the future.",
+                    "error"
+                );
+
+                return;
+            }
+        }
 
         const payload = {
             name,
@@ -1995,6 +2237,8 @@ John Doe <john@example.com>"
             subject,
             body,
             speed_setting: speed,
+            action,
+            scheduled_at: scheduledAt,
             recipients: recipients.map(
                 recipient => ({
                     email: recipient.email,
@@ -2037,19 +2281,39 @@ John Doe <john@example.com>"
             const campaignId =
                 data.campaign_id;
 
-            showAlert(
-                "Campaign created successfully.",
-                "success"
-            );
+            if (action === "send") {
 
-            if (createAndSend) {
+                showAlert(
+                    "Campaign created. Sending started.",
+                    "success"
+                );
 
                 await sendCampaign(
                     campaignId,
                     true
                 );
 
+            } else if (action === "schedule") {
+
+                showAlert(
+                    "Campaign scheduled successfully.",
+                    "success"
+                );
+
+                resetForm();
+
+                switchTab(
+                    "campaigns"
+                );
+
+                startCampaignPolling();
+
             } else {
+
+                showAlert(
+                    "Campaign saved as draft.",
+                    "success"
+                );
 
                 resetForm();
 
@@ -2227,6 +2491,27 @@ John Doe <john@example.com>"
                         )
                 )
                 .join("");
+
+        const hasActiveCampaign =
+            campaigns.some(
+                campaign => {
+
+                    const status =
+                        String(
+                            campaign.status ||
+                            ""
+                        ).toLowerCase();
+
+                    return (
+                        status === "sending" ||
+                        status === "scheduled"
+                    );
+                }
+            );
+
+        if (hasActiveCampaign) {
+            startCampaignPolling();
+        }
     }
 
 
@@ -2286,6 +2571,13 @@ John Doe <john@example.com>"
             formatDate(
                 campaign.created_at
             );
+
+        const scheduled =
+            campaign.scheduled_at
+                ? formatDate(
+                    campaign.scheduled_at
+                )
+                : "";
 
         return `
             <article
@@ -2357,6 +2649,21 @@ John Doe <john@example.com>"
                         </strong>
                     </span>
 
+                    ${
+                        scheduled
+                            ? `
+                                <span class="scheduled-meta">
+                                    Scheduled:
+                                    <strong>
+                                        ${escapeHtml(
+                                            scheduled
+                                        )}
+                                    </strong>
+                                </span>
+                              `
+                            : ""
+                    }
+
                 </div>
 
 
@@ -2427,7 +2734,11 @@ John Doe <john@example.com>"
                                             campaign.id
                                         )}')"
                                     >
-                                        Send
+                                        ${
+                                            status === "scheduled"
+                                                ? "Send now"
+                                                : "Send"
+                                        }
                                     </button>
                                   `
                                 : ""
@@ -2473,9 +2784,7 @@ John Doe <john@example.com>"
     function startCampaignPolling() {
 
         if (campaignPollingTimer) {
-            clearInterval(
-                campaignPollingTimer
-            );
+            return;
         }
 
         campaignPollingTimer =
@@ -2484,13 +2793,13 @@ John Doe <john@example.com>"
 
                     await loadCampaigns();
 
-                    const sendingCards =
+                    const activeCards =
                         document.querySelectorAll(
-                            ".status-sending"
+                            ".status-sending, .status-scheduled"
                         );
 
                     if (
-                        sendingCards.length === 0
+                        activeCards.length === 0
                     ) {
 
                         clearInterval(
@@ -2502,7 +2811,7 @@ John Doe <john@example.com>"
                     }
 
                 },
-                3000
+                5000
             );
     }
 
@@ -2635,6 +2944,23 @@ John Doe <john@example.com>"
                             )}
                         </strong>
                     </div>
+
+                    ${
+                        campaign.scheduled_at
+                            ? `
+                                <div class="detail">
+                                    <span>Scheduled</span>
+                                    <strong>
+                                        ${escapeHtml(
+                                            formatDate(
+                                                campaign.scheduled_at
+                                            )
+                                        )}
+                                    </strong>
+                                </div>
+                              `
+                            : ""
+                    }
 
                 </div>
 
@@ -2872,6 +3198,12 @@ John Doe <john@example.com>"
             .value = "";
 
         document
+            .getElementById(
+                "scheduled-at"
+            )
+            .value = "";
+
+        document
             .querySelector(
                 'input[name="after-create"][value="draft"]'
             )
@@ -2882,6 +3214,8 @@ John Doe <john@example.com>"
         renderRecipients();
 
         updatePreview();
+
+        toggleScheduleOptions();
     }
 
 
@@ -3053,6 +3387,13 @@ John Doe <john@example.com>"
             normalized === "completed"
         ) {
             return "activity-complete";
+        }
+
+        if (
+            normalized === "scheduled" ||
+            normalized === "schedule"
+        ) {
+            return "activity-scheduled";
         }
 
         if (normalized === "skipped") {
