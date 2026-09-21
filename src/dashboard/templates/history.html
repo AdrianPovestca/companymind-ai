@@ -1689,31 +1689,19 @@ html.dark table tbody tr:hover { background: rgba(254,215,165,.025); }
 
     async function loadStats() {
         try {
-            const response = await fetch(
-                "/api/history-stats"
-            );
-
+            const response = await fetch("/api/stats");
             const stats = await response.json();
 
-            $("stat-total").textContent =
-                stats.total ?? 0;
+            $("stat-total").textContent = stats.total ?? 0;
+            $("stat-replies").textContent = stats.sent ?? 0;
+            $("stat-review").textContent = stats.human_review ?? 0;
+            $("stat-spam").textContent = allEmails.filter(
+                email => String(email.decision_intent || "").toLowerCase() === "spam"
+            ).length;
 
-            $("stat-replies").textContent =
-                stats.auto_replies ?? 0;
-
-            $("stat-review").textContent =
-                stats.human_reviews ?? 0;
-
-            $("stat-spam").textContent =
-                stats.spam ?? 0;
-
-            $("history-badge").textContent =
-                stats.total ?? 0;
+            $("history-badge").textContent = stats.total ?? 0;
         } catch (error) {
-            console.error(
-                "History stats error:",
-                error
-            );
+            console.error("History stats error:", error);
         }
     }
 
@@ -1745,24 +1733,36 @@ html.dark table tbody tr:hover { background: rgba(254,215,165,.025); }
         `;
 
         try {
-            const response = await fetch(
-                "/api/email-history?limit=500"
-            );
-
+            const response = await fetch("/api/pending-emails");
             const data = await response.json();
 
-            allEmails =
-                Array.isArray(data.emails)
-                    ? data.emails
-                    : [];
+            allEmails = Array.isArray(data.emails) ? data.emails : [];
 
             filterEmails();
 
+            $("stat-total").textContent = data.count ?? allEmails.length;
+            $("stat-replies").textContent = allEmails.filter(email => {
+                const action = String(email.decision_action || "").toLowerCase();
+                return action === "reply" ||
+                       action === "auto_reply" ||
+                       action === "send_reply";
+            }).length;
+
+            $("stat-review").textContent = allEmails.filter(email =>
+                email.requires_human === 1 ||
+                email.requires_human === true ||
+                String(email.human_review_status || "").toLowerCase() === "pending" ||
+                String(email.decision_action || "").toLowerCase() === "human_review"
+            ).length;
+
+            $("stat-spam").textContent = allEmails.filter(email =>
+                String(email.decision_intent || "").toLowerCase() === "spam"
+            ).length;
+
+            $("history-badge").textContent = data.count ?? allEmails.length;
+
         } catch (error) {
-            console.error(
-                "Email history error:",
-                error
-            );
+            console.error("Email history error:", error);
 
             target.innerHTML = `
                 <div class="error">
@@ -1880,7 +1880,7 @@ html.dark table tbody tr:hover { background: rgba(254,215,165,.025); }
     init();
 
     setInterval(() => {
-        loadStats();
+        loadAll();
         loadReviewCount();
     }, 10000);
 </script>
