@@ -439,6 +439,76 @@ def _migrate_legacy_campaigns(
 
 
 # ============================================================
+# RECIPIENT ID REPAIR
+# ============================================================
+
+def _repair_missing_recipient_ids(
+    conn: sqlite3.Connection,
+) -> None:
+    """
+    Repair campaign recipients that were created without IDs.
+
+    The first dashboard version inserted recipients without
+    explicitly providing the TEXT PRIMARY KEY id column.
+
+    SQLite allowed those rows to exist with NULL ids. The sender
+    later could not update their status because it had no
+    recipient ID.
+
+    This function assigns a unique UUID to every recipient that
+    is missing an ID.
+    """
+
+    rows = conn.execute(
+        """
+        SELECT rowid AS row_id
+        FROM campaign_recipients
+        WHERE id IS NULL
+        ORDER BY rowid ASC
+        """
+    ).fetchall()
+
+    if not rows:
+        return
+
+    repaired = 0
+
+    for row in rows:
+
+        recipient_id = str(
+            uuid.uuid4()
+        )
+
+        cursor = conn.execute(
+            """
+            UPDATE campaign_recipients
+            SET id = ?
+            WHERE
+                rowid = ?
+                AND id IS NULL
+            """,
+            (
+                recipient_id,
+                row["row_id"],
+            ),
+        )
+
+        repaired += cursor.rowcount
+
+    if repaired:
+
+        conn.commit()
+
+        print(
+            "Campaign recipient ID repair complete."
+        )
+
+        print(
+            f"Repaired recipient IDs: {repaired}"
+        )
+
+
+# ============================================================
 # INITIALIZATION
 # ============================================================
 
@@ -546,6 +616,10 @@ def init_campaign_db() -> None:
         )
 
         conn.commit()
+
+        _repair_missing_recipient_ids(
+            conn
+        )
 
     finally:
         conn.close()
