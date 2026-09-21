@@ -65,10 +65,6 @@
             padding: 28px 32px 60px;
         }
 
-        /* =====================================================
-           HEADER
-        ===================================================== */
-
         .topbar {
             display: flex;
             justify-content: space-between;
@@ -140,10 +136,6 @@
             border-radius: 8px;
         }
 
-        /* =====================================================
-           TABS
-        ===================================================== */
-
         .tabs {
             display: flex;
             gap: 4px;
@@ -169,10 +161,6 @@
             color: var(--text);
             border-bottom-color: var(--text);
         }
-
-        /* =====================================================
-           CREATE LAYOUT
-        ===================================================== */
 
         .create-layout {
             display: grid;
@@ -279,9 +267,7 @@
             margin-top: -2px;
         }
 
-        /* =====================================================
-           RECIPIENTS
-        ===================================================== */
+        /* RECIPIENTS */
 
         .recipient-tools {
             display: flex;
@@ -306,6 +292,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 12px;
             margin-top: 12px;
             padding-top: 12px;
             border-top: 1px solid var(--border);
@@ -318,7 +305,7 @@
 
         .recipient-preview {
             margin-top: 14px;
-            max-height: 190px;
+            max-height: 240px;
             overflow-y: auto;
             border: 1px solid var(--border);
             border-radius: 9px;
@@ -388,9 +375,13 @@
             background: #f3f4f6;
         }
 
-        /* =====================================================
-           SCHEDULE
-        ===================================================== */
+        .recipient-added-note {
+            margin-top: 9px;
+            color: var(--muted-light);
+            font-size: 11px;
+        }
+
+        /* SCHEDULE */
 
         .schedule-box {
             display: none;
@@ -416,9 +407,7 @@
             color: var(--muted-light);
         }
 
-        /* =====================================================
-           RIGHT PANEL
-        ===================================================== */
+        /* RIGHT PANEL */
 
         .preview-box {
             border: 1px solid var(--border);
@@ -504,9 +493,7 @@
             border-top: 1px solid var(--border);
         }
 
-        /* =====================================================
-           CAMPAIGN LIST
-        ===================================================== */
+        /* CAMPAIGN LIST */
 
         .campaign-list {
             display: flex;
@@ -654,9 +641,7 @@
             gap: 7px;
         }
 
-        /* =====================================================
-           EMPTY / ALERT
-        ===================================================== */
+        /* EMPTY / ALERT */
 
         .empty {
             padding: 50px 20px;
@@ -707,9 +692,7 @@
             color: var(--info);
         }
 
-        /* =====================================================
-           MODAL
-        ===================================================== */
+        /* MODAL */
 
         .modal-backdrop {
             position: fixed;
@@ -785,9 +768,7 @@
             font-size: 14px;
         }
 
-        /* =====================================================
-           ANALYTICS
-        ===================================================== */
+        /* ANALYTICS */
 
         .analytics-section {
             margin-bottom: 20px;
@@ -980,9 +961,7 @@
             white-space: nowrap;
         }
 
-        /* =====================================================
-           RESPONSIVE
-        ===================================================== */
+        /* RESPONSIVE */
 
         @media (max-width: 980px) {
             .create-layout {
@@ -1040,6 +1019,15 @@
             .analytics-timeline {
                 grid-template-columns: 1fr;
             }
+
+            .recipient-summary {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .recipient-summary .btn {
+                width: 100%;
+            }
         }
     </style>
 </head>
@@ -1047,10 +1035,6 @@
 <body>
 
 <div class="page">
-
-    <!-- =====================================================
-         HEADER
-    ====================================================== -->
 
     <header class="topbar">
 
@@ -1060,6 +1044,7 @@
         </div>
 
         <div class="top-actions">
+
             <button
                 class="btn"
                 type="button"
@@ -1075,14 +1060,11 @@
             >
                 + New campaign
             </button>
+
         </div>
 
     </header>
 
-
-    <!-- =====================================================
-         TABS
-    ====================================================== -->
 
     <div class="tabs">
 
@@ -1107,10 +1089,6 @@
     </div>
 
 
-    <!-- =====================================================
-         CREATE TAB
-    ====================================================== -->
-
     <section id="create-section">
 
         <div class="create-layout">
@@ -1127,6 +1105,7 @@
                     <div class="form-grid">
 
                         <div class="field">
+
                             <label for="campaign-name">
                                 Campaign name
                                 <span class="required">*</span>
@@ -1137,9 +1116,12 @@
                                 type="text"
                                 placeholder="e.g. September product launch"
                             >
+
                         </div>
 
+
                         <div class="field">
+
                             <label for="sender-email">
                                 From
                                 <span class="required">*</span>
@@ -1154,9 +1136,12 @@
                             <div class="helper">
                                 Use the Gmail account connected to PlatRemo.
                             </div>
+
                         </div>
 
+
                         <div class="field full">
+
                             <label for="campaign-subject">
                                 Subject
                                 <span class="required">*</span>
@@ -1168,7 +1153,9 @@
                                 placeholder="Write your email subject"
                                 oninput="updatePreview()"
                             >
+
                         </div>
+
 
                         <div class="field full">
 
@@ -1192,6 +1179,7 @@ You can personalize messages using:
                             </div>
 
                         </div>
+
 
                         <div class="field">
 
@@ -1220,6 +1208,7 @@ You can personalize messages using:
 
                         </div>
 
+
                         <div class="field">
 
                             <label>
@@ -1232,6 +1221,7 @@ You can personalize messages using:
                             </div>
 
                         </div>
+
 
                         <div class="field full">
 
@@ -1263,6 +1253,7 @@ You can personalize messages using:
 
                             </div>
 
+
                             <div class="recipient-box">
 
                                 <textarea
@@ -1279,6 +1270,7 @@ You can also use:
 John Doe <john@example.com>"
                                 ></textarea>
 
+
                                 <div class="recipient-summary">
 
                                     <span>
@@ -1291,15 +1283,25 @@ John Doe <john@example.com>"
                                         </span>
                                     </span>
 
+
                                     <button
+                                        id="add-recipients-btn"
                                         class="btn btn-small"
                                         type="button"
-                                        onclick="parseRecipients()"
+                                        onclick="addRecipients()"
                                     >
                                         Add recipients
                                     </button>
 
                                 </div>
+
+
+                                <div
+                                    id="recipient-added-note"
+                                    class="recipient-added-note"
+                                    style="display:none;"
+                                ></div>
+
 
                                 <div
                                     id="recipient-preview"
@@ -1312,6 +1314,7 @@ John Doe <john@example.com>"
                         </div>
 
                     </div>
+
 
                     <div class="create-actions">
 
@@ -1383,6 +1386,7 @@ John Doe <john@example.com>"
                             After creating
                         </div>
 
+
                         <label class="send-option">
 
                             <input
@@ -1395,12 +1399,14 @@ John Doe <john@example.com>"
 
                             <div>
                                 <strong>Save as draft</strong>
+
                                 <span>
                                     Create the campaign without sending.
                                 </span>
                             </div>
 
                         </label>
+
 
                         <label class="send-option">
 
@@ -1413,12 +1419,14 @@ John Doe <john@example.com>"
 
                             <div>
                                 <strong>Create and send</strong>
+
                                 <span>
                                     Start sending immediately after creation.
                                 </span>
                             </div>
 
                         </label>
+
 
                         <label class="send-option">
 
@@ -1431,6 +1439,7 @@ John Doe <john@example.com>"
 
                             <div>
                                 <strong>Schedule for later</strong>
+
                                 <span>
                                     Automatically start sending at a chosen time.
                                 </span>
@@ -1471,10 +1480,6 @@ John Doe <john@example.com>"
     </section>
 
 
-    <!-- =====================================================
-         CAMPAIGNS TAB
-    ====================================================== -->
-
     <section
         id="campaigns-section"
         style="display:none;"
@@ -1495,19 +1500,11 @@ John Doe <john@example.com>"
 </div>
 
 
-<!-- =========================================================
-     ALERT
-========================================================== -->
-
 <div
     id="alert"
     class="alert"
 ></div>
 
-
-<!-- =========================================================
-     DETAILS MODAL
-========================================================== -->
 
 <div
     id="details-modal"
@@ -1563,13 +1560,6 @@ John Doe <john@example.com>"
 
         updatePreview();
         toggleScheduleOptions();
-
-        document
-            .getElementById("recipient-input")
-            .addEventListener(
-                "input",
-                parseRecipients
-            );
 
         document
             .getElementById("sender-email")
@@ -1700,7 +1690,7 @@ John Doe <john@example.com>"
 
 
     // ========================================================
-    // SCHEDULE OPTIONS
+    // SCHEDULE
     // ========================================================
 
     function toggleScheduleOptions() {
@@ -1747,9 +1737,7 @@ John Doe <john@example.com>"
         );
 
         const local =
-            toDatetimeLocalValue(
-                now
-            );
+            toDatetimeLocalValue(now);
 
         input.min = local;
 
@@ -1858,7 +1846,12 @@ John Doe <john@example.com>"
     }
 
 
-    function parseRecipients() {
+    /*
+     * IMPORTANT:
+     * This function reads the textarea only.
+     * It does NOT replace the existing recipients.
+     */
+    function parseRecipientInput() {
 
         const input =
             document
@@ -1876,35 +1869,146 @@ John Doe <john@example.com>"
 
         for (const line of lines) {
 
-            const recipient =
-                parseRecipientLine(line);
+            /*
+             * Also support multiple emails separated by commas
+             * or semicolons.
+             */
+            const possibleLines =
+                line
+                    .split(/[;,]/)
+                    .map(item => item.trim())
+                    .filter(Boolean);
 
-            if (!recipient) {
-                continue;
+            for (const possibleLine of possibleLines) {
+
+                const recipient =
+                    parseRecipientLine(
+                        possibleLine
+                    );
+
+                if (!recipient) {
+                    continue;
+                }
+
+                if (
+                    seen.has(
+                        recipient.email
+                    )
+                ) {
+                    continue;
+                }
+
+                seen.add(
+                    recipient.email
+                );
+
+                parsed.push(
+                    recipient
+                );
             }
+        }
+
+        return parsed;
+    }
+
+
+    /*
+     * REAL "ADD RECIPIENTS" ACTION
+     *
+     * New recipients are appended to the existing list.
+     * Existing recipients are never removed.
+     */
+    function addRecipients() {
+
+        const input =
+            document
+                .getElementById("recipient-input");
+
+        const newRecipients =
+            parseRecipientInput();
+
+        if (!newRecipients.length) {
+
+            showAlert(
+                "No valid email addresses found.",
+                "error"
+            );
+
+            return;
+        }
+
+        const existingEmails =
+            new Set(
+                recipients.map(
+                    recipient =>
+                        recipient.email
+                )
+            );
+
+        let addedCount = 0;
+        let duplicateCount = 0;
+
+        for (
+            const recipient
+            of newRecipients
+        ) {
 
             if (
-                seen.has(
+                existingEmails.has(
                     recipient.email
                 )
             ) {
+
+                duplicateCount++;
                 continue;
             }
 
-            seen.add(
+            recipients.push(
+                recipient
+            );
+
+            existingEmails.add(
                 recipient.email
             );
 
-            parsed.push(
-                recipient
-            );
+            addedCount++;
         }
 
-        recipients = parsed;
+        input.value = "";
 
         renderRecipients();
 
-        return recipients;
+        if (addedCount > 0) {
+
+            let message =
+                `${addedCount} recipient${
+                    addedCount === 1
+                        ? ""
+                        : "s"
+                } added.`;
+
+            if (duplicateCount > 0) {
+
+                message +=
+                    ` ${duplicateCount} duplicate${
+                        duplicateCount === 1
+                            ? ""
+                            : "s"
+                    } skipped.`;
+            }
+
+            showAlert(
+                message,
+                "success"
+            );
+
+        } else {
+
+            showAlert(
+                "All entered recipients are already in the list.",
+                "info"
+            );
+        }
     }
 
 
@@ -1912,11 +2016,21 @@ John Doe <john@example.com>"
 
         const count =
             document
-                .getElementById("recipient-count");
+                .getElementById(
+                    "recipient-count"
+                );
 
         const preview =
             document
-                .getElementById("recipient-preview");
+                .getElementById(
+                    "recipient-preview"
+                );
+
+        const note =
+            document
+                .getElementById(
+                    "recipient-added-note"
+                );
 
         count.textContent =
             recipients.length;
@@ -1926,51 +2040,82 @@ John Doe <john@example.com>"
             preview.style.display = "none";
             preview.innerHTML = "";
 
+            note.style.display = "none";
+            note.textContent = "";
+
             return;
         }
 
         preview.style.display = "block";
 
         const visible =
-            recipients.slice(0, 20);
+            recipients.slice(
+                0,
+                50
+            );
 
         preview.innerHTML =
             visible
-                .map(recipient => {
+                .map(
+                    (recipient, index) => {
 
-                    return `
-                        <div class="recipient-row">
-                            <span class="recipient-email">
-                                ${escapeHtml(recipient.email)}
-                            </span>
+                        return `
+                            <div class="recipient-row">
 
-                            ${
-                                recipient.name
-                                    ? `
-                                        <span class="recipient-name">
-                                            ${escapeHtml(recipient.name)}
-                                        </span>
-                                      `
-                                    : ""
-                            }
-                        </div>
-                    `;
+                                <span class="recipient-email">
+                                    ${escapeHtml(
+                                        recipient.email
+                                    )}
+                                </span>
 
-                })
+                                ${
+                                    recipient.name
+                                        ? `
+                                            <span class="recipient-name">
+                                                ${escapeHtml(
+                                                    recipient.name
+                                                )}
+                                            </span>
+                                          `
+                                        : `
+                                            <span class="recipient-name">
+                                                #${index + 1}
+                                            </span>
+                                          `
+                                }
+
+                            </div>
+                        `;
+
+                    }
+                )
                 .join("");
 
-        if (recipients.length > 20) {
+        if (
+            recipients.length > 50
+        ) {
 
             preview.innerHTML += `
                 <div class="recipient-row">
+
                     <span class="recipient-name">
                         + ${
-                            recipients.length - 20
+                            recipients.length - 50
                         } more recipients
                     </span>
+
                 </div>
             `;
         }
+
+        note.style.display = "block";
+
+        note.textContent =
+            `${recipients.length} recipient${
+                recipients.length === 1
+                    ? ""
+                    : "s"
+            } ready for this campaign.`;
     }
 
 
@@ -1979,10 +2124,17 @@ John Doe <john@example.com>"
         recipients = [];
 
         document
-            .getElementById("recipient-input")
+            .getElementById(
+                "recipient-input"
+            )
             .value = "";
 
         renderRecipients();
+
+        showAlert(
+            "Recipient list cleared.",
+            "info"
+        );
     }
 
 
@@ -1999,6 +2151,22 @@ John Doe <john@example.com>"
             return;
         }
 
+        if (
+            !file.name
+                .toLowerCase()
+                .endsWith(".csv")
+        ) {
+
+            showAlert(
+                "Please select a CSV file.",
+                "error"
+            );
+
+            event.target.value = "";
+
+            return;
+        }
+
         const reader =
             new FileReader();
 
@@ -2010,13 +2178,19 @@ John Doe <john@example.com>"
             const lines =
                 text
                     .split(/\r?\n/)
-                    .map(line => line.trim())
+                    .map(
+                        line =>
+                            line.trim()
+                    )
                     .filter(Boolean);
 
-            const parsed = [];
+            const imported = [];
             const seen = new Set();
 
-            for (const line of lines) {
+            for (
+                const line
+                of lines
+            ) {
 
                 const columns =
                     parseCSVLine(line);
@@ -2088,32 +2262,91 @@ John Doe <john@example.com>"
 
                 seen.add(email);
 
-                parsed.push({
+                imported.push({
                     email,
                     name
                 });
             }
 
-            recipients = parsed;
+            const existingEmails =
+                new Set(
+                    recipients.map(
+                        recipient =>
+                            recipient.email
+                    )
+                );
 
-            document
-                .getElementById(
-                    "recipient-input"
-                )
-                .value =
-                    recipients
-                        .map(r =>
-                            r.name
-                                ? `${r.name} <${r.email}>`
-                                : r.email
-                        )
-                        .join("\n");
+            let addedCount = 0;
+            let duplicateCount = 0;
+
+            for (
+                const recipient
+                of imported
+            ) {
+
+                if (
+                    existingEmails.has(
+                        recipient.email
+                    )
+                ) {
+
+                    duplicateCount++;
+                    continue;
+                }
+
+                recipients.push(
+                    recipient
+                );
+
+                existingEmails.add(
+                    recipient.email
+                );
+
+                addedCount++;
+            }
 
             renderRecipients();
 
+            if (addedCount > 0) {
+
+                let message =
+                    `${addedCount} recipient${
+                        addedCount === 1
+                            ? ""
+                            : "s"
+                    } imported from CSV.`;
+
+                if (
+                    duplicateCount > 0
+                ) {
+
+                    message +=
+                        ` ${duplicateCount} duplicate${
+                            duplicateCount === 1
+                                ? ""
+                                : "s"
+                        } skipped.`;
+                }
+
+                showAlert(
+                    message,
+                    "success"
+                );
+
+            } else {
+
+                showAlert(
+                    "No new valid recipients were found in the CSV.",
+                    "error"
+                );
+            }
+        };
+
+        reader.onerror = function() {
+
             showAlert(
-                `${recipients.length} recipients imported.`,
-                "success"
+                "Could not read the CSV file.",
+                "error"
             );
         };
 
@@ -2178,8 +2411,6 @@ John Doe <john@example.com>"
     // ========================================================
 
     async function handleCreateCampaign() {
-
-        parseRecipients();
 
         const name =
             document
@@ -2538,11 +2769,16 @@ John Doe <john@example.com>"
 
             list.innerHTML = `
                 <div class="empty">
-                    <strong>Could not load campaigns</strong>
+
+                    <strong>
+                        Could not load campaigns
+                    </strong>
+
                     ${escapeHtml(
                         error.message ||
                         "Unknown error"
                     )}
+
                 </div>
             `;
         }
@@ -2567,8 +2803,13 @@ John Doe <john@example.com>"
 
             list.innerHTML = `
                 <div class="empty">
-                    <strong>No campaigns yet</strong>
+
+                    <strong>
+                        No campaigns yet
+                    </strong>
+
                     Create your first campaign to see it here.
+
                 </div>
             `;
 
@@ -2683,6 +2924,7 @@ John Doe <john@example.com>"
                 <div class="campaign-top">
 
                     <div>
+
                         <h3 class="campaign-title">
                             ${escapeHtml(
                                 campaign.name ||
@@ -2696,6 +2938,7 @@ John Doe <john@example.com>"
                                 "No subject"
                             )}
                         </div>
+
                     </div>
 
                     <span
@@ -2981,11 +3224,13 @@ John Doe <john@example.com>"
             const stats =
                 campaign.stats || {};
 
-            const recipients =
+            const campaignRecipients =
                 campaign.recipients || [];
 
             const logs =
-                Array.isArray(logsData.logs)
+                Array.isArray(
+                    logsData.logs
+                )
                     ? logsData.logs
                     : [];
 
@@ -2995,14 +3240,11 @@ John Doe <john@example.com>"
 
             body.innerHTML = `
 
-                <!-- =========================================
-                     BASIC CAMPAIGN STATS
-                ========================================== -->
-
                 <div class="detail-grid">
 
                     <div class="detail">
                         <span>Status</span>
+
                         <strong>
                             ${escapeHtml(
                                 formatStatus(
@@ -3014,16 +3256,18 @@ John Doe <john@example.com>"
 
                     <div class="detail">
                         <span>Recipients</span>
+
                         <strong>
                             ${
                                 analytics.total ??
-                                recipients.length
+                                campaignRecipients.length
                             }
                         </strong>
                     </div>
 
                     <div class="detail">
                         <span>Sent</span>
+
                         <strong>
                             ${
                                 analytics.sent ??
@@ -3035,6 +3279,7 @@ John Doe <john@example.com>"
 
                     <div class="detail">
                         <span>Failed</span>
+
                         <strong>
                             ${
                                 analytics.failed ??
@@ -3046,10 +3291,6 @@ John Doe <john@example.com>"
 
                 </div>
 
-
-                <!-- =========================================
-                     ANALYTICS
-                ========================================== -->
 
                 <div class="analytics-section">
 
@@ -3064,6 +3305,7 @@ John Doe <john@example.com>"
                         </span>
 
                     </div>
+
 
                     <div class="analytics-grid">
 
@@ -3211,37 +3453,49 @@ John Doe <john@example.com>"
                 </div>
 
 
-                <!-- =========================================
-                     CAMPAIGN INFO
-                ========================================== -->
-
                 <div class="detail-grid">
 
                     <div class="detail">
-                        <span>From</span>
+
+                        <span>
+                            From
+                        </span>
+
                         <strong>
                             ${escapeHtml(
                                 campaign.sender_email ||
                                 ""
                             )}
                         </strong>
+
                     </div>
 
+
                     <div class="detail">
-                        <span>Speed</span>
+
+                        <span>
+                            Speed
+                        </span>
+
                         <strong>
                             ${escapeHtml(
                                 campaign.speed_setting ||
                                 "normal"
                             )}
                         </strong>
+
                     </div>
+
 
                     ${
                         campaign.scheduled_at
                             ? `
                                 <div class="detail">
-                                    <span>Scheduled</span>
+
+                                    <span>
+                                        Scheduled
+                                    </span>
+
                                     <strong>
                                         ${escapeHtml(
                                             formatDate(
@@ -3249,6 +3503,7 @@ John Doe <john@example.com>"
                                             )
                                         )}
                                     </strong>
+
                                 </div>
                               `
                             : ""
@@ -3256,10 +3511,6 @@ John Doe <john@example.com>"
 
                 </div>
 
-
-                <!-- =========================================
-                     SUBJECT
-                ========================================== -->
 
                 <div class="detail">
 
@@ -3279,10 +3530,6 @@ John Doe <john@example.com>"
 
                 <div style="height:14px;"></div>
 
-
-                <!-- =========================================
-                     MESSAGE
-                ========================================== -->
 
                 <div class="detail">
 
@@ -3310,10 +3557,6 @@ John Doe <john@example.com>"
                 <div style="height:20px;"></div>
 
 
-                <!-- =========================================
-                     RECIPIENTS
-                ========================================== -->
-
                 <div>
 
                     <strong
@@ -3326,11 +3569,12 @@ John Doe <john@example.com>"
                         Recipients
                     </strong>
 
+
                     <div class="recipient-detail-list">
 
                         ${
-                            recipients.length
-                                ? recipients
+                            campaignRecipients.length
+                                ? campaignRecipients
                                     .map(
                                         recipient =>
                                             `
@@ -3371,10 +3615,6 @@ John Doe <john@example.com>"
                 <div style="height:20px;"></div>
 
 
-                <!-- =========================================
-                     ACTIVITY
-                ========================================== -->
-
                 <div>
 
                     <strong
@@ -3386,6 +3626,7 @@ John Doe <john@example.com>"
                     >
                         Activity
                     </strong>
+
 
                     <div class="activity-list">
 
@@ -3460,11 +3701,16 @@ John Doe <john@example.com>"
 
             body.innerHTML = `
                 <div class="empty">
-                    <strong>Could not load campaign</strong>
+
+                    <strong>
+                        Could not load campaign
+                    </strong>
+
                     ${escapeHtml(
                         error.message ||
                         "Unknown error"
                     )}
+
                 </div>
             `;
         }
@@ -3495,6 +3741,7 @@ John Doe <john@example.com>"
             event.target ===
             event.currentTarget
         ) {
+
             closeDetails();
         }
     }
@@ -3638,7 +3885,7 @@ John Doe <john@example.com>"
 
 
     // ========================================================
-    // ANALYTICS HELPERS
+    // ANALYTICS
     // ========================================================
 
     function formatPercentage(
@@ -3657,7 +3904,7 @@ John Doe <john@example.com>"
             Number(value);
 
         if (
-            Number.isNaN(number)
+            !Number.isFinite(number)
         ) {
             return "—";
         }
@@ -3787,9 +4034,7 @@ John Doe <john@example.com>"
         }
 
         const date =
-            new Date(
-                value
-            );
+            new Date(value);
 
         if (
             Number.isNaN(
