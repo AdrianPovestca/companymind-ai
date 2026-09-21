@@ -362,7 +362,7 @@ class SmartEmailAgent:
                     status = 'processed',
                     decision_action = ?,
                     decision_reason = ?,
-                    urgency = ?,
+                    decision_urgency = ?,
                     decision_intent = ?,
                     requires_human = ?,
                     human_review_status = ?
@@ -411,33 +411,53 @@ def main():
         f"{len(emails)} email(s) waiting for processing."
     )
 
+    processed_count = 0
+    failed_count = 0
+
     for row in emails:
         message_id = row["message_id"]
         subject = row["subject"] or ""
         sender = row["sender"] or ""
         body = row["body"] or ""
 
-        decision = agent.process_email(
-            {
-                "subject": subject,
-                "sender": sender,
-                "body": body,
-            }
-        )
+        try:
+            decision = agent.process_email(
+                {
+                    "subject": subject,
+                    "sender": sender,
+                    "body": body,
+                }
+            )
 
-        agent.update_email_db(
-            message_id,
-            decision,
-        )
+            agent.update_email_db(
+                message_id,
+                decision,
+            )
 
-        print(
-            f"Processed: {sender} | "
-            f"{subject[:50]} | "
-            f"{decision['category']} / "
-            f"{decision['urgency']} / "
-            f"auto_reply="
-            f"{decision['should_auto_reply']}"
-        )
+            processed_count += 1
+
+            print(
+                f"Processed: {sender} | "
+                f"{subject[:50]} | "
+                f"{decision['category']} / "
+                f"{decision['urgency']} / "
+                f"auto_reply="
+                f"{decision['should_auto_reply']}"
+            )
+
+        except Exception as exc:
+            failed_count += 1
+
+            print(
+                f"Failed to process email "
+                f"{message_id}: {exc}"
+            )
+
+    print(
+        "Smart Email Agent complete. "
+        f"Processed {processed_count} email(s), "
+        f"failed {failed_count}."
+    )
 
 
 if __name__ == "__main__":
