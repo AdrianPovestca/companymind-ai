@@ -137,6 +137,152 @@ CAMPAIGN_SCHEDULER_INTERVAL = 10
 
 
 # ============================================================
+# CAMPAIGN ATTACHMENTS
+# ============================================================
+
+ALLOWED_ATTACHMENT_EXTENSIONS = {
+    ".pdf",
+    ".jpg",
+    ".jpeg",
+    ".png",
+    ".webp",
+    ".gif",
+    ".svg",
+    ".txt",
+    ".csv",
+    ".doc",
+    ".docx",
+    ".xls",
+    ".xlsx",
+    ".ppt",
+    ".pptx",
+    ".zip",
+}
+
+MAX_ATTACHMENT_SIZE = 20 * 1024 * 1024
+MAX_TOTAL_ATTACHMENT_SIZE = 20 * 1024 * 1024
+
+
+def validate_uploaded_attachments(files):
+    """
+    Validate uploaded campaign attachments.
+
+    Returns:
+        (validated_files, error_message)
+
+    validated_files contains dictionaries with:
+        filename
+        mime_type
+        size
+        data
+    """
+
+    validated = []
+    total_size = 0
+
+    for uploaded_file in files:
+
+        if uploaded_file is None:
+            continue
+
+        filename = str(
+            uploaded_file.filename or ""
+        ).strip()
+
+        if not filename:
+            return [], "Attachment filename is missing."
+
+        safe_name = Path(filename).name
+
+        if safe_name != filename:
+            filename = safe_name
+
+        extension = Path(filename).suffix.lower()
+
+        if extension not in ALLOWED_ATTACHMENT_EXTENSIONS:
+            return [], (
+                f"Attachment '{filename}' is not supported. "
+                f"Allowed types: "
+                f"{', '.join(sorted(ALLOWED_ATTACHMENT_EXTENSIONS))}."
+            )
+
+        try:
+            file_data = uploaded_file.read()
+        except Exception as exc:
+            return [], (
+                f"Could not read attachment "
+                f"'{filename}': {exc}"
+            )
+
+        if not file_data:
+            return [], (
+                f"Attachment '{filename}' is empty."
+            )
+
+        file_size = len(file_data)
+
+        if file_size > MAX_ATTACHMENT_SIZE:
+            return [], (
+                f"Attachment '{filename}' exceeds the "
+                f"20 MB maximum size."
+            )
+
+        total_size += file_size
+
+        if total_size > MAX_TOTAL_ATTACHMENT_SIZE:
+            return [], (
+                "Total attachment size exceeds the "
+                "20 MB campaign limit."
+            )
+
+        mime_type = (
+            uploaded_file.mimetype
+            or "application/octet-stream"
+        )
+
+        validated.append(
+            {
+                "filename": filename,
+                "mime_type": mime_type,
+                "size": file_size,
+                "data": file_data,
+            }
+        )
+
+    return validated, None
+
+
+def get_campaign_attachment_metadata(
+    conn,
+    campaign_id,
+):
+    """
+    Return attachment metadata for one campaign.
+    """
+
+    rows = conn.execute(
+        """
+        SELECT
+            id,
+            campaign_id,
+            filename,
+            mime_type,
+            size,
+            created_at
+        FROM campaign_attachments
+        WHERE campaign_id = ?
+        ORDER BY created_at ASC
+        """,
+        (campaign_id,),
+    ).fetchall()
+
+    return [
+        dict(row)
+        for row in rows
+    ]
+
+
+# ============================================================
 # PIPELINE
 # ============================================================
 
@@ -1371,6 +1517,20 @@ def get_campaigns():
                 (campaign_id,),
             ).fetchone()
 
+            attachment_count = conn.execute(
+                """
+                SELECT COUNT(*) AS count
+                FROM campaign_attachments
+                WHERE campaign_id = ?
+                """,
+                (campaign_id,),
+            ).fetchone()["count"]
+
+            campaign["attachments"] = []
+            campaign["attachment_count"] = (
+                attachment_count or 0
+            )
+
             campaign["stats"] = {
                 "total": stats["total"] or 0,
                 "sent": stats["sent"] or 0,
@@ -1414,9 +1574,46 @@ def get_campaigns():
 )
 def create_campaign():
 
-    data = request.get_json(
-        silent=True
-    ) or {}
+    # --------------------------------------------------------
+    # SUPPORT BOTH JSON AND MULTIPART FORM DATA
+    # --------------------------------------------------------
+
+    if request.content_type and (
+        request.content_type.startswith(
+            "multipart/form-data"
+        )
+    ):
+
+        data = request.form.to_dict()
+
+        recipients_raw = data.get(
+            "recipients",
+            "[]",
+        )
+
+        try:
+            recipients = json.loads(
+                recipients_raw
+            )
+        except (TypeError, json.JSONDecodeError):
+            recipients = []
+
+        uploaded_files = request.files.getlist(
+            "attachments"
+        )
+
+    else:
+
+        data = request.get_json(
+            silent=True
+        ) or {}
+
+        recipients = data.get(
+            "recipients",
+            [],
+        )
+
+        uploaded_files = []
 
     name = str(
         data.get("name", "")
@@ -1445,11 +1642,6 @@ def create_campaign():
     action = str(
         data.get("action", "draft")
     ).strip().lower()
-
-    recipients = data.get(
-        "recipients",
-        [],
-    )
 
     # --------------------------------------------------------
     # VALIDATION
@@ -1584,8 +1776,28 @@ def create_campaign():
         ), 400
 
     # --------------------------------------------------------
+    # ATTACHMENT VALIDATION
+    # --------------------------------------------------------
+
+    attachments, attachment_error = (
+        validate_uploaded_attachments(
+            uploaded_files
+        )
+    )
+
+    if attachment_error:
+        return jsonify(
+            {
+                "ok": False,
+                "error": attachment_error,
+            }
+        ), 400
+
+    # --------------------------------------------------------
     # DATABASE
     # --------------------------------------------------------
+
+    conn = None
 
     try:
 
@@ -1601,6 +1813,10 @@ def create_campaign():
             initial_status = "draft"
 
         conn = get_connection()
+
+        # ----------------------------------------------------
+        # CREATE CAMPAIGN
+        # ----------------------------------------------------
 
         conn.execute(
             """
@@ -1629,6 +1845,10 @@ def create_campaign():
                 initial_status,
             ),
         )
+
+        # ----------------------------------------------------
+        # CREATE RECIPIENTS
+        # ----------------------------------------------------
 
         for recipient in normalized:
 
@@ -1662,6 +1882,42 @@ def create_campaign():
                 ),
             )
 
+        # ----------------------------------------------------
+        # STORE ATTACHMENTS AS SQLITE BLOBS
+        # ----------------------------------------------------
+
+        for attachment in attachments:
+
+            attachment_id = str(
+                uuid.uuid4()
+            )
+
+            conn.execute(
+                """
+                INSERT INTO campaign_attachments (
+                    id,
+                    campaign_id,
+                    filename,
+                    mime_type,
+                    size,
+                    file_data
+                )
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    attachment_id,
+                    campaign_id,
+                    attachment["filename"],
+                    attachment["mime_type"],
+                    attachment["size"],
+                    attachment["data"],
+                ),
+            )
+
+        # ----------------------------------------------------
+        # SCHEDULE LOG
+        # ----------------------------------------------------
+
         if action == "schedule":
 
             conn.execute(
@@ -1685,20 +1941,111 @@ def create_campaign():
                 ),
             )
 
+        # ----------------------------------------------------
+        # ATTACHMENT LOG
+        # ----------------------------------------------------
+
+        if attachments:
+
+            attachment_names = ", ".join(
+                attachment["filename"]
+                for attachment in attachments
+            )
+
+            conn.execute(
+                """
+                INSERT INTO campaign_logs (
+                    id,
+                    campaign_id,
+                    event_type,
+                    message
+                )
+                VALUES (?, ?, ?, ?)
+                """,
+                (
+                    str(uuid.uuid4()),
+                    campaign_id,
+                    "attachments_added",
+                    (
+                        f"{len(attachments)} attachment(s): "
+                        f"{attachment_names}"
+                    ),
+                ),
+            )
+
         conn.commit()
         conn.close()
+        conn = None
+
+        # ----------------------------------------------------
+        # SEND NOW
+        # ----------------------------------------------------
+
+        if action == "send":
+
+            started = start_campaign_thread(
+                campaign_id
+            )
+
+            if not started:
+
+                return jsonify(
+                    {
+                        "ok": True,
+                        "campaign_id": campaign_id,
+                        "recipient_count": len(
+                            normalized
+                        ),
+                        "attachment_count": len(
+                            attachments
+                        ),
+                        "status": initial_status,
+                        "scheduled_at": scheduled_at,
+                        "message": (
+                            "Campaign created, "
+                            "but sending did not start."
+                        ),
+                    }
+                ), 201
+
+            return jsonify(
+                {
+                    "ok": True,
+                    "campaign_id": campaign_id,
+                    "recipient_count": len(
+                        normalized
+                    ),
+                    "attachment_count": len(
+                        attachments
+                    ),
+                    "status": "sending",
+                    "scheduled_at": scheduled_at,
+                }
+            ), 201
 
         return jsonify(
             {
                 "ok": True,
                 "campaign_id": campaign_id,
-                "recipient_count": len(normalized),
+                "recipient_count": len(
+                    normalized
+                ),
+                "attachment_count": len(
+                    attachments
+                ),
                 "status": initial_status,
                 "scheduled_at": scheduled_at,
             }
         ), 201
 
     except Exception as exc:
+
+        if conn is not None:
+            try:
+                conn.rollback()
+                conn.close()
+            except Exception:
+                pass
 
         app.logger.exception(
             "Create campaign failed"
@@ -1816,6 +2163,11 @@ def campaign_details(campaign_id):
             (campaign_id,),
         ).fetchall()
 
+        attachments = get_campaign_attachment_metadata(
+            conn,
+            campaign_id,
+        )
+
         conn.close()
 
         campaign = dict(row)
@@ -1836,6 +2188,11 @@ def campaign_details(campaign_id):
             dict(recipient)
             for recipient in recipients
         ]
+
+        campaign["attachments"] = attachments
+        campaign["attachment_count"] = len(
+            attachments
+        )
 
         return jsonify(
             {
@@ -2159,10 +2516,6 @@ def _campaign_scheduler_loop():
 
                 with campaign_scheduler_lock:
 
-                    # Re-check the database immediately before
-                    # starting the campaign. This prevents the
-                    # scheduler from starting an already changed
-                    # campaign.
                     check_conn = get_connection()
 
                     current = check_conn.execute(
@@ -2354,7 +2707,6 @@ def send_campaign(campaign_id):
                 None,
             )
 
-        # Make sure there are recipients.
         conn = get_connection()
 
         recipient_count = conn.execute(
@@ -2378,7 +2730,6 @@ def send_campaign(campaign_id):
                 }
             ), 400
 
-        # Start background sender.
         started = start_campaign_thread(
             campaign_id
         )
