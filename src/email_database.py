@@ -1,33 +1,74 @@
-"""SQLite database helpers for the AI email agent."""
+"""
+SQLite database layer for the email agent.
+
+Responsibilities:
+- Create and maintain the emails database
+- Store incoming Gmail messages
+- Prevent duplicate Gmail messages
+- Store processing / decision metadata
+- Store human-review information
+- Store outgoing replies
+- Provide statistics and history queries
+- Respect DB_PATH when configured
+"""
+
+from __future__ import annotations
 
 import os
 import sqlite3
 from pathlib import Path
-from typing import Optional
+from typing import Any, Dict, List, Optional
 
 from src.email_models import Email
 
 
+# ================================================================
+# PATHS
+# ================================================================
+
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+DEFAULT_DB_PATH = BASE_DIR / "emails.db"
 
 
 def get_db_path() -> Path:
-    """Return the database path from the environment or project root."""
+    """
+    Return the configured SQLite database path.
 
-    configured_path = os.environ.get("DB_PATH")
+    DB_PATH can be either:
+    - an absolute path
+    - a relative path, resolved from the project root
+    """
 
-    if configured_path:
-        return Path(
-            configured_path
-        ).expanduser()
+    configured_path = os.getenv(
+        "DB_PATH",
+        "",
+    ).strip()
 
-    return (
-        BASE_DIR / "emails.db"
+    if not configured_path:
+        return DEFAULT_DB_PATH
+
+    path = Path(
+        configured_path
     )
 
+    if not path.is_absolute():
+        path = BASE_DIR / path
+
+    return path
+
+
+# ================================================================
+# CONNECTION
+# ================================================================
 
 def get_connection() -> sqlite3.Connection:
-    """Create a SQLite connection with Row access enabled."""
+    """
+    Create a SQLite connection.
+
+    Row factory allows callers to access columns by name.
+    Foreign keys are enabled for every connection.
+    """
 
     db_path = get_db_path()
 
@@ -36,41 +77,94 @@ def get_connection() -> sqlite3.Connection:
         exist_ok=True,
     )
 
-    conn = sqlite3.connect(
-        str(db_path)
+    connection = sqlite3.connect(
+        str(db_path),
+        timeout=30,
+        check_same_thread=False,
     )
 
-    conn.row_factory = sqlite3.Row
+    connection.row_factory = sqlite3.Row
 
-    return conn
+    connection.execute(
+        "PRAGMA foreign_keys = ON"
+    )
+
+    connection.execute(
+        "PRAGMA busy_timeout = 30000"
+    )
+
+    return connection
+
+
+# ================================================================
+# SCHEMA HELPERS
+# ================================================================
+
+def _table_exists(
+    conn: sqlite3.Connection,
+    table_name: str,
+) -> bool:
+    row = conn.execute(
+        """
+        SELECT name
+        FROM sqlite_master
+        WHERE type = 'table'
+          AND name = ?
+        """,
+        (table_name,),
+    ).fetchone()
+
+    return row is not None
+
+
+def _column_exists(
+    conn: sqlite3.Connection,
+    table_name: str,
+    column_name: str,
+) -> bool:
+    rows = conn.execute(
+        f"PRAGMA table_info({table_name})"
+    ).fetchall()
+
+    return any(
+        row["name"] == column_name
+        for row in rows
+    )
 
 
 def _ensure_column(
     conn: sqlite3.Connection,
+    table_name: str,
     column_name: str,
     column_definition: str,
 ) -> None:
-    """Add a missing database column without affecting existing data."""
+    """
+    Add a missing column without destroying existing data.
+    """
 
-    columns = conn.execute(
-        "PRAGMA table_info(emails)"
-    ).fetchall()
-
-    existing_columns = {
-        column[1]
-        for column in columns
-    }
-
-    if column_name not in existing_columns:
+    if not _column_exists(
+        conn,
+        table_name,
+        column_name,
+    ):
         conn.execute(
-            f"ALTER TABLE emails "
-            f"ADD COLUMN {column_name} "
-            f"{column_definition}"
+            f"""
+            ALTER TABLE {table_name}
+            ADD COLUMN {column_name}
+            {column_definition}
+            """
         )
 
 
+# ================================================================
+# DATABASE INITIALIZATION
+# ================================================================
+
 def init_email_db() -> None:
-    """Create the email database and required indexes."""
+    """
+    Create the email database and upgrade an existing database
+    without deleting existing messages.
+    """
 
     conn = get_connection()
 
@@ -78,96 +172,67 @@ def init_email_db() -> None:
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS emails (
-                message_id TEXT PRIMARY KEY,
-                thread_id TEXT NOT NULL,
-                sender TEXT NOT NULL,
-                recipient TEXT NOT NULL,
-                subject TEXT NOT NULL,
-                body TEXT NOT NULL,
-                timestamp TEXT NOT NULL,
-                attachments TEXT NOT NULL,
-                status TEXT NOT NULL DEFAULT 'new',
-                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+                message_id TEXT UNIQUE,
+
+                thread_id TEXT,
+
+                sender TEXT,
+
+                recipient TEXT,
+
+                subject TEXT,
+
+                body TEXT,
+
+                timestamp TEXT,
+
+                attachments TEXT,
+
+                status TEXT DEFAULT 'new',
+
+                created_at TEXT
+                    DEFAULT CURRENT_TIMESTAMP,
 
                 decision_action TEXT,
+
                 decision_reason TEXT,
+
                 decision_intent TEXT,
+
                 decision_urgency TEXT,
 
-                requires_human INTEGER DEFAULT 0,
+                requires_human INTEGER
+                    DEFAULT 0,
+
                 human_review_status TEXT,
+
                 human_review_note TEXT,
+
                 reviewed_at TEXT,
 
-                message_type TEXT DEFAULT 'email',
-
-                urgent_notified_at TEXT,
-
-                email_category TEXT DEFAULT 'normal'
+                message_type TEXT
+                    DEFAULT 'email'
             )
             """
         )
 
-        # --------------------------------------------------------------
-        # INDEXES
-        # --------------------------------------------------------------
-
-        conn.execute(
-            """
-            CREATE INDEX IF NOT EXISTS
-            idx_email_thread_id
-            ON emails(thread_id)
-            """
-        )
-
-        conn.execute(
-            """
-            CREATE INDEX IF NOT EXISTS
-            idx_email_status
-            ON emails(status)
-            """
-        )
-
-        conn.execute(
-            """
-            CREATE INDEX IF NOT EXISTS
-            idx_email_message_type
-            ON emails(message_type)
-            """
-        )
-
-        conn.execute(
-            """
-            CREATE INDEX IF NOT EXISTS
-            idx_email_category
-            ON emails(email_category)
-            """
-        )
-
-        conn.execute(
-            """
-            CREATE INDEX IF NOT EXISTS
-            idx_email_human_review
-            ON emails(
-                requires_human,
-                human_review_status
-            )
-            """
-        )
-
-        conn.execute(
-            """
-            CREATE INDEX IF NOT EXISTS
-            idx_email_decision_action
-            ON emails(decision_action)
-            """
-        )
-
-        # --------------------------------------------------------------
-        # MIGRATION SUPPORT
-        # --------------------------------------------------------------
+        # --------------------------------------------------------
+        # Upgrade databases created by older versions.
+        # --------------------------------------------------------
 
         required_columns = {
+            "message_id": "TEXT",
+            "thread_id": "TEXT",
+            "sender": "TEXT",
+            "recipient": "TEXT",
+            "subject": "TEXT",
+            "body": "TEXT",
+            "timestamp": "TEXT",
+            "attachments": "TEXT",
+            "status": "TEXT DEFAULT 'new'",
+            "created_at": "TEXT",
             "decision_action": "TEXT",
             "decision_reason": "TEXT",
             "decision_intent": "TEXT",
@@ -176,25 +241,68 @@ def init_email_db() -> None:
             "human_review_status": "TEXT",
             "human_review_note": "TEXT",
             "reviewed_at": "TEXT",
-            "message_type": (
-                "TEXT DEFAULT 'email'"
-            ),
-            "urgent_notified_at": "TEXT",
-            "email_category": (
-                "TEXT DEFAULT 'normal'"
-            ),
+            "message_type": "TEXT DEFAULT 'email'",
         }
 
-        for (
-            column_name,
-            column_definition,
-        ) in required_columns.items():
-
+        for column_name, definition in required_columns.items():
             _ensure_column(
                 conn,
+                "emails",
                 column_name,
-                column_definition,
+                definition,
             )
+
+        # --------------------------------------------------------
+        # Indexes
+        # --------------------------------------------------------
+
+        conn.execute(
+            """
+            CREATE INDEX IF NOT EXISTS
+            idx_emails_message_id
+            ON emails(message_id)
+            """
+        )
+
+        conn.execute(
+            """
+            CREATE INDEX IF NOT EXISTS
+            idx_emails_thread_id
+            ON emails(thread_id)
+            """
+        )
+
+        conn.execute(
+            """
+            CREATE INDEX IF NOT EXISTS
+            idx_emails_status
+            ON emails(status)
+            """
+        )
+
+        conn.execute(
+            """
+            CREATE INDEX IF NOT EXISTS
+            idx_emails_message_type
+            ON emails(message_type)
+            """
+        )
+
+        conn.execute(
+            """
+            CREATE INDEX IF NOT EXISTS
+            idx_emails_timestamp
+            ON emails(timestamp)
+            """
+        )
+
+        conn.execute(
+            """
+            CREATE INDEX IF NOT EXISTS
+            idx_emails_category
+            ON emails(decision_intent)
+            """
+        )
 
         conn.commit()
 
@@ -202,15 +310,19 @@ def init_email_db() -> None:
         conn.close()
 
 
+# ================================================================
+# EMAIL SAVE
+# ================================================================
+
 def save_email(
     email: Email,
     status: str = "new",
 ) -> None:
     """
-    Save a Gmail message.
+    Save an incoming Gmail email.
 
-    Existing messages are ignored so repeated Gmail syncs
-    do not overwrite decisions, review status, or replies.
+    Existing Gmail message IDs are ignored.
+    This makes repeated synchronization safe.
     """
 
     init_email_db()
@@ -218,22 +330,26 @@ def save_email(
     conn = get_connection()
 
     try:
-        timestamp = (
-            email.timestamp.isoformat()
-            if hasattr(
-                email.timestamp,
-                "isoformat",
+        timestamp = email.timestamp
+
+        if timestamp is None:
+            timestamp_value = ""
+
+        elif hasattr(
+            timestamp,
+            "isoformat",
+        ):
+            timestamp_value = timestamp.isoformat()
+
+        else:
+            timestamp_value = str(
+                timestamp
             )
-            else str(
-                email.timestamp or ""
-            )
-        )
 
         attachments = ",".join(
             str(item)
             for item in (
-                email.attachments
-                or []
+                email.attachments or []
             )
         )
 
@@ -256,13 +372,13 @@ def save_email(
             (
                 email.message_id,
                 email.thread_id,
-                email.sender or "",
-                email.recipient or "",
-                email.subject or "",
-                email.body or "",
-                timestamp,
+                email.sender,
+                email.recipient,
+                email.subject,
+                email.body,
+                timestamp_value,
                 attachments,
-                status or "new",
+                status,
                 "email",
             ),
         )
@@ -273,13 +389,16 @@ def save_email(
         conn.close()
 
 
+# ================================================================
+# EMAIL LOOKUP
+# ================================================================
+
 def get_email(
     message_id: str,
-) -> Optional[dict]:
-    """Return one email as a dictionary."""
-
-    if not message_id:
-        return None
+) -> Optional[Dict[str, Any]]:
+    """
+    Return one email by Gmail message ID.
+    """
 
     init_email_db()
 
@@ -291,83 +410,38 @@ def get_email(
             SELECT *
             FROM emails
             WHERE message_id = ?
+            LIMIT 1
             """,
             (message_id,),
         ).fetchone()
 
-        if row:
-            return dict(row)
+        if row is None:
+            return None
 
-        return None
-
-    finally:
-        conn.close()
-
-
-def get_emails(
-    status: str = None,
-    limit: int = 100,
-) -> list[dict]:
-    """Return emails, optionally filtered by status."""
-
-    init_email_db()
-
-    if limit <= 0:
-        return []
-
-    conn = get_connection()
-
-    try:
-        if status:
-            rows = conn.execute(
-                """
-                SELECT *
-                FROM emails
-                WHERE status = ?
-                ORDER BY timestamp DESC
-                LIMIT ?
-                """,
-                (
-                    status,
-                    limit,
-                ),
-            ).fetchall()
-
-        else:
-            rows = conn.execute(
-                """
-                SELECT *
-                FROM emails
-                ORDER BY timestamp DESC
-                LIMIT ?
-                """,
-                (limit,),
-            ).fetchall()
-
-        return [
-            dict(row)
-            for row in rows
-        ]
+        return dict(row)
 
     finally:
         conn.close()
 
+
+# ================================================================
+# EMAIL STATUS
+# ================================================================
 
 def update_email_status(
     message_id: str,
     status: str,
-) -> bool:
-    """Update the processing status of an email."""
-
-    if not message_id:
-        return False
+) -> None:
+    """
+    Update processing status.
+    """
 
     init_email_db()
 
     conn = get_connection()
 
     try:
-        cursor = conn.execute(
+        conn.execute(
             """
             UPDATE emails
             SET status = ?
@@ -381,81 +455,101 @@ def update_email_status(
 
         conn.commit()
 
-        return cursor.rowcount > 0
-
     finally:
         conn.close()
 
 
-def mark_human_review(
-    message_id: str,
-    note: str = None,
-) -> bool:
-    """Mark an email as waiting for human review."""
+# ================================================================
+# DECISION METADATA
+# ================================================================
 
-    if not message_id:
-        return False
+def save_decision_metadata(
+    message_id: str,
+    action: str,
+    reason: str,
+    intent: str,
+    urgency: str,
+    requires_human: bool,
+) -> None:
+    """
+    Store the AI decision for an email.
+    """
 
     init_email_db()
 
     conn = get_connection()
 
     try:
-        cursor = conn.execute(
+        human_review_status = (
+            "pending"
+            if requires_human
+            else None
+        )
+
+        conn.execute(
             """
             UPDATE emails
             SET
-                requires_human = 1,
-                human_review_status = 'pending',
-                human_review_note = ?
+                decision_action = ?,
+                decision_reason = ?,
+                decision_intent = ?,
+                decision_urgency = ?,
+                requires_human = ?,
+                human_review_status = ?
             WHERE message_id = ?
             """,
             (
-                note,
+                action,
+                reason,
+                intent,
+                urgency,
+                1 if requires_human else 0,
+                human_review_status,
                 message_id,
             ),
         )
 
         conn.commit()
 
-        return cursor.rowcount > 0
-
     finally:
         conn.close()
 
 
-def resolve_human_review(
-    message_id: str,
-    note: str = None,
-) -> bool:
-    """Mark a human-review item as resolved."""
+# ================================================================
+# HUMAN REVIEW
+# ================================================================
 
-    if not message_id:
-        return False
+def update_human_review(
+    message_id: str,
+    status: str,
+    note: Optional[str] = None,
+) -> None:
+    """
+    Update human-review status and note.
+    """
 
     init_email_db()
 
     conn = get_connection()
 
     try:
-        cursor = conn.execute(
+        conn.execute(
             """
             UPDATE emails
             SET
-                human_review_status = 'resolved',
+                human_review_status = ?,
                 human_review_note = ?,
                 reviewed_at = CURRENT_TIMESTAMP
             WHERE message_id = ?
             """,
             (
+                status,
                 note,
                 message_id,
             ),
         )
 
         conn.commit()
-
-        return cursor.rowcount > 0
 
     finally:
         conn.close()
@@ -463,13 +557,12 @@ def resolve_human_review(
 
 def get_human_review_queue(
     limit: int = 100,
-) -> list[dict]:
-    """Return emails currently waiting for human review."""
+) -> List[Dict[str, Any]]:
+    """
+    Return emails currently waiting for human review.
+    """
 
     init_email_db()
-
-    if limit <= 0:
-        return []
 
     conn = get_connection()
 
@@ -478,21 +571,24 @@ def get_human_review_queue(
             """
             SELECT *
             FROM emails
-            WHERE
-                requires_human = 1
-                AND human_review_status = 'pending'
+            WHERE requires_human = 1
+              AND (
+                    human_review_status = 'pending'
+                    OR human_review_status IS NULL
+              )
             ORDER BY
-                CASE
-                    WHEN decision_urgency = 'high'
-                    THEN 0
-                    WHEN decision_urgency = 'medium'
-                    THEN 1
-                    ELSE 2
-                END,
-                timestamp ASC
+                COALESCE(
+                    NULLIF(timestamp, ''),
+                    created_at
+                ) DESC
             LIMIT ?
             """,
-            (limit,),
+            (
+                max(
+                    1,
+                    int(limit),
+                ),
+            ),
         ).fetchall()
 
         return [
@@ -504,13 +600,445 @@ def get_human_review_queue(
         conn.close()
 
 
-if __name__ == "__main__":
+# ================================================================
+# EMAIL HISTORY
+# ================================================================
+
+def get_email_history(
+    limit: int = 500,
+    offset: int = 0,
+) -> List[Dict[str, Any]]:
+    """
+    Return email history ordered newest first.
+    """
+
     init_email_db()
 
-    print(
-        "Email database initialized successfully."
+    conn = get_connection()
+
+    try:
+        rows = conn.execute(
+            """
+            SELECT *
+            FROM emails
+            ORDER BY
+                CASE
+                    WHEN timestamp IS NULL
+                         OR timestamp = ''
+                    THEN created_at
+                    ELSE timestamp
+                END DESC,
+                id DESC
+            LIMIT ?
+            OFFSET ?
+            """,
+            (
+                max(
+                    1,
+                    int(limit),
+                ),
+                max(
+                    0,
+                    int(offset),
+                ),
+            ),
+        ).fetchall()
+
+        return [
+            dict(row)
+            for row in rows
+        ]
+
+    finally:
+        conn.close()
+
+
+# ================================================================
+# PROCESSED EMAILS
+# ================================================================
+
+def get_processed_emails(
+    limit: int = 100,
+) -> List[Dict[str, Any]]:
+    """
+    Return processed emails for the dashboard.
+    """
+
+    init_email_db()
+
+    conn = get_connection()
+
+    try:
+        rows = conn.execute(
+            """
+            SELECT *
+            FROM emails
+            WHERE status = 'processed'
+            ORDER BY
+                COALESCE(
+                    NULLIF(timestamp, ''),
+                    created_at
+                ) DESC,
+                id DESC
+            LIMIT ?
+            """,
+            (
+                max(
+                    1,
+                    int(limit),
+                ),
+            ),
+        ).fetchall()
+
+        return [
+            dict(row)
+            for row in rows
+        ]
+
+    finally:
+        conn.close()
+
+
+# ================================================================
+# DASHBOARD STATS
+# ================================================================
+
+def get_email_stats() -> Dict[str, int]:
+    """
+    Return the main dashboard email statistics.
+    """
+
+    init_email_db()
+
+    conn = get_connection()
+
+    try:
+        total = conn.execute(
+            """
+            SELECT COUNT(*)
+            FROM emails
+            """
+        ).fetchone()[0]
+
+        processed = conn.execute(
+            """
+            SELECT COUNT(*)
+            FROM emails
+            WHERE status = 'processed'
+            """
+        ).fetchone()[0]
+
+        sent = conn.execute(
+            """
+            SELECT COUNT(*)
+            FROM emails
+            WHERE status = 'sent'
+               OR message_type = 'reply'
+            """
+        ).fetchone()[0]
+
+        human_review = conn.execute(
+            """
+            SELECT COUNT(*)
+            FROM emails
+            WHERE requires_human = 1
+              AND (
+                    human_review_status = 'pending'
+                    OR human_review_status IS NULL
+              )
+            """
+        ).fetchone()[0]
+
+        urgent = conn.execute(
+            """
+            SELECT COUNT(*)
+            FROM emails
+            WHERE LOWER(
+                COALESCE(
+                    decision_urgency,
+                    ''
+                )
+            ) = 'high'
+            """
+        ).fetchone()[0]
+
+        return {
+            "total": int(total or 0),
+            "processed": int(processed or 0),
+            "sent": int(sent or 0),
+            "human_review": int(
+                human_review or 0
+            ),
+            "urgent": int(
+                urgent or 0
+            ),
+        }
+
+    finally:
+        conn.close()
+
+
+# ================================================================
+# HISTORY STATS
+# ================================================================
+
+def get_history_stats() -> Dict[str, int]:
+    """
+    Return category statistics for the complete local history.
+    """
+
+    init_email_db()
+
+    conn = get_connection()
+
+    try:
+        total = conn.execute(
+            """
+            SELECT COUNT(*)
+            FROM emails
+            """
+        ).fetchone()[0]
+
+        auto_replies = conn.execute(
+            """
+            SELECT COUNT(*)
+            FROM emails
+            WHERE LOWER(
+                COALESCE(
+                    decision_action,
+                    ''
+                )
+            ) IN (
+                'auto_reply',
+                'auto_reply_sent',
+                'reply'
+            )
+            """
+        ).fetchone()[0]
+
+        human_reviews = conn.execute(
+            """
+            SELECT COUNT(*)
+            FROM emails
+            WHERE requires_human = 1
+            """
+        ).fetchone()[0]
+
+        promotions = conn.execute(
+            """
+            SELECT COUNT(*)
+            FROM emails
+            WHERE LOWER(
+                COALESCE(
+                    decision_intent,
+                    ''
+                )
+            ) = 'promotion'
+            OR LOWER(
+                COALESCE(
+                    decision_action,
+                    ''
+                )
+            ) = 'ignored_promotion'
+            OR LOWER(
+                COALESCE(
+                    decision_action,
+                    ''
+                )
+            ) = 'ignore_promotion'
+            """
+        ).fetchone()[0]
+
+        spam = conn.execute(
+            """
+            SELECT COUNT(*)
+            FROM emails
+            WHERE LOWER(
+                COALESCE(
+                    decision_intent,
+                    ''
+                )
+            ) = 'spam'
+            """
+        ).fetchone()[0]
+
+        return {
+            "total": int(total or 0),
+            "auto_replies": int(
+                auto_replies or 0
+            ),
+            "human_reviews": int(
+                human_reviews or 0
+            ),
+            "promotions": int(
+                promotions or 0
+            ),
+            "spam": int(
+                spam or 0
+            ),
+        }
+
+    finally:
+        conn.close()
+
+
+# ================================================================
+# GENERIC HISTORY QUERY
+# ================================================================
+
+def get_all_emails(
+    limit: int = 500,
+    offset: int = 0,
+) -> List[Dict[str, Any]]:
+    """
+    Compatibility helper used by dashboard code.
+    """
+
+    return get_email_history(
+        limit=limit,
+        offset=offset,
     )
 
-    print(
-        f"Database path: {get_db_path()}"
-    )
+
+# ================================================================
+# DATABASE COUNT
+# ================================================================
+
+def get_email_count() -> int:
+    """
+    Return the total number of stored emails.
+    """
+
+    init_email_db()
+
+    conn = get_connection()
+
+    try:
+        row = conn.execute(
+            """
+            SELECT COUNT(*)
+            FROM emails
+            """
+        ).fetchone()
+
+        return int(
+            row[0] or 0
+        )
+
+    finally:
+        conn.close()
+
+
+# ================================================================
+# OUTGOING REPLIES
+# ================================================================
+
+def save_outgoing_reply(
+    message_id: str,
+    thread_id: Optional[str],
+    sender: str,
+    recipient: str,
+    subject: str,
+    body: str,
+    timestamp: Optional[str] = None,
+) -> None:
+    """
+    Store an outgoing email/reply in the same history table.
+
+    message_id is used as the unique Gmail identifier.
+    """
+
+    init_email_db()
+
+    conn = get_connection()
+
+    try:
+        timestamp_value = (
+            timestamp
+            if timestamp is not None
+            else ""
+        )
+
+        conn.execute(
+            """
+            INSERT OR IGNORE INTO emails (
+                message_id,
+                thread_id,
+                sender,
+                recipient,
+                subject,
+                body,
+                timestamp,
+                attachments,
+                status,
+                message_type,
+                decision_action
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                message_id,
+                thread_id or "",
+                sender,
+                recipient,
+                subject,
+                body,
+                timestamp_value,
+                "",
+                "sent",
+                "reply",
+                "auto_reply_sent",
+            ),
+        )
+
+        conn.commit()
+
+    finally:
+        conn.close()
+
+
+# ================================================================
+# THREAD HELPERS
+# ================================================================
+
+def get_thread_messages(
+    thread_id: str,
+) -> List[Dict[str, Any]]:
+    """
+    Return all messages from one Gmail thread.
+    """
+
+    if not thread_id:
+        return []
+
+    init_email_db()
+
+    conn = get_connection()
+
+    try:
+        rows = conn.execute(
+            """
+            SELECT *
+            FROM emails
+            WHERE thread_id = ?
+            ORDER BY
+                CASE
+                    WHEN timestamp IS NULL
+                         OR timestamp = ''
+                    THEN created_at
+                    ELSE timestamp
+                END ASC,
+                id ASC
+            """,
+            (
+                thread_id,
+            ),
+        ).fetchall()
+
+        return [
+            dict(row)
+            for row in rows
+        ]
+
+    finally:
+        conn.close()
