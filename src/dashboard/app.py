@@ -6,6 +6,7 @@ import sys
 import threading
 import time
 import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 
 from flask import Flask, jsonify, render_template, request
@@ -93,12 +94,16 @@ def initialize_databases():
     try:
         init_email_db()
     except Exception:
-        app.logger.exception("Email database initialization failed.")
+        app.logger.exception(
+            "Email database initialization failed."
+        )
 
     try:
         init_campaign_db()
     except Exception:
-        app.logger.exception("Campaign database initialization failed.")
+        app.logger.exception(
+            "Campaign database initialization failed."
+        )
 
 
 # ============================================================
@@ -120,6 +125,12 @@ agent_state = {
 # ============================================================
 
 campaign_threads = {}
+
+campaign_scheduler_thread = None
+campaign_scheduler_started = False
+campaign_scheduler_lock = threading.Lock()
+
+CAMPAIGN_SCHEDULER_INTERVAL = 10
 
 
 # ============================================================
@@ -1216,6 +1227,72 @@ def normalize_recipients(recipients):
     return normalized
 
 
+def normalize_scheduled_at(value):
+    """
+    Convert a scheduled datetime into a normalized UTC ISO string.
+
+    The frontend sends a full ISO timestamp with timezone information.
+    Naive timestamps are interpreted as UTC for safety.
+    """
+
+    if value is None:
+        return None
+
+    value = str(value).strip()
+
+    if not value:
+        return None
+
+    try:
+
+        parsed = datetime.fromisoformat(
+            value.replace("Z", "+00:00")
+        )
+
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(
+                tzinfo=timezone.utc
+            )
+
+        parsed = parsed.astimezone(
+            timezone.utc
+        )
+
+        return parsed.isoformat()
+
+    except ValueError:
+        return None
+
+
+def scheduled_time_is_future(value):
+    """
+    Check whether a normalized ISO datetime is in the future.
+    """
+
+    if not value:
+        return False
+
+    try:
+
+        scheduled = datetime.fromisoformat(
+            value.replace("Z", "+00:00")
+        )
+
+        if scheduled.tzinfo is None:
+            scheduled = scheduled.replace(
+                tzinfo=timezone.utc
+            )
+
+        now = datetime.now(
+            timezone.utc
+        )
+
+        return scheduled > now
+
+    except ValueError:
+        return False
+
+
 # ============================================================
 # CAMPAIGNS - LIST
 # ============================================================
@@ -1358,9 +1435,13 @@ def create_campaign():
         data.get("speed_setting", "normal")
     ).strip().lower()
 
-    scheduled_at = data.get(
+    scheduled_at_input = data.get(
         "scheduled_at"
     )
+
+    action = str(
+        data.get("action", "draft")
+    ).strip().lower()
 
     recipients = data.get(
         "recipients",
@@ -1426,6 +1507,53 @@ def create_campaign():
             }
         ), 400
 
+    if action not in {
+        "draft",
+        "send",
+        "schedule",
+    }:
+        return jsonify(
+            {
+                "ok": False,
+                "error": (
+                    "Action must be draft, send, "
+                    "or schedule."
+                ),
+            }
+        ), 400
+
+    scheduled_at = None
+
+    if action == "schedule":
+
+        scheduled_at = normalize_scheduled_at(
+            scheduled_at_input
+        )
+
+        if not scheduled_at:
+            return jsonify(
+                {
+                    "ok": False,
+                    "error": (
+                        "A valid future date and "
+                        "time are required."
+                    ),
+                }
+            ), 400
+
+        if not scheduled_time_is_future(
+            scheduled_at
+        ):
+            return jsonify(
+                {
+                    "ok": False,
+                    "error": (
+                        "Scheduled time must be "
+                        "in the future."
+                    ),
+                }
+            ), 400
+
     if not isinstance(
         recipients,
         list,
@@ -1464,6 +1592,11 @@ def create_campaign():
             uuid.uuid4()
         )
 
+        if action == "schedule":
+            initial_status = "scheduled"
+        else:
+            initial_status = "draft"
+
         conn = get_connection()
 
         conn.execute(
@@ -1490,15 +1623,12 @@ def create_campaign():
                 len(normalized),
                 speed_setting,
                 scheduled_at,
-                "draft",
+                initial_status,
             ),
         )
 
         for recipient in normalized:
 
-            # Every recipient needs its own ID.
-            # CampaignSender uses this ID to update
-            # the recipient status after sending.
             recipient_id = str(
                 uuid.uuid4()
             )
@@ -1529,6 +1659,29 @@ def create_campaign():
                 ),
             )
 
+        if action == "schedule":
+
+            conn.execute(
+                """
+                INSERT INTO campaign_logs (
+                    id,
+                    campaign_id,
+                    event_type,
+                    message
+                )
+                VALUES (?, ?, ?, ?)
+                """,
+                (
+                    str(uuid.uuid4()),
+                    campaign_id,
+                    "scheduled",
+                    (
+                        "Campaign scheduled for "
+                        f"{scheduled_at}"
+                    ),
+                ),
+            )
+
         conn.commit()
         conn.close()
 
@@ -1537,7 +1690,8 @@ def create_campaign():
                 "ok": True,
                 "campaign_id": campaign_id,
                 "recipient_count": len(normalized),
-                "status": "draft",
+                "status": initial_status,
+                "scheduled_at": scheduled_at,
             }
         ), 201
 
@@ -1790,6 +1944,242 @@ def _run_campaign(campaign_id):
 
 
 # ============================================================
+# START CAMPAIGN THREAD
+# ============================================================
+
+def start_campaign_thread(campaign_id):
+    """
+    Start one campaign in the background.
+
+    Returns:
+        True if a new thread was started.
+        False if the campaign is already running.
+    """
+
+    if campaign_id in campaign_threads:
+
+        existing_thread = campaign_threads[
+            campaign_id
+        ]
+
+        if existing_thread.is_alive():
+            return False
+
+        campaign_threads.pop(
+            campaign_id,
+            None,
+        )
+
+    thread = threading.Thread(
+        target=_run_campaign,
+        args=(campaign_id,),
+        daemon=True,
+    )
+
+    campaign_threads[campaign_id] = thread
+
+    thread.start()
+
+    return True
+
+
+# ============================================================
+# CAMPAIGN SCHEDULER
+# ============================================================
+
+def _campaign_scheduler_loop():
+    """
+    Background scheduler for campaigns.
+
+    Every few seconds it checks the database for campaigns
+    whose scheduled time has arrived.
+    """
+
+    print(
+        "🕒 Campaign scheduler started."
+    )
+
+    while True:
+
+        try:
+
+            init_campaign_db()
+
+            now = datetime.now(
+                timezone.utc
+            )
+
+            now_iso = now.isoformat()
+
+            conn = get_connection()
+
+            rows = conn.execute(
+                """
+                SELECT
+                    id,
+                    scheduled_at,
+                    status
+                FROM campaigns
+                WHERE
+                    status = 'scheduled'
+                    AND scheduled_at IS NOT NULL
+                ORDER BY scheduled_at ASC
+                LIMIT 100
+                """
+            ).fetchall()
+
+            conn.close()
+
+            for row in rows:
+
+                campaign_id = row["id"]
+                scheduled_at = row["scheduled_at"]
+
+                if not scheduled_at:
+                    continue
+
+                try:
+
+                    scheduled_time = datetime.fromisoformat(
+                        str(
+                            scheduled_at
+                        ).replace(
+                            "Z",
+                            "+00:00"
+                        )
+                    )
+
+                    if scheduled_time.tzinfo is None:
+                        scheduled_time = scheduled_time.replace(
+                            tzinfo=timezone.utc
+                        )
+
+                    scheduled_time = scheduled_time.astimezone(
+                        timezone.utc
+                    )
+
+                except ValueError:
+
+                    app.logger.error(
+                        "Invalid scheduled_at for campaign "
+                        f"{campaign_id}: {scheduled_at}"
+                    )
+
+                    continue
+
+                if scheduled_time > now:
+                    continue
+
+                credentials_ok, token_ok = (
+                    credentials_available()
+                )
+
+                if not credentials_ok or not token_ok:
+
+                    app.logger.warning(
+                        "Scheduled campaign "
+                        f"{campaign_id} is due, but Gmail "
+                        "credentials/token are unavailable."
+                    )
+
+                    continue
+
+                with campaign_scheduler_lock:
+
+                    # Re-check the database immediately before
+                    # starting the campaign. This prevents the
+                    # scheduler from starting an already changed
+                    # campaign.
+                    check_conn = get_connection()
+
+                    current = check_conn.execute(
+                        """
+                        SELECT status
+                        FROM campaigns
+                        WHERE id = ?
+                        """,
+                        (campaign_id,),
+                    ).fetchone()
+
+                    if not current:
+
+                        check_conn.close()
+                        continue
+
+                    current_status = str(
+                        current["status"]
+                    ).lower()
+
+                    if current_status != "scheduled":
+
+                        check_conn.close()
+                        continue
+
+                    check_conn.execute(
+                        """
+                        UPDATE campaigns
+                        SET
+                            status = 'scheduled'
+                        WHERE
+                            id = ?
+                            AND status = 'scheduled'
+                        """,
+                        (campaign_id,),
+                    )
+
+                    check_conn.commit()
+                    check_conn.close()
+
+                    started = start_campaign_thread(
+                        campaign_id
+                    )
+
+                    if started:
+
+                        print(
+                            "⏰ Scheduled campaign is due:",
+                            campaign_id,
+                        )
+
+        except Exception:
+
+            app.logger.exception(
+                "Campaign scheduler error."
+            )
+
+        time.sleep(
+            CAMPAIGN_SCHEDULER_INTERVAL
+        )
+
+
+def start_campaign_scheduler():
+    """
+    Start the scheduler once for this application process.
+    """
+
+    global campaign_scheduler_thread
+    global campaign_scheduler_started
+
+    if campaign_scheduler_started:
+        return
+
+    with campaign_scheduler_lock:
+
+        if campaign_scheduler_started:
+            return
+
+        campaign_scheduler_started = True
+
+        campaign_scheduler_thread = threading.Thread(
+            target=_campaign_scheduler_loop,
+            daemon=True,
+            name="campaign-scheduler",
+        )
+
+        campaign_scheduler_thread.start()
+
+
+# ============================================================
 # SEND CAMPAIGN
 # ============================================================
 
@@ -1869,14 +2259,27 @@ def send_campaign(campaign_id):
             ), 409
 
         if campaign_id in campaign_threads:
-            return jsonify(
-                {
-                    "ok": False,
-                    "error": (
-                        "Campaign is already being sent."
-                    ),
-                }
-            ), 409
+
+            existing_thread = campaign_threads[
+                campaign_id
+            ]
+
+            if existing_thread.is_alive():
+
+                return jsonify(
+                    {
+                        "ok": False,
+                        "error": (
+                            "Campaign is already "
+                            "being sent."
+                        ),
+                    }
+                ), 409
+
+            campaign_threads.pop(
+                campaign_id,
+                None,
+            )
 
         # Make sure there are recipients.
         conn = get_connection()
@@ -1903,15 +2306,21 @@ def send_campaign(campaign_id):
             ), 400
 
         # Start background sender.
-        thread = threading.Thread(
-            target=_run_campaign,
-            args=(campaign_id,),
-            daemon=True,
+        started = start_campaign_thread(
+            campaign_id
         )
 
-        campaign_threads[campaign_id] = thread
+        if not started:
 
-        thread.start()
+            return jsonify(
+                {
+                    "ok": False,
+                    "error": (
+                        "Campaign is already "
+                        "being sent."
+                    ),
+                }
+            ), 409
 
         return jsonify(
             {
@@ -2073,8 +2482,18 @@ def health():
             "credentials_available": credentials_ok,
             "token_available": token_ok,
             "campaign_database": campaign_db_ok,
+            "campaign_scheduler": (
+                campaign_scheduler_started
+            ),
         }
     )
+
+
+# ============================================================
+# START SCHEDULER
+# ============================================================
+
+start_campaign_scheduler()
 
 
 # ============================================================
