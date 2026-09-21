@@ -1496,18 +1496,27 @@ def create_campaign():
 
         for recipient in normalized:
 
+            # Every recipient needs its own ID.
+            # CampaignSender uses this ID to update
+            # the recipient status after sending.
+            recipient_id = str(
+                uuid.uuid4()
+            )
+
             conn.execute(
                 """
                 INSERT INTO campaign_recipients (
+                    id,
                     campaign_id,
                     email,
                     name,
                     personalization_data,
                     status
                 )
-                VALUES (?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?)
                 """,
                 (
+                    recipient_id,
                     campaign_id,
                     recipient["email"],
                     recipient["name"],
@@ -2008,7 +2017,7 @@ def campaign_logs(campaign_id):
             SELECT *
             FROM campaign_logs
             WHERE campaign_id = ?
-            ORDER BY created_at DESC
+            ORDER BY timestamp DESC
             LIMIT 500
             """,
             (campaign_id,),
