@@ -1,31 +1,3877 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PLATREMO · Email Agent</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,Cantarell,sans-serif;background:#ffffff;color:#1a1a1a;line-height:1.6}a{color:inherit;text-decoration:none}.container{max-width:1400px;margin:0 auto;padding:0 24px}header{background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);color:white;padding:40px 0;border-bottom:1px solid rgba(255,255,255,.1);box-shadow:0 10px 30px rgba(0,0,0,.1)}.header-content{display:flex;justify-content:space-between;align-items:center;gap:40px}.logo{font-size:28px;font-weight:700;letter-spacing:-1px}h1{font-size:32px;font-weight:600}h1 span{color:#00d4ff;font-weight:700}.nav{display:flex;gap:32px;align-items:center}.nav a{font-size:14px;font-weight:500;opacity:.8;transition:.3s;padding:8px 16px;border-radius:8px}.nav a:hover{opacity:1;background:rgba(255,255,255,.1)}.nav-btns{display:flex;gap:16px}.btn{border:0;padding:12px 24px;border-radius:12px;font-weight:600;cursor:pointer;transition:.3s;font-size:14px}.btn-primary{background:linear-gradient(135deg,#00d4ff 0%,#0099cc 100%);color:white;box-shadow:0 8px 24px rgba(0,212,255,.2)}.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(0,212,255,.3)}.btn-danger{background:#ff4757;color:white}.btn-danger:hover{background:#ff3838}.main{padding:60px 0}.status-banner{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,#f0f4ff 0%,#e8f0ff 100%);border:1px solid #d0e0ff;border-radius:16px;padding:20px 24px;margin-bottom:40px;box-shadow:0 4px 12px rgba(0,0,0,.05)}.status-dot{width:12px;height:12px;border-radius:50%;background:#ff6b6b;animation:pulse 2s infinite}.status-dot.active{background:#51cf66;animation:none}.status-text{flex:1;font-size:16px;font-weight:500}.status-time{font-size:13px;color:#666;font-weight:400}.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;margin-bottom:60px}.stat-card{background:white;border:1px solid #e5e7eb;border-radius:16px;padding:28px;box-shadow:0 2px 8px rgba(0,0,0,.04);transition:.3s}.stat-card:hover{box-shadow:0 12px 28px rgba(0,0,0,.08);border-color:#d0e0ff}.stat-label{font-size:12px;font-weight:600;color:#999;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}.stat-value{font-size:44px;font-weight:700;background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}.stat-value.urgent{background:linear-gradient(135deg,#ff6b6b 0%,#ff4757 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.actions{display:flex;gap:16px;margin-bottom:60px;flex-wrap:wrap}.section{background:white;border:1px solid #e5e7eb;border-radius:16px;padding:32px;box-shadow:0 2px 8px rgba(0,0,0,.04);margin-bottom:40px}.section h2{font-size:22px;font-weight:600;margin-bottom:28px;color:#1a1a2e}.section-notice{background:#fff9e6;border-left:4px solid #ffd666;padding:16px;border-radius:8px;margin-bottom:24px;font-size:14px;color:#666}.email-item{padding:16px 0;border-bottom:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:start;gap:16px}.email-item:last-child{border-bottom:0}.email-info{flex:1}.email-subject{font-weight:600;color:#1a1a2e;margin-bottom:4px;font-size:15px}.email-sender{font-size:13px;color:#999}.email-tag{display:inline-block;background:#fff3cd;color:#856404;padding:4px 12px;border-radius:6px;font-size:12px;font-weight:600;margin-top:8px}@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}@media(max-width:768px){header{padding:24px 0}.header-content{flex-direction:column;gap:24px;text-align:center}.nav{flex-direction:column;gap:16px}.stats-grid{grid-template-columns:1fr}.main{padding:40px 0}}
-</style></head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>PlatRemo · Dashboard</title>
+
+    <style>
+        :root {
+            --white: #f8f8f4;
+            --black: #1a1a1a;
+
+            --navy: #2d4354;
+            --olive: #73766a;
+            --peach: #fed7a5;
+            --terracotta: #9e6752;
+            --plum: #534145;
+            --dark: #20212b;
+
+            --background: #f8f8f4;
+            --surface: rgba(255, 255, 255, 0.68);
+            --surface-solid: #ffffff;
+            --surface-soft: #f1f1eb;
+
+            --text: #1a1a1a;
+            --text-secondary: #73766a;
+            --text-muted: #969890;
+
+            --border: rgba(26, 26, 26, 0.08);
+            --border-strong: rgba(26, 26, 26, 0.13);
+
+            --shadow:
+                0 8px 30px rgba(32, 33, 43, 0.045);
+
+            --shadow-hover:
+                0 18px 45px rgba(32, 33, 43, 0.09);
+
+            --radius-lg: 22px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+
+            --sidebar-width: 248px;
+            --sidebar-collapsed: 76px;
+
+            --transition:
+                180ms cubic-bezier(.2,.8,.2,1);
+        }
+
+        html.dark {
+            --background: #20212b;
+            --surface: rgba(42, 43, 53, 0.76);
+            --surface-solid: #2a2b35;
+            --surface-soft: #30313b;
+
+            --text: #f8f8f4;
+            --text-secondary: #b4b5ae;
+            --text-muted: #858780;
+
+            --border: rgba(248, 248, 244, 0.08);
+            --border-strong: rgba(248, 248, 244, 0.14);
+
+            --shadow:
+                0 10px 35px rgba(0, 0, 0, 0.16);
+
+            --shadow-hover:
+                0 20px 50px rgba(0, 0, 0, 0.24);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+
+            background:
+                radial-gradient(
+                    circle at 78% 5%,
+                    rgba(254, 215, 165, 0.12),
+                    transparent 26%
+                ),
+                var(--background);
+
+            color: var(--text);
+
+            font-family:
+                -apple-system,
+                BlinkMacSystemFont,
+                "SF Pro Display",
+                "SF Pro Text",
+                Inter,
+                "Segoe UI",
+                sans-serif;
+
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+
+            transition:
+                background var(--transition),
+                color var(--transition);
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        button {
+            border: 0;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        ::selection {
+            background: var(--peach);
+            color: var(--black);
+        }
+
+        /* ============================================================
+           APP
+        ============================================================ */
+
+        .app {
+            min-height: 100vh;
+        }
+
+        /* ============================================================
+           SIDEBAR
+        ============================================================ */
+
+        .sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 50;
+
+            width: var(--sidebar-width);
+
+            display: flex;
+            flex-direction: column;
+
+            padding: 22px 14px;
+
+            background:
+                rgba(248, 248, 244, 0.82);
+
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+
+            border-right: 1px solid var(--border);
+
+            transition:
+                width 240ms cubic-bezier(.2,.8,.2,1),
+                background var(--transition);
+
+            overflow: hidden;
+        }
+
+        html.dark .sidebar {
+            background: rgba(32, 33, 43, 0.86);
+        }
+
+        .app.collapsed .sidebar {
+            width: var(--sidebar-collapsed);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            padding: 5px 9px 27px;
+
+            min-width: 220px;
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+
+            flex: 0 0 38px;
+
+            display: grid;
+            place-items: center;
+
+            border-radius: 12px;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    var(--navy),
+                    var(--plum)
+                );
+
+            color: var(--white);
+
+            box-shadow:
+                0 7px 18px rgba(45, 67, 84, 0.18);
+        }
+
+        .brand-mark svg {
+            width: 21px;
+            height: 21px;
+        }
+
+        .brand-copy {
+            display: flex;
+            flex-direction: column;
+
+            white-space: nowrap;
+
+            transition:
+                opacity 160ms ease,
+                transform 160ms ease;
+        }
+
+        .brand-name {
+            font-family:
+                Georgia,
+                "Times New Roman",
+                serif;
+
+            font-size: 21px;
+            line-height: 1;
+
+            letter-spacing: -0.5px;
+        }
+
+        .brand-subtitle {
+            margin-top: 5px;
+
+            color: var(--text-muted);
+
+            font-size: 10px;
+            letter-spacing: 0.3px;
+        }
+
+        .app.collapsed .brand-copy {
+            opacity: 0;
+            transform: translateX(-8px);
+            pointer-events: none;
+        }
+
+        /* ============================================================
+           NAVIGATION
+        ============================================================ */
+
+        .nav-section {
+            margin-bottom: 23px;
+        }
+
+        .nav-label {
+            padding: 0 12px 9px;
+
+            color: var(--text-muted);
+
+            font-size: 9px;
+            font-weight: 700;
+
+            text-transform: uppercase;
+            letter-spacing: 1.3px;
+
+            white-space: nowrap;
+
+            transition: opacity 160ms ease;
+        }
+
+        .app.collapsed .nav-label {
+            opacity: 0;
+        }
+
+        .nav-item {
+            position: relative;
+
+            width: 100%;
+            height: 43px;
+
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            padding: 0 12px;
+            margin-bottom: 4px;
+
+            border-radius: 12px;
+
+            color: var(--text-secondary);
+
+            cursor: pointer;
+
+            transition:
+                background var(--transition),
+                color var(--transition),
+                transform var(--transition);
+        }
+
+        .nav-item:hover {
+            color: var(--text);
+            background: var(--surface-soft);
+        }
+
+        .nav-item.active {
+            color: var(--navy);
+            background: rgba(45, 67, 84, 0.085);
+        }
+
+        html.dark .nav-item.active {
+            color: var(--peach);
+            background: rgba(254, 215, 165, 0.08);
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+
+            flex: 0 0 20px;
+
+            display: grid;
+            place-items: center;
+        }
+
+        .nav-icon svg {
+            width: 18px;
+            height: 18px;
+
+            stroke-width: 1.7;
+        }
+
+        .nav-text {
+            font-size: 13px;
+            font-weight: 500;
+
+            white-space: nowrap;
+
+            transition:
+                opacity 160ms ease,
+                transform 160ms ease;
+        }
+
+        .app.collapsed .nav-text {
+            opacity: 0;
+            transform: translateX(-8px);
+            pointer-events: none;
+        }
+
+        .nav-badge {
+            margin-left: auto;
+
+            min-width: 20px;
+            height: 20px;
+
+            padding: 0 6px;
+
+            display: grid;
+            place-items: center;
+
+            border-radius: 999px;
+
+            background: var(--peach);
+            color: var(--plum);
+
+            font-size: 10px;
+            font-weight: 700;
+
+            transition: opacity 160ms ease;
+        }
+
+        .app.collapsed .nav-badge {
+            opacity: 0;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            padding: 11px 10px;
+
+            border-top: 1px solid var(--border);
+
+            min-width: 220px;
+        }
+
+        .avatar {
+            width: 34px;
+            height: 34px;
+
+            flex: 0 0 34px;
+
+            display: grid;
+            place-items: center;
+
+            border-radius: 50%;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    var(--plum),
+                    var(--navy)
+                );
+
+            color: var(--white);
+
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .profile-copy {
+            white-space: nowrap;
+
+            transition:
+                opacity 160ms ease,
+                transform 160ms ease;
+        }
+
+        .profile-name {
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .profile-plan {
+            margin-top: 2px;
+
+            color: var(--text-muted);
+
+            font-size: 9px;
+        }
+
+        .app.collapsed .profile-copy {
+            opacity: 0;
+            transform: translateX(-8px);
+        }
+
+        .collapse-button {
+            position: absolute;
+            right: -11px;
+            bottom: 83px;
+
+            width: 22px;
+            height: 22px;
+
+            display: grid;
+            place-items: center;
+
+            border: 1px solid var(--border);
+            border-radius: 50%;
+
+            background: var(--surface-solid);
+            color: var(--text-secondary);
+
+            cursor: pointer;
+
+            box-shadow: var(--shadow);
+
+            transition:
+                transform var(--transition),
+                background var(--transition);
+        }
+
+        .collapse-button:hover {
+            background: var(--surface-soft);
+            transform: scale(1.06);
+        }
+
+        .collapse-button svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        .app.collapsed .collapse-button svg {
+            transform: rotate(180deg);
+        }
+
+        /* ============================================================
+           MAIN
+        ============================================================ */
+
+        .main {
+            margin-left: var(--sidebar-width);
+
+            min-height: 100vh;
+
+            transition:
+                margin-left 240ms cubic-bezier(.2,.8,.2,1);
+        }
+
+        .app.collapsed .main {
+            margin-left: var(--sidebar-collapsed);
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+
+            height: 76px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 36px;
+
+            background:
+                rgba(248, 248, 244, 0.76);
+
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+
+            border-bottom: 1px solid var(--border);
+        }
+
+        html.dark .topbar {
+            background: rgba(32, 33, 43, 0.78);
+        }
+
+        .search {
+            width: min(470px, 45vw);
+            height: 42px;
+
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            padding: 0 14px;
+
+            border: 1px solid var(--border);
+            border-radius: 13px;
+
+            background: var(--surface);
+
+            color: var(--text-muted);
+
+            transition:
+                border var(--transition),
+                box-shadow var(--transition),
+                background var(--transition);
+        }
+
+        .search:focus-within {
+            border-color: rgba(45, 67, 84, 0.28);
+
+            box-shadow:
+                0 0 0 4px rgba(45, 67, 84, 0.055);
+        }
+
+        .search svg {
+            width: 17px;
+            height: 17px;
+        }
+
+        .search input {
+            width: 100%;
+
+            border: 0;
+            outline: 0;
+
+            background: transparent;
+            color: var(--text);
+
+            font-size: 12px;
+        }
+
+        .search input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .icon-button {
+            width: 40px;
+            height: 40px;
+
+            display: grid;
+            place-items: center;
+
+            border: 1px solid var(--border);
+            border-radius: 12px;
+
+            background: var(--surface);
+            color: var(--text-secondary);
+
+            cursor: pointer;
+
+            transition:
+                transform var(--transition),
+                background var(--transition),
+                color var(--transition);
+        }
+
+        .icon-button:hover {
+            color: var(--text);
+            background: var(--surface-solid);
+            transform: translateY(-1px);
+        }
+
+        .icon-button svg {
+            width: 17px;
+            height: 17px;
+        }
+
+        .theme-toggle {
+            position: relative;
+
+            width: 72px;
+            height: 40px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 4px;
+
+            border: 1px solid var(--border);
+            border-radius: 999px;
+
+            background: var(--surface);
+
+            cursor: pointer;
+        }
+
+        .theme-icon {
+            width: 31px;
+            height: 31px;
+
+            display: grid;
+            place-items: center;
+
+            color: var(--text-muted);
+        }
+
+        .theme-icon svg {
+            width: 15px;
+            height: 15px;
+        }
+
+        .theme-knob {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+
+            width: 31px;
+            height: 31px;
+
+            border-radius: 50%;
+
+            background: var(--peach);
+
+            box-shadow:
+                0 3px 10px rgba(32, 33, 43, 0.1);
+
+            transition:
+                transform 220ms cubic-bezier(.2,.8,.2,1);
+        }
+
+        html.dark .theme-knob {
+            transform: translateX(31px);
+        }
+
+        /* ============================================================
+           CONTENT
+        ============================================================ */
+
+        .content {
+            width: min(1500px, 100%);
+            margin: 0 auto;
+
+            padding: 38px 36px 60px;
+        }
+
+        .welcome {
+            margin-bottom: 28px;
+        }
+
+        .eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+
+            margin-bottom: 9px;
+
+            color: var(--text-muted);
+
+            font-size: 10px;
+            font-weight: 700;
+
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+        }
+
+        .eyebrow-dot {
+            width: 6px;
+            height: 6px;
+
+            border-radius: 50%;
+
+            background: var(--peach);
+        }
+
+        .welcome h1 {
+            font-family:
+                Georgia,
+                "Times New Roman",
+                serif;
+
+            font-size: clamp(30px, 3vw, 43px);
+            line-height: 1.08;
+
+            letter-spacing: -1.4px;
+
+            font-weight: 400;
+        }
+
+        .welcome p {
+            margin-top: 9px;
+
+            color: var(--text-secondary);
+
+            font-size: 13px;
+        }
+
+        /* ============================================================
+           DASHBOARD GRID
+        ============================================================ */
+
+        .dashboard-grid {
+            display: grid;
+
+            grid-template-columns:
+                minmax(0, 1fr)
+                360px;
+
+            gap: 20px;
+        }
+
+        .left-column,
+        .right-column {
+            min-width: 0;
+
+            display: flex;
+            flex-direction: column;
+
+            gap: 20px;
+        }
+
+        /* ============================================================
+           CARDS
+        ============================================================ */
+
+        .card {
+            position: relative;
+
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+
+            background: var(--surface);
+
+            box-shadow: var(--shadow);
+
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+
+            overflow: hidden;
+
+            transition:
+                transform var(--transition),
+                box-shadow var(--transition),
+                border-color var(--transition);
+        }
+
+        .card:hover {
+            border-color: var(--border-strong);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 22px 22px 0;
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            font-family:
+                Georgia,
+                "Times New Roman",
+                serif;
+
+            font-size: 19px;
+            font-weight: 400;
+
+            letter-spacing: -0.3px;
+        }
+
+        .card-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+
+            color: var(--text-muted);
+
+            font-size: 10px;
+            font-weight: 600;
+
+            cursor: pointer;
+
+            transition: color var(--transition);
+        }
+
+        .card-link:hover {
+            color: var(--text);
+        }
+
+        .card-link svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        /* ============================================================
+           STATS
+        ============================================================ */
+
+        .stats-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, minmax(0, 1fr));
+
+            gap: 12px;
+        }
+
+        .stat-card {
+            min-height: 150px;
+
+            padding: 19px;
+
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+
+            background: var(--surface);
+
+            box-shadow: var(--shadow);
+
+            transition:
+                transform var(--transition),
+                box-shadow var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .stat-icon {
+            width: 34px;
+            height: 34px;
+
+            display: grid;
+            place-items: center;
+
+            border-radius: 11px;
+
+            background: rgba(45, 67, 84, 0.08);
+            color: var(--navy);
+        }
+
+        .stat-card:nth-child(2) .stat-icon {
+            background: rgba(158, 103, 82, 0.1);
+            color: var(--terracotta);
+        }
+
+        .stat-card:nth-child(3) .stat-icon {
+            background: rgba(115, 118, 106, 0.11);
+            color: var(--olive);
+        }
+
+        .stat-card:nth-child(4) .stat-icon {
+            background: rgba(254, 215, 165, 0.34);
+            color: var(--plum);
+        }
+
+        .stat-icon svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .stat-trend {
+            color: var(--olive);
+
+            font-size: 9px;
+            font-weight: 600;
+        }
+
+        .stat-label {
+            margin-top: 18px;
+
+            color: var(--text-secondary);
+
+            font-size: 10px;
+            font-weight: 600;
+
+            text-transform: uppercase;
+            letter-spacing: .65px;
+        }
+
+        .stat-value {
+            margin-top: 3px;
+
+            font-family:
+                Georgia,
+                "Times New Roman",
+                serif;
+
+            font-size: 31px;
+            line-height: 1;
+
+            letter-spacing: -1px;
+        }
+
+        /* ============================================================
+           AGENT
+        ============================================================ */
+
+        .agent-card {
+            padding: 24px;
+
+            background:
+                radial-gradient(
+                    circle at 82% 18%,
+                    rgba(254, 215, 165, 0.3),
+                    transparent 28%
+                ),
+                var(--surface);
+        }
+
+        .agent-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+
+            gap: 20px;
+        }
+
+        .agent-heading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .agent-symbol {
+            width: 44px;
+            height: 44px;
+
+            display: grid;
+            place-items: center;
+
+            border-radius: 14px;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    rgba(45, 67, 84, .13),
+                    rgba(254, 215, 165, .35)
+                );
+
+            color: var(--navy);
+        }
+
+        .agent-symbol svg {
+            width: 21px;
+            height: 21px;
+        }
+
+        .agent-name {
+            font-family:
+                Georgia,
+                "Times New Roman",
+                serif;
+
+            font-size: 21px;
+        }
+
+        .agent-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+
+            margin-left: 5px;
+
+            color: var(--olive);
+
+            font-family:
+                -apple-system,
+                BlinkMacSystemFont,
+                sans-serif;
+
+            font-size: 9px;
+            font-weight: 600;
+        }
+
+        .agent-status-dot {
+            width: 6px;
+            height: 6px;
+
+            border-radius: 50%;
+
+            background: var(--olive);
+
+            box-shadow:
+                0 0 0 4px rgba(115, 118, 106, .08);
+        }
+
+        .agent-description {
+            margin: 4px 0 0 56px;
+
+            color: var(--text-secondary);
+
+            font-size: 11px;
+        }
+
+        .agent-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .button {
+            height: 38px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+
+            padding: 0 14px;
+
+            border-radius: 11px;
+
+            font-size: 10px;
+            font-weight: 650;
+
+            cursor: pointer;
+
+            transition:
+                transform var(--transition),
+                box-shadow var(--transition),
+                background var(--transition),
+                opacity var(--transition);
+        }
+
+        .button:hover:not(:disabled) {
+            transform: translateY(-1px);
+        }
+
+        .button:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+
+        .button-primary {
+            background: var(--navy);
+            color: var(--white);
+
+            box-shadow:
+                0 7px 18px rgba(45, 67, 84, .15);
+        }
+
+        .button-primary:hover:not(:disabled) {
+            box-shadow:
+                0 10px 24px rgba(45, 67, 84, .2);
+        }
+
+        .button-secondary {
+            background: var(--surface-soft);
+            color: var(--text);
+        }
+
+        .button-danger {
+            background: rgba(158, 103, 82, .1);
+            color: var(--terracotta);
+        }
+
+        .button svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .agent-meta {
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, 1fr);
+
+            margin-top: 25px;
+
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .agent-stat {
+            padding: 17px 14px;
+        }
+
+        .agent-stat + .agent-stat {
+            border-left: 1px solid var(--border);
+        }
+
+        .agent-stat-label {
+            color: var(--text-muted);
+
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: .7px;
+        }
+
+        .agent-stat-value {
+            margin-top: 6px;
+
+            font-family:
+                Georgia,
+                "Times New Roman",
+                serif;
+
+            font-size: 17px;
+        }
+
+        .agent-stat-note {
+            margin-top: 3px;
+
+            color: var(--text-muted);
+
+            font-size: 9px;
+        }
+
+        .status-message {
+            margin-top: 15px;
+
+            padding: 10px 12px;
+
+            border-radius: 10px;
+
+            background: rgba(115, 118, 106, .07);
+
+            color: var(--text-secondary);
+
+            font-size: 10px;
+        }
+
+        .status-message.error {
+            background: rgba(158, 103, 82, .1);
+            color: var(--terracotta);
+        }
+
+        /* ============================================================
+           ACTIVITY
+        ============================================================ */
+
+        .activity-list {
+            padding: 12px 22px 19px;
+        }
+
+        .activity-item {
+            display: grid;
+
+            grid-template-columns: 36px minmax(0, 1fr) auto;
+
+            align-items: center;
+
+            gap: 11px;
+
+            padding: 13px 0;
+
+            border-bottom: 1px solid var(--border);
+
+            animation:
+                fadeUp 350ms ease both;
+        }
+
+        .activity-item:last-child {
+            border-bottom: 0;
+        }
+
+        .activity-avatar {
+            width: 32px;
+            height: 32px;
+
+            display: grid;
+            place-items: center;
+
+            border-radius: 10px;
+
+            background: var(--surface-soft);
+            color: var(--navy);
+
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .activity-main {
+            min-width: 0;
+        }
+
+        .activity-sender {
+            font-size: 11px;
+            font-weight: 650;
+        }
+
+        .activity-subject {
+            margin-top: 2px;
+
+            overflow: hidden;
+
+            color: var(--text-secondary);
+
+            font-size: 10px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .activity-time {
+            color: var(--text-muted);
+
+            font-size: 9px;
+
+            white-space: nowrap;
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+
+            margin-left: 7px;
+            padding: 3px 7px;
+
+            border-radius: 999px;
+
+            font-size: 8px;
+            font-weight: 700;
+
+            background: var(--surface-soft);
+            color: var(--text-secondary);
+        }
+
+        .tag.high {
+            background: rgba(158, 103, 82, .12);
+            color: var(--terracotta);
+        }
+
+        .tag.promotion {
+            background: rgba(254, 215, 165, .35);
+            color: var(--plum);
+        }
+
+        /* ============================================================
+           URGENT
+        ============================================================ */
+
+        .urgent-card {
+            background:
+                linear-gradient(
+                    145deg,
+                    rgba(254, 215, 165, .14),
+                    var(--surface)
+                );
+        }
+
+        .urgent-item {
+            margin: 18px;
+
+            padding: 15px;
+
+            border: 1px solid rgba(158, 103, 82, .14);
+            border-radius: 14px;
+
+            background:
+                rgba(158, 103, 82, .035);
+        }
+
+        .urgent-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .urgent-sender {
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .priority {
+            padding: 4px 7px;
+
+            border-radius: 999px;
+
+            background: rgba(158, 103, 82, .11);
+            color: var(--terracotta);
+
+            font-size: 7px;
+            font-weight: 800;
+
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        .urgent-subject {
+            margin-top: 10px;
+
+            color: var(--text-secondary);
+
+            font-size: 10px;
+            line-height: 1.5;
+        }
+
+        .urgent-action {
+            width: 100%;
+            height: 34px;
+
+            margin-top: 12px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 11px;
+
+            border: 1px solid var(--border);
+            border-radius: 9px;
+
+            background: var(--surface-solid);
+            color: var(--text);
+
+            cursor: pointer;
+
+            font-size: 9px;
+            font-weight: 600;
+        }
+
+        /* ============================================================
+           REVIEW
+        ============================================================ */
+
+        .review-item {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+
+            margin: 18px;
+            padding: 13px;
+
+            border: 1px solid var(--border);
+            border-radius: 13px;
+
+            background: var(--surface-solid);
+        }
+
+        .review-icon {
+            width: 34px;
+            height: 34px;
+
+            display: grid;
+            place-items: center;
+
+            border-radius: 10px;
+
+            background: rgba(254, 215, 165, .24);
+            color: var(--plum);
+
+            flex: 0 0 34px;
+        }
+
+        .review-icon svg {
+            width: 15px;
+            height: 15px;
+        }
+
+        .review-copy {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .review-sender {
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .review-subject {
+            margin-top: 3px;
+
+            overflow: hidden;
+
+            color: var(--text-secondary);
+
+            font-size: 9px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .review-arrow {
+            color: var(--text-muted);
+        }
+
+        .review-arrow svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .review-footer {
+            margin: 0 18px 18px;
+
+            width: calc(100% - 36px);
+            height: 37px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 10px;
+
+            background: var(--surface-soft);
+            color: var(--text-secondary);
+
+            font-size: 9px;
+            font-weight: 650;
+
+            transition:
+                background var(--transition),
+                color var(--transition);
+        }
+
+        .review-footer:hover {
+            background: rgba(45, 67, 84, .08);
+            color: var(--text);
+        }
+
+        /* ============================================================
+           QUICK ACTIONS
+        ============================================================ */
+
+        .quick-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(2, 1fr);
+
+            gap: 9px;
+
+            padding: 18px;
+        }
+
+        .quick-action {
+            min-height: 70px;
+
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+
+            gap: 7px;
+
+            padding: 12px;
+
+            border: 1px solid var(--border);
+            border-radius: 13px;
+
+            background: var(--surface-solid);
+            color: var(--text);
+
+            cursor: pointer;
+
+            text-align: left;
+
+            transition:
+                transform var(--transition),
+                border var(--transition),
+                box-shadow var(--transition);
+        }
+
+        .quick-action:hover {
+            transform: translateY(-2px);
+
+            border-color: var(--border-strong);
+
+            box-shadow: var(--shadow);
+        }
+
+        .quick-action svg {
+            width: 17px;
+            height: 17px;
+
+            color: var(--navy);
+        }
+
+        .quick-action span {
+            font-size: 9px;
+            font-weight: 650;
+        }
+
+        /* ============================================================
+           MIRI
+        ============================================================ */
+
+        .miri-card {
+            padding: 20px;
+
+            background:
+                radial-gradient(
+                    circle at 100% 0,
+                    rgba(254, 215, 165, .35),
+                    transparent 42%
+                ),
+                linear-gradient(
+                    145deg,
+                    rgba(45, 67, 84, .04),
+                    rgba(254, 215, 165, .08)
+                );
+        }
+
+        .miri-top {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .miri-avatar {
+            width: 48px;
+            height: 48px;
+
+            display: grid;
+            place-items: center;
+
+            border-radius: 16px;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    var(--navy),
+                    var(--plum)
+                );
+
+            color: var(--peach);
+
+            box-shadow:
+                0 9px 22px rgba(45, 67, 84, .15);
+        }
+
+        .miri-avatar svg {
+            width: 25px;
+            height: 25px;
+        }
+
+        .miri-title {
+            font-family:
+                Georgia,
+                "Times New Roman",
+                serif;
+
+            font-size: 18px;
+        }
+
+        .miri-description {
+            margin-top: 3px;
+
+            color: var(--text-secondary);
+
+            font-size: 9px;
+            line-height: 1.45;
+        }
+
+        .miri-input {
+            height: 41px;
+
+            margin-top: 17px;
+
+            display: flex;
+            align-items: center;
+            gap: 8px;
+
+            padding: 0 8px 0 13px;
+
+            border: 1px solid var(--border);
+            border-radius: 12px;
+
+            background: var(--surface-solid);
+        }
+
+        .miri-input input {
+            min-width: 0;
+            flex: 1;
+
+            border: 0;
+            outline: 0;
+
+            background: transparent;
+            color: var(--text);
+
+            font-size: 9px;
+        }
+
+        .miri-input input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .miri-send {
+            width: 29px;
+            height: 29px;
+
+            display: grid;
+            place-items: center;
+
+            border-radius: 9px;
+
+            background: var(--navy);
+            color: var(--white);
+
+            cursor: pointer;
+        }
+
+        .miri-send svg {
+            width: 13px;
+            height: 13px;
+        }
+
+        /* ============================================================
+           EMPTY
+        ============================================================ */
+
+        .empty-state {
+            padding: 32px 20px;
+
+            text-align: center;
+
+            color: var(--text-muted);
+
+            font-size: 10px;
+        }
+
+        /* ============================================================
+           TOAST
+        ============================================================ */
+
+        .toast {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            z-index: 100;
+
+            min-width: 240px;
+            max-width: 360px;
+
+            padding: 13px 15px;
+
+            border: 1px solid var(--border);
+            border-radius: 13px;
+
+            background: var(--surface-solid);
+            color: var(--text);
+
+            box-shadow: var(--shadow-hover);
+
+            font-size: 10px;
+            font-weight: 600;
+
+            transform: translateY(20px);
+            opacity: 0;
+            pointer-events: none;
+
+            transition:
+                opacity 180ms ease,
+                transform 180ms ease;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* ============================================================
+           ANIMATIONS
+        ============================================================ */
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation:
+                fadeUp 450ms cubic-bezier(.2,.8,.2,1) both;
+        }
+
+        /* ============================================================
+           RESPONSIVE
+        ============================================================ */
+
+        @media (max-width: 1180px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .right-column {
+                display: grid;
+
+                grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+            }
+
+            .miri-card {
+                grid-column: span 2;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: var(--sidebar-collapsed);
+            }
+
+            .brand-copy,
+            .nav-text,
+            .nav-label,
+            .nav-badge,
+            .profile-copy {
+                opacity: 0;
+                pointer-events: none;
+            }
+
+            .main {
+                margin-left: var(--sidebar-collapsed);
+            }
+
+            .collapse-button {
+                display: none;
+            }
+
+            .stats-grid {
+                grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 680px) {
+            .topbar {
+                padding: 0 17px;
+            }
+
+            .search {
+                width: 100%;
+            }
+
+            .top-actions {
+                display: none;
+            }
+
+            .content {
+                padding: 28px 17px 45px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .agent-top {
+                flex-direction: column;
+            }
+
+            .agent-actions {
+                width: 100%;
+            }
+
+            .agent-actions .button {
+                flex: 1;
+            }
+
+            .agent-meta {
+                grid-template-columns: 1fr;
+            }
+
+            .agent-stat + .agent-stat {
+                border-left: 0;
+                border-top: 1px solid var(--border);
+            }
+
+            .right-column {
+                display: flex;
+            }
+
+            .miri-card {
+                grid-column: auto;
+            }
+
+            .welcome h1 {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+
 <body>
-<header><div class="container"><div class="header-content"><div><div class="logo">PLATREMO</div></div><nav class="nav"><a href="/dashboard">Dashboard</a><a href="/intro">Intro</a><a href="/history">History</a><a href="/campaigns">Campaigns</a><a href="https://github.com/AdrianPovestca/companymind-ai" target="_blank">GitHub</a></nav><div class="nav-btns"><a href="/campaigns" class="btn btn-primary">New Campaign</a></div></div></div></header>
 
-<main class="main"><div class="container">
-<div class="status-banner"><span class="status-dot" id="dot"></span><div class="status-text"><strong id="agent-status">Stopped</strong> · Email Agent Status</div><div class="status-time" id="last-run">Ready to start</div></div>
+<div class="app" id="app">
 
-<div class="stats-grid"><div class="stat-card"><div class="stat-label">Pending Emails</div><div class="stat-value" id="pending">0</div></div><div class="stat-card"><div class="stat-label">Auto Replies</div><div class="stat-value" id="auto">0</div></div><div class="stat-card"><div class="stat-label">Processed</div><div class="stat-value" id="total">0</div></div><div class="stat-card"><div class="stat-label">Urgent</div><div class="stat-value urgent" id="urgent">0</div></div></div>
+    <!-- ============================================================
+         SIDEBAR
+    ============================================================ -->
 
-<div class="actions"><button class="btn btn-primary" id="start" onclick="startAgent()">Start Agent</button><button class="btn btn-danger" id="stop" onclick="stopAgent()">Stop Agent</button><a href="/review" class="btn" style="background:#e8e8e8;color:#1a1a2e">Review Queue</a></div>
+    <aside class="sidebar">
 
-<div class="section"><h2>Emails Requiring Attention</h2><div class="section-notice" id="notice">Agent is stopped. Start it to begin processing emails.</div><div id="emails"><p style="color:#999;text-align:center;padding:40px">No pending emails</p></div></div>
+        <div class="brand">
 
-</div></main>
+            <div class="brand-mark">
+                <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                >
+                    <path
+                        d="M6.5 4.5C9.5 2.5 14 3.5 15.5 6.5C17 9.5 14.5 12.5 11 13.5C7.5 14.5 4.5 12.5 4.5 9.5C4.5 7.5 5 5.5 6.5 4.5Z"
+                        fill="currentColor"
+                        opacity=".9"
+                    />
+                    <path
+                        d="M17.5 10.5C20 10.5 21.5 12.5 20.5 15.5C19.5 18.5 16.5 20.5 13.5 19C10.5 17.5 10 14.5 12 12.5C13.5 11 15.5 10.5 17.5 10.5Z"
+                        fill="currentColor"
+                        opacity=".55"
+                    />
+                </svg>
+            </div>
+
+            <div class="brand-copy">
+                <div class="brand-name">
+                    PlatRemo
+                </div>
+
+                <div class="brand-subtitle">
+                    AI EMAIL PLATFORM
+                </div>
+            </div>
+
+        </div>
+
+        <div class="nav-section">
+
+            <div class="nav-label">
+                Workspace
+            </div>
+
+            <a
+                href="/dashboard"
+                class="nav-item active"
+            >
+                <span class="nav-icon">
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                    >
+                        <rect
+                            x="3"
+                            y="3"
+                            width="7"
+                            height="7"
+                            rx="1"
+                        />
+                        <rect
+                            x="14"
+                            y="3"
+                            width="7"
+                            height="7"
+                            rx="1"
+                        />
+                        <rect
+                            x="3"
+                            y="14"
+                            width="7"
+                            height="7"
+                            rx="1"
+                        />
+                        <rect
+                            x="14"
+                            y="14"
+                            width="7"
+                            height="7"
+                            rx="1"
+                        />
+                    </svg>
+                </span>
+
+                <span class="nav-text">
+                    Overview
+                </span>
+            </a>
+
+            <a
+                href="/history"
+                class="nav-item"
+            >
+                <span class="nav-icon">
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                    >
+                        <path
+                            d="M4 5h16M4 12h16M4 19h10"
+                            stroke-linecap="round"
+                        />
+                    </svg>
+                </span>
+
+                <span class="nav-text">
+                    History
+                </span>
+
+                <span
+                    class="nav-badge"
+                    id="historyBadge"
+                >
+                    0
+                </span>
+            </a>
+
+            <a
+                href="/campaigns"
+                class="nav-item"
+            >
+                <span class="nav-icon">
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                    >
+                        <path
+                            d="M21 3 10 14"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                        <path
+                            d="m21 3-7 18-4-7-7-4 18-7Z"
+                            stroke-linejoin="round"
+                        />
+                    </svg>
+                </span>
+
+                <span class="nav-text">
+                    Campaigns
+                </span>
+            </a>
+
+            <a
+                href="/review"
+                class="nav-item"
+            >
+                <span class="nav-icon">
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                    >
+                        <circle
+                            cx="12"
+                            cy="12"
+                            r="8.5"
+                        />
+                        <path
+                            d="M12 8v4l2.5 2.5"
+                            stroke-linecap="round"
+                        />
+                    </svg>
+                </span>
+
+                <span class="nav-text">
+                    Human Review
+                </span>
+
+                <span
+                    class="nav-badge"
+                    id="reviewBadge"
+                >
+                    0
+                </span>
+            </a>
+
+        </div>
+
+        <div class="nav-section">
+
+            <div class="nav-label">
+                AI Agents
+            </div>
+
+            <a
+                href="#agent"
+                class="nav-item active"
+            >
+                <span class="nav-icon">
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                    >
+                        <path
+                            d="M12 3v3M12 18v3M3 12h3M18 12h3"
+                            stroke-linecap="round"
+                        />
+                        <path
+                            d="m5.6 5.6 2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"
+                            stroke-linecap="round"
+                        />
+                        <circle cx="12" cy="12" r="4.5" />
+                    </svg>
+                </span>
+
+                <span class="nav-text">
+                    Email Agent
+                </span>
+            </a>
+
+            <a
+                href="#notifications"
+                class="nav-item"
+            >
+                <span class="nav-icon">
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                    >
+                        <path
+                            d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                        <path
+                            d="M10 21h4"
+                            stroke-linecap="round"
+                        />
+                    </svg>
+                </span>
+
+                <span class="nav-text">
+                    Notifications
+                </span>
+
+                <span
+                    class="nav-badge"
+                    id="notificationBadge"
+                >
+                    0
+                </span>
+            </a>
+
+        </div>
+
+        <div class="sidebar-bottom">
+
+            <a
+                href="#"
+                class="nav-item"
+                onclick="showToast('Settings will be available soon.')"
+            >
+                <span class="nav-icon">
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                    >
+                        <circle
+                            cx="12"
+                            cy="12"
+                            r="3"
+                        />
+                        <path
+                            d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.8 1.8-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V20h-2.55v-.1a1.7 1.7 0 0 0-1.03-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06-1.8-1.8.06-.06A1.7 1.7 0 0 0 8.1 15a1.7 1.7 0 0 0-1.56-1.03h-.1v-2.55h.1A1.7 1.7 0 0 0 8.1 10.4a1.7 1.7 0 0 0-.34-1.88L7.7 8.46l1.8-1.8.06.06a1.7 1.7 0 0 0 1.88.34A1.7 1.7 0 0 0 12.47 5.5V5h2.55v.1a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06 1.8 1.8-.06.06a1.7 1.7 0 0 0-.34 1.88 1.7 1.7 0 0 0 1.56 1.03h.1v2.55h-.1A1.7 1.7 0 0 0 19.4 15Z"
+                            stroke-linejoin="round"
+                        />
+                    </svg>
+                </span>
+
+                <span class="nav-text">
+                    Settings
+                </span>
+            </a>
+
+            <div class="profile">
+
+                <div class="avatar">
+                    AP
+                </div>
+
+                <div class="profile-copy">
+                    <div class="profile-name">
+                        Adrian Povestca
+                    </div>
+
+                    <div class="profile-plan">
+                        Free Plan
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <button
+            class="collapse-button"
+            id="collapseButton"
+            type="button"
+            aria-label="Collapse sidebar"
+        >
+            <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+            >
+                <path
+                    d="m15 18-6-6 6-6"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                />
+            </svg>
+        </button>
+
+    </aside>
+
+    <!-- ============================================================
+         MAIN
+    ============================================================ -->
+
+    <main class="main">
+
+        <header class="topbar">
+
+            <label class="search">
+
+                <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                >
+                    <circle
+                        cx="11"
+                        cy="11"
+                        r="7"
+                    />
+                    <path
+                        d="m20 20-4-4"
+                        stroke-linecap="round"
+                    />
+                </svg>
+
+                <input
+                    id="searchInput"
+                    type="search"
+                    placeholder="Search emails, senders, subjects..."
+                    autocomplete="off"
+                >
+
+            </label>
+
+            <div class="top-actions">
+
+                <button
+                    class="icon-button"
+                    type="button"
+                    onclick="showToast('Notifications are active.')"
+                    aria-label="Notifications"
+                >
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                    >
+                        <path
+                            d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                        <path
+                            d="M10 21h4"
+                            stroke-linecap="round"
+                        />
+                    </svg>
+                </button>
+
+                <button
+                    class="theme-toggle"
+                    id="themeToggle"
+                    type="button"
+                    aria-label="Toggle theme"
+                >
+                    <span class="theme-icon">
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                        >
+                            <circle
+                                cx="12"
+                                cy="12"
+                                r="4"
+                            />
+                            <path
+                                d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+                                stroke-linecap="round"
+                            />
+                        </svg>
+                    </span>
+
+                    <span class="theme-icon">
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                        >
+                            <path
+                                d="M21 15.5A8.5 8.5 0 0 1 8.5 3 8.5 8.5 0 1 0 21 15.5Z"
+                            />
+                        </svg>
+                    </span>
+
+                    <span class="theme-knob"></span>
+                </button>
+
+            </div>
+
+        </header>
+
+        <section class="content">
+
+            <div class="welcome fade-in">
+
+                <div class="eyebrow">
+                    <span class="eyebrow-dot"></span>
+                    Email operations
+                </div>
+
+                <h1>
+                    Good morning, Adrian.
+                </h1>
+
+                <p>
+                    Your email operations at a glance.
+                    Your AI agent is working behind the scenes.
+                </p>
+
+            </div>
+
+            <div class="dashboard-grid">
+
+                <div class="left-column">
+
+                    <!-- =================================================
+                         STATS
+                    ================================================== -->
+
+                    <div class="stats-grid">
+
+                        <div class="stat-card fade-in">
+
+                            <div class="stat-top">
+
+                                <div class="stat-icon">
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                    >
+                                        <rect
+                                            x="3"
+                                            y="5"
+                                            width="18"
+                                            height="14"
+                                            rx="2"
+                                        />
+                                        <path
+                                            d="m3 7 9 6 9-6"
+                                        />
+                                    </svg>
+                                </div>
+
+                                <span class="stat-trend">
+                                    Live
+                                </span>
+
+                            </div>
+
+                            <div class="stat-label">
+                                Total emails
+                            </div>
+
+                            <div
+                                class="stat-value"
+                                id="total"
+                            >
+                                0
+                            </div>
+
+                        </div>
+
+                        <div class="stat-card fade-in">
+
+                            <div class="stat-top">
+
+                                <div class="stat-icon">
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                    >
+                                        <path
+                                            d="M12 3 2.5 20h19L12 3Z"
+                                        />
+                                        <path
+                                            d="M12 9v5"
+                                            stroke-linecap="round"
+                                        />
+                                        <circle
+                                            cx="12"
+                                            cy="17"
+                                            r=".5"
+                                            fill="currentColor"
+                                        />
+                                    </svg>
+                                </div>
+
+                                <span class="stat-trend">
+                                    Attention
+                                </span>
+
+                            </div>
+
+                            <div class="stat-label">
+                                Urgent
+                            </div>
+
+                            <div
+                                class="stat-value"
+                                id="urgent"
+                            >
+                                0
+                            </div>
+
+                        </div>
+
+                        <div class="stat-card fade-in">
+
+                            <div class="stat-top">
+
+                                <div class="stat-icon">
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                    >
+                                        <path
+                                            d="M4 12a8 8 0 1 0 16 0"
+                                        />
+                                        <path
+                                            d="M20 12V5h-7"
+                                        />
+                                        <path
+                                            d="m20 5-5 5"
+                                        />
+                                    </svg>
+                                </div>
+
+                                <span class="stat-trend">
+                                    This run
+                                </span>
+
+                            </div>
+
+                            <div class="stat-label">
+                                Auto replies
+                            </div>
+
+                            <div
+                                class="stat-value"
+                                id="auto"
+                            >
+                                0
+                            </div>
+
+                        </div>
+
+                        <div class="stat-card fade-in">
+
+                            <div class="stat-top">
+
+                                <div class="stat-icon">
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                    >
+                                        <circle
+                                            cx="12"
+                                            cy="8"
+                                            r="3"
+                                        />
+                                        <path
+                                            d="M5 21a7 7 0 0 1 14 0"
+                                        />
+                                    </svg>
+                                </div>
+
+                                <span class="stat-trend">
+                                    Pending
+                                </span>
+
+                            </div>
+
+                            <div class="stat-label">
+                                Human review
+                            </div>
+
+                            <div
+                                class="stat-value"
+                                id="humanReview"
+                            >
+                                0
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- =================================================
+                         EMAIL AGENT
+                    ================================================== -->
+
+                    <section
+                        class="card agent-card fade-in"
+                        id="agent"
+                    >
+
+                        <div class="agent-top">
+
+                            <div>
+
+                                <div class="agent-heading">
+
+                                    <div class="agent-symbol">
+                                        <svg
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                        >
+                                            <path
+                                                d="M12 2v4M12 18v4M2 12h4M18 12h4"
+                                                stroke-linecap="round"
+                                            />
+                                            <path
+                                                d="m5 5 3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"
+                                                stroke-linecap="round"
+                                            />
+                                            <circle
+                                                cx="12"
+                                                cy="12"
+                                                r="4"
+                                            />
+                                        </svg>
+                                    </div>
+
+                                    <div>
+
+                                        <div class="agent-name">
+
+                                            Email Agent
+
+                                            <span class="agent-status">
+                                                <span
+                                                    class="agent-status-dot"
+                                                    id="agentStatusDot"
+                                                ></span>
+
+                                                <span id="agentStatus">
+                                                    Stopped
+                                                </span>
+                                            </span>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="agent-description">
+                                    Your AI email assistant is ready to process messages.
+                                </div>
+
+                            </div>
+
+                            <div class="agent-actions">
+
+                                <button
+                                    class="button button-primary"
+                                    id="start"
+                                    type="button"
+                                    onclick="startAgent()"
+                                >
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="currentColor"
+                                    >
+                                        <path d="M8 5v14l11-7L8 5Z"/>
+                                    </svg>
+
+                                    Start Agent
+                                </button>
+
+                                <button
+                                    class="button button-danger"
+                                    id="stop"
+                                    type="button"
+                                    onclick="stopAgent()"
+                                >
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                    >
+                                        <rect
+                                            x="7"
+                                            y="7"
+                                            width="10"
+                                            height="10"
+                                            rx="1"
+                                        />
+                                    </svg>
+
+                                    Stop
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <div class="agent-meta">
+
+                            <div class="agent-stat">
+
+                                <div class="agent-stat-label">
+                                    Last run
+                                </div>
+
+                                <div
+                                    class="agent-stat-value"
+                                    id="lastRun"
+                                >
+                                    —
+                                </div>
+
+                                <div class="agent-stat-note">
+                                    Latest pipeline run
+                                </div>
+
+                            </div>
+
+                            <div class="agent-stat">
+
+                                <div class="agent-stat-label">
+                                    Processed
+                                </div>
+
+                                <div
+                                    class="agent-stat-value"
+                                    id="processed"
+                                >
+                                    0 emails
+                                </div>
+
+                                <div class="agent-stat-note">
+                                    Current database
+                                </div>
+
+                            </div>
+
+                            <div class="agent-stat">
+
+                                <div class="agent-stat-label">
+                                    Status
+                                </div>
+
+                                <div
+                                    class="agent-stat-value"
+                                    id="agentStatusText"
+                                >
+                                    Ready
+                                </div>
+
+                                <div class="agent-stat-note">
+                                    Pipeline state
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div
+                            class="status-message"
+                            id="notice"
+                        >
+                            Agent is ready. Start it to begin processing emails.
+                        </div>
+
+                    </section>
+
+                    <!-- =================================================
+                         RECENT ACTIVITY
+                    ================================================== -->
+
+                    <section class="card fade-in">
+
+                        <div class="card-header">
+
+                            <div class="card-title">
+                                Recent Activity
+                            </div>
+
+                            <a
+                                href="/history"
+                                class="card-link"
+                            >
+                                View all
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                >
+                                    <path
+                                        d="M5 12h14M13 6l6 6-6 6"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                            </a>
+
+                        </div>
+
+                        <div
+                            class="activity-list"
+                            id="activityList"
+                        >
+                            <div class="empty-state">
+                                Loading activity...
+                            </div>
+                        </div>
+
+                    </section>
+
+                </div>
+
+                <!-- =====================================================
+                     RIGHT COLUMN
+                ====================================================== -->
+
+                <div class="right-column">
+
+                    <!-- =================================================
+                         URGENT
+                    ================================================== -->
+
+                    <section
+                        class="card urgent-card fade-in"
+                        id="notifications"
+                    >
+
+                        <div class="card-header">
+
+                            <div class="card-title">
+
+                                <span
+                                    style="
+                                        width:7px;
+                                        height:7px;
+                                        border-radius:50%;
+                                        background:var(--terracotta);
+                                        display:inline-block;
+                                    "
+                                ></span>
+
+                                Urgent Notifications
+
+                            </div>
+
+                            <a
+                                href="/review"
+                                class="card-link"
+                            >
+                                View all
+                            </a>
+
+                        </div>
+
+                        <div id="urgentList">
+
+                            <div class="empty-state">
+                                No urgent emails.
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                    <!-- =================================================
+                         HUMAN REVIEW
+                    ================================================== -->
+
+                    <section class="card fade-in">
+
+                        <div class="card-header">
+
+                            <div class="card-title">
+                                Human Review
+                            </div>
+
+                            <a
+                                href="/review"
+                                class="card-link"
+                            >
+                                View all
+                            </a>
+
+                        </div>
+
+                        <div id="reviewList">
+
+                            <div class="empty-state">
+                                No emails waiting for review.
+                            </div>
+
+                        </div>
+
+                        <a
+                            href="/review"
+                            class="review-footer"
+                        >
+                            Open Review Queue
+                        </a>
+
+                    </section>
+
+                    <!-- =================================================
+                         QUICK ACTIONS
+                    ================================================== -->
+
+                    <section class="card fade-in">
+
+                        <div class="card-header">
+
+                            <div class="card-title">
+                                Quick Actions
+                            </div>
+
+                        </div>
+
+                        <div class="quick-grid">
+
+                            <a
+                                href="/campaigns"
+                                class="quick-action"
+                            >
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                >
+                                    <path
+                                        d="M21 3 10 14"
+                                        stroke-linecap="round"
+                                    />
+                                    <path
+                                        d="m21 3-7 18-4-7-7-4 18-7Z"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+
+                                <span>
+                                    New Campaign
+                                </span>
+                            </a>
+
+                            <button
+                                class="quick-action"
+                                type="button"
+                                onclick="showToast('New email composer coming next.')"
+                            >
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                >
+                                    <rect
+                                        x="3"
+                                        y="5"
+                                        width="18"
+                                        height="14"
+                                        rx="2"
+                                    />
+                                    <path
+                                        d="m3 7 9 6 9-6"
+                                    />
+                                </svg>
+
+                                <span>
+                                    New Email
+                                </span>
+                            </button>
+
+                            <a
+                                href="/history"
+                                class="quick-action"
+                            >
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                >
+                                    <path
+                                        d="M3 12a9 9 0 1 0 3-6.7"
+                                    />
+                                    <path
+                                        d="M3 4v6h6"
+                                    />
+                                </svg>
+
+                                <span>
+                                    View History
+                                </span>
+                            </a>
+
+                            <button
+                                class="quick-action"
+                                type="button"
+                                onclick="showToast('Settings will be added in the next design phase.')"
+                            >
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                >
+                                    <circle
+                                        cx="12"
+                                        cy="12"
+                                        r="3"
+                                    />
+                                    <path
+                                        d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.4 1a7 7 0 0 0-2.1-1.2L14 3h-4l-.4 2.7a7 7 0 0 0-2.1 1.2l-2.4-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.4-1a7 7 0 0 0 2.1 1.2L10 21h4l.4-2.7a7 7 0 0 0 2.1-1.2l2.4 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+
+                                <span>
+                                    Settings
+                                </span>
+                            </button>
+
+                        </div>
+
+                    </section>
+
+                    <!-- =================================================
+                         MIRI
+                    ================================================== -->
+
+                    <section class="card miri-card fade-in">
+
+                        <div class="miri-top">
+
+                            <div class="miri-avatar">
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                >
+                                    <rect
+                                        x="5"
+                                        y="6"
+                                        width="14"
+                                        height="13"
+                                        rx="4"
+                                    />
+                                    <path
+                                        d="M9 12h.01M15 12h.01"
+                                        stroke-width="2.5"
+                                        stroke-linecap="round"
+                                    />
+                                    <path
+                                        d="M9 16c1.5 1 4.5 1 6 0"
+                                        stroke-linecap="round"
+                                    />
+                                    <path
+                                        d="M12 3v3"
+                                        stroke-linecap="round"
+                                    />
+                                    <circle
+                                        cx="12"
+                                        cy="2.5"
+                                        r=".7"
+                                        fill="currentColor"
+                                    />
+                                </svg>
+
+                            </div>
+
+                            <div>
+
+                                <div class="miri-title">
+                                    Hi, I'm Miri ✦
+                                </div>
+
+                                <div class="miri-description">
+                                    Your future PlatRemo assistant.
+                                    Ask about emails, campaigns or the platform.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="miri-input">
+
+                            <input
+                                id="miriInput"
+                                type="text"
+                                placeholder="Ask something..."
+                                onkeydown="
+                                    if(event.key === 'Enter')
+                                    askMiri()
+                                "
+                            >
+
+                            <button
+                                class="miri-send"
+                                type="button"
+                                onclick="askMiri()"
+                            >
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                >
+                                    <path
+                                        d="m5 12 14-7-3 14-4-6-7-1Z"
+                                        stroke-linejoin="round"
+                                    />
+                                    <path
+                                        d="m12 13 4-5"
+                                        stroke-linecap="round"
+                                    />
+                                </svg>
+                            </button>
+
+                        </div>
+
+                    </section>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<div
+    class="toast"
+    id="toast"
+></div>
 
 <script>
-const $=id=>document.getElementById(id);async function api(url,opt){const r=await fetch(url,opt);return r.json()}
-async function refresh(){try{const [s,a,e]=await Promise.all([api('/api/agent/status'),api('/api/stats'),api('/api/pending-emails')]);$('agent-status').textContent=s.status;const dot=$('dot');dot.classList.toggle('active',s.running);dot.style.background=s.running?'#51cf66':'#ff6b6b';$('last-run').textContent=s.last_run?'Last run: '+s.last_run:'Ready to start';$('start').disabled=s.running;$('stop').disabled=!s.running;$('pending').textContent=a.pending;$('auto').textContent=a.auto_replied;$('total').textContent=a.total;$('urgent').textContent=a.urgent;if(s.last_error){$('notice').textContent='Error: '+s.last_error;$('notice').style.background='#ffe5e5';$('notice').style.borderColor='#ff6b6b';$('notice').style.color='#c41e3a'}else{$('notice').textContent='Agent running. Processing emails...';$('notice').style.background='#e5f9e5';$('notice').style.borderColor='#51cf66';$('notice').style.color='#2b6b2b'}const emailsHtml=e.length?e.map(x=>`<div class="email-item"><div class="email-info"><div class="email-subject">${escapeHtml(x.subject||'(no subject)')}</div><div class="email-sender">From: ${escapeHtml(x.sender||'')}</div><span class="email-tag">Needs Review</span></div></div>`).join(''):'<p style="color:#999;text-align:center;padding:40px">No urgent or review-required emails.</p>';$('emails').innerHTML=emailsHtml}catch(err){$('notice').textContent='Connection error: '+err;$('notice').style.background='#ffe5e5'}}
-function escapeHtml(v){return String(v).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-async function startAgent(){$('notice').textContent='Starting agent...';const r=await api('/api/agent/start',{method:'POST'});if(!r.ok){$('notice').textContent='Error: '+r.error}refresh()}
-async function stopAgent(){$('notice').textContent='Stopping agent...';await api('/api/agent/stop',{method:'POST'});refresh()}
-refresh();setInterval(refresh,4000)
+    const $ = (id) =>
+        document.getElementById(id);
+
+    let dashboardEmails = [];
+    let reviewEmails = [];
+
+    /* ================================================================
+       THEME
+    ================================================================ */
+
+    function applyTheme(theme) {
+        document.documentElement.classList.toggle(
+            "dark",
+            theme === "dark"
+        );
+
+        localStorage.setItem(
+            "platremo-theme",
+            theme
+        );
+    }
+
+    const savedTheme =
+        localStorage.getItem("platremo-theme") ||
+        "light";
+
+    applyTheme(savedTheme);
+
+    $("themeToggle").addEventListener(
+        "click",
+        () => {
+            const isDark =
+                document.documentElement.classList.contains(
+                    "dark"
+                );
+
+            applyTheme(
+                isDark
+                    ? "light"
+                    : "dark"
+            );
+        }
+    );
+
+    /* ================================================================
+       SIDEBAR
+    ================================================================ */
+
+    const app =
+        $("app");
+
+    const collapsed =
+        localStorage.getItem(
+            "platremo-sidebar"
+        ) === "collapsed";
+
+    if (collapsed) {
+        app.classList.add(
+            "collapsed"
+        );
+    }
+
+    $("collapseButton").addEventListener(
+        "click",
+        () => {
+            app.classList.toggle(
+                "collapsed"
+            );
+
+            localStorage.setItem(
+                "platremo-sidebar",
+                app.classList.contains(
+                    "collapsed"
+                )
+                    ? "collapsed"
+                    : "expanded"
+            );
+        }
+    );
+
+    /* ================================================================
+       API
+    ================================================================ */
+
+    async function api(
+        url,
+        options = {}
+    ) {
+        const response =
+            await fetch(
+                url,
+                options
+            );
+
+        const data =
+            await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.error ||
+                `Request failed: ${response.status}`
+            );
+        }
+
+        return data;
+    }
+
+    /* ================================================================
+       DASHBOARD REFRESH
+    ================================================================ */
+
+    async function refreshDashboard() {
+
+        try {
+
+            const [
+                status,
+                stats,
+                pending,
+                review
+            ] = await Promise.all([
+                api("/api/agent/status"),
+                api("/api/stats"),
+                api("/api/pending-emails"),
+                api("/api/human-review-queue")
+            ]);
+
+            dashboardEmails =
+                Array.isArray(
+                    pending
+                )
+                    ? pending
+                    : (
+                        pending.emails ||
+                        []
+                    );
+
+            reviewEmails =
+                Array.isArray(
+                    review
+                )
+                    ? review
+                    : (
+                        review.emails ||
+                        []
+                    );
+
+            updateAgent(
+                status,
+                stats
+            );
+
+            updateStats(
+                stats
+            );
+
+            renderActivity(
+                dashboardEmails
+            );
+
+            renderUrgent(
+                dashboardEmails
+            );
+
+            renderReview(
+                reviewEmails
+            );
+
+            updateBadges(
+                stats,
+                reviewEmails,
+                dashboardEmails
+            );
+
+        } catch (error) {
+
+            console.error(
+                "Dashboard refresh failed:",
+                error
+            );
+
+            showStatusError(
+                "Could not refresh dashboard data."
+            );
+        }
+    }
+
+    /* ================================================================
+       STATS
+    ================================================================ */
+
+    function updateStats(
+        stats
+    ) {
+        $("total").textContent =
+            stats.total ?? 0;
+
+        $("urgent").textContent =
+            stats.urgent ?? 0;
+
+        $("auto").textContent =
+            stats.sent ?? 0;
+
+        $("humanReview").textContent =
+            stats.human_review ?? 0;
+
+        $("processed").textContent =
+            `${stats.processed ?? stats.total ?? 0} emails`;
+    }
+
+    /* ================================================================
+       AGENT
+    ================================================================ */
+
+    function updateAgent(
+        status,
+        stats
+    ) {
+
+        const running =
+            Boolean(
+                status.running
+            );
+
+        $("agentStatus").textContent =
+            running
+                ? "Running"
+                : "Stopped";
+
+        $("agentStatusText").textContent =
+            running
+                ? "Active"
+                : "Ready";
+
+        $("agentStatusDot").style.background =
+            running
+                ? "#73766a"
+                : "#9e6752";
+
+        $("start").disabled =
+            running;
+
+        $("stop").disabled =
+            !running;
+
+        if (status.last_run) {
+            $("lastRun").textContent =
+                status.last_run;
+        } else {
+            $("lastRun").textContent =
+                "—";
+        }
+
+        if (status.last_error) {
+
+            showStatusError(
+                status.last_error
+            );
+
+        } else if (running) {
+
+            $("notice").className =
+                "status-message";
+
+            $("notice").textContent =
+                "Agent is running and processing your email pipeline.";
+
+        } else {
+
+            $("notice").className =
+                "status-message";
+
+            $("notice").textContent =
+                "Agent is ready. Start it to begin processing emails.";
+        }
+    }
+
+    function showStatusError(
+        message
+    ) {
+        $("notice").className =
+            "status-message error";
+
+        $("notice").textContent =
+            message;
+    }
+
+    /* ================================================================
+       ACTIVITY
+    ================================================================ */
+
+    function renderActivity(
+        emails
+    ) {
+
+        const list =
+            $("activityList");
+
+        if (!emails.length) {
+
+            list.innerHTML = `
+                <div class="empty-state">
+                    No processed emails yet.
+                </div>
+            `;
+
+            return;
+        }
+
+        list.innerHTML =
+            emails
+                .slice(0, 7)
+                .map(
+                    (email, index) => {
+
+                        const sender =
+                            email.sender ||
+                            "(unknown sender)";
+
+                        const subject =
+                            email.subject ||
+                            "(no subject)";
+
+                        const initial =
+                            sender
+                                .replace(
+                                    /<.*?>/g,
+                                    ""
+                                )
+                                .trim()
+                                .charAt(0)
+                                .toUpperCase() ||
+                            "E";
+
+                        const urgency =
+                            String(
+                                email.decision_urgency ||
+                                ""
+                            ).toLowerCase();
+
+                        const intent =
+                            String(
+                                email.decision_intent ||
+                                ""
+                            ).toLowerCase();
+
+                        let tag = "Processed";
+                        let tagClass = "";
+
+                        if (
+                            urgency === "high"
+                        ) {
+                            tag = "High";
+                            tagClass = "high";
+                        } else if (
+                            intent === "promotion"
+                        ) {
+                            tag = "Promotion";
+                            tagClass = "promotion";
+                        } else if (
+                            intent
+                        ) {
+                            tag =
+                                capitalize(
+                                    intent
+                                );
+                        }
+
+                        return `
+                            <div
+                                class="activity-item"
+                                style="animation-delay:${index * 35}ms"
+                            >
+                                <div class="activity-avatar">
+                                    ${escapeHtml(initial)}
+                                </div>
+
+                                <div class="activity-main">
+
+                                    <div class="activity-sender">
+                                        ${escapeHtml(sender)}
+
+                                        <span class="tag ${tagClass}">
+                                            ${escapeHtml(tag)}
+                                        </span>
+                                    </div>
+
+                                    <div class="activity-subject">
+                                        ${escapeHtml(subject)}
+                                    </div>
+
+                                </div>
+
+                                <div class="activity-time">
+                                    ${formatTime(
+                                        email.timestamp ||
+                                        email.created_at
+                                    )}
+                                </div>
+                            </div>
+                        `;
+                    }
+                )
+                .join("");
+    }
+
+    /* ================================================================
+       URGENT
+    ================================================================ */
+
+    function renderUrgent(
+        emails
+    ) {
+
+        const list =
+            $("urgentList");
+
+        const urgent =
+            emails.filter(
+                email =>
+                    String(
+                        email.decision_urgency ||
+                        ""
+                    ).toLowerCase() ===
+                    "high"
+            );
+
+        $("notificationBadge").textContent =
+            urgent.length;
+
+        if (!urgent.length) {
+
+            list.innerHTML = `
+                <div class="empty-state">
+                    No urgent emails.
+                </div>
+            `;
+
+            return;
+        }
+
+        list.innerHTML =
+            urgent
+                .slice(0, 2)
+                .map(
+                    email => `
+                        <div class="urgent-item">
+
+                            <div class="urgent-top">
+
+                                <div class="urgent-sender">
+                                    ${escapeHtml(
+                                        email.sender ||
+                                        "(unknown sender)"
+                                    )}
+                                </div>
+
+                                <span class="priority">
+                                    High priority
+                                </span>
+
+                            </div>
+
+                            <div class="urgent-subject">
+                                ${escapeHtml(
+                                    email.subject ||
+                                    "(no subject)"
+                                )}
+                            </div>
+
+                            <a
+                                href="/review"
+                                class="urgent-action"
+                            >
+                                View details
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                >
+                                    <path
+                                        d="M5 12h14M13 6l6 6-6 6"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+
+                            </a>
+
+                        </div>
+                    `
+                )
+                .join("");
+    }
+
+    /* ================================================================
+       REVIEW
+    ================================================================ */
+
+    function renderReview(
+        emails
+    ) {
+
+        const list =
+            $("reviewList");
+
+        $("reviewBadge").textContent =
+            emails.length;
+
+        if (!emails.length) {
+
+            list.innerHTML = `
+                <div class="empty-state">
+                    No emails waiting for review.
+                </div>
+            `;
+
+            return;
+        }
+
+        list.innerHTML =
+            emails
+                .slice(0, 2)
+                .map(
+                    email => `
+                        <a
+                            href="/review"
+                            class="review-item"
+                        >
+
+                            <div class="review-icon">
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                >
+                                    <circle
+                                        cx="12"
+                                        cy="12"
+                                        r="8"
+                                    />
+                                    <path
+                                        d="M12 8v4l2 2"
+                                        stroke-linecap="round"
+                                    />
+                                </svg>
+                            </div>
+
+                            <div class="review-copy">
+
+                                <div class="review-sender">
+                                    ${escapeHtml(
+                                        email.sender ||
+                                        "(unknown sender)"
+                                    )}
+                                </div>
+
+                                <div class="review-subject">
+                                    ${escapeHtml(
+                                        email.subject ||
+                                        "(no subject)"
+                                    )}
+                                </div>
+
+                            </div>
+
+                            <div class="review-arrow">
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                >
+                                    <path
+                                        d="m9 18 6-6-6-6"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    />
+                                </svg>
+                            </div>
+
+                        </a>
+                    `
+                )
+                .join("");
+    }
+
+    /* ================================================================
+       BADGES
+    ================================================================ */
+
+    function updateBadges(
+        stats,
+        review,
+        emails
+    ) {
+
+        $("historyBadge").textContent =
+            emails.length;
+
+        $("reviewBadge").textContent =
+            review.length;
+    }
+
+    /* ================================================================
+       SEARCH
+    ================================================================ */
+
+    $("searchInput").addEventListener(
+        "input",
+        event => {
+
+            const query =
+                event.target.value
+                    .trim()
+                    .toLowerCase();
+
+            if (!query) {
+
+                renderActivity(
+                    dashboardEmails
+                );
+
+                return;
+            }
+
+            const filtered =
+                dashboardEmails.filter(
+                    email => {
+
+                        const sender =
+                            String(
+                                email.sender ||
+                                ""
+                            ).toLowerCase();
+
+                        const subject =
+                            String(
+                                email.subject ||
+                                ""
+                            ).toLowerCase();
+
+                        return (
+                            sender.includes(query) ||
+                            subject.includes(query)
+                        );
+                    }
+                );
+
+            renderActivity(
+                filtered
+            );
+        }
+    );
+
+    /* ================================================================
+       START / STOP
+    ================================================================ */
+
+    async function startAgent() {
+
+        $("notice").className =
+            "status-message";
+
+        $("notice").textContent =
+            "Starting Email Agent...";
+
+        try {
+
+            const result =
+                await api(
+                    "/api/agent/start",
+                    {
+                        method: "POST"
+                    }
+                );
+
+            showToast(
+                result.message ||
+                "Agent started."
+            );
+
+            await refreshDashboard();
+
+        } catch (error) {
+
+            showStatusError(
+                error.message
+            );
+
+            showToast(
+                error.message
+            );
+        }
+    }
+
+    async function stopAgent() {
+
+        $("notice").className =
+            "status-message";
+
+        $("notice").textContent =
+            "Stopping Email Agent...";
+
+        try {
+
+            const result =
+                await api(
+                    "/api/agent/stop",
+                    {
+                        method: "POST"
+                    }
+                );
+
+            showToast(
+                result.message ||
+                "Stop requested."
+            );
+
+            await refreshDashboard();
+
+        } catch (error) {
+
+            showStatusError(
+                error.message
+            );
+        }
+    }
+
+    /* ================================================================
+       MIRI
+    ================================================================ */
+
+    function askMiri() {
+
+        const input =
+            $("miriInput");
+
+        const question =
+            input.value.trim();
+
+        if (!question) {
+            return;
+        }
+
+        input.value = "";
+
+        showToast(
+            "Miri will become your interactive assistant in the next phase."
+        );
+    }
+
+    /* ================================================================
+       TOAST
+    ================================================================ */
+
+    let toastTimer;
+
+    function showToast(
+        message
+    ) {
+
+        const toast =
+            $("toast");
+
+        toast.textContent =
+            message;
+
+        toast.classList.add(
+            "show"
+        );
+
+        clearTimeout(
+            toastTimer
+        );
+
+        toastTimer =
+            setTimeout(
+                () => {
+                    toast.classList.remove(
+                        "show"
+                    );
+                },
+                2600
+            );
+    }
+
+    /* ================================================================
+       HELPERS
+    ================================================================ */
+
+    function escapeHtml(
+        value
+    ) {
+        return String(
+            value ?? ""
+        ).replace(
+            /[&<>"']/g,
+            character => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            }[character])
+        );
+    }
+
+    function capitalize(
+        value
+    ) {
+        if (!value) {
+            return "";
+        }
+
+        return (
+            value.charAt(0).toUpperCase() +
+            value.slice(1)
+        );
+    }
+
+    function formatTime(
+        value
+    ) {
+
+        if (!value) {
+            return "Recently";
+        }
+
+        const date =
+            new Date(value);
+
+        if (
+            Number.isNaN(
+                date.getTime()
+            )
+        ) {
+            return "Recently";
+        }
+
+        return date.toLocaleTimeString(
+            [],
+            {
+                hour: "numeric",
+                minute: "2-digit"
+            }
+        );
+    }
+
+    /* ================================================================
+       INITIAL LOAD
+    ================================================================ */
+
+    refreshDashboard();
+
+    setInterval(
+        refreshDashboard,
+        5000
+    );
 </script>
-</body></html>
+
+</body>
+</html>
