@@ -2,9 +2,13 @@
 
 import base64
 import html as html_lib
+import mimetypes
 import os
 import re
 from datetime import datetime, timezone
+from email import encoders
+from email.mime.base import MIMEBase
+from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.utils import parsedate_to_datetime
 
@@ -22,6 +26,9 @@ class GmailEmailConnector:
     SCOPES = [
         "https://www.googleapis.com/auth/gmail.modify"
     ]
+
+    # Gmail's practical attachment limit is approximately 25 MB.
+    MAX_ATTACHMENT_SIZE = 25 * 1024 * 1024
 
     def __init__(self, credentials_path: str = None):
         """Initialize the Gmail connector."""
@@ -435,6 +442,241 @@ class GmailEmailConnector:
         return "", attachments
 
     # ------------------------------------------------------------------
+    # ATTACHMENT HELPERS
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _normalize_attachment(
+        attachment,
+    ) -> dict:
+        """
+        Normalize one attachment definition.
+
+        Supported format:
+
+        {
+            "path": "/path/to/file.pdf",
+            "filename": "document.pdf",
+            "mime_type": "application/pdf"
+        }
+
+        Only "path" is required.
+        """
+
+        if isinstance(
+            attachment,
+            str,
+        ):
+            attachment = {
+                "path": attachment,
+            }
+
+        if not isinstance(
+            attachment,
+            dict,
+        ):
+            raise ValueError(
+                "Each attachment must be a file path "
+                "or an attachment object."
+            )
+
+        path = (
+            attachment.get("path")
+            or attachment.get("file_path")
+            or attachment.get("filepath")
+        )
+
+        if not path:
+            raise ValueError(
+                "Attachment is missing a file path."
+            )
+
+        path = os.path.abspath(
+            os.path.expanduser(
+                str(path)
+            )
+        )
+
+        if not os.path.exists(path):
+            raise FileNotFoundError(
+                f"Attachment file not found: {path}"
+            )
+
+        if not os.path.isfile(path):
+            raise ValueError(
+                f"Attachment path is not a file: {path}"
+            )
+
+        filename = (
+            attachment.get("filename")
+            or attachment.get("name")
+            or os.path.basename(path)
+        )
+
+        mime_type = (
+            attachment.get("mime_type")
+            or attachment.get("content_type")
+        )
+
+        if not mime_type:
+            mime_type, _ = mimetypes.guess_type(
+                filename
+            )
+
+        if not mime_type:
+            mime_type = (
+                "application/octet-stream"
+            )
+
+        return {
+            "path": path,
+            "filename": str(filename),
+            "mime_type": str(mime_type),
+        }
+
+    @classmethod
+    def _prepare_attachments(
+        cls,
+        attachments,
+    ) -> list:
+        """
+        Validate and normalize all attachments.
+
+        The total attachment size is limited to 25 MB.
+        """
+
+        if not attachments:
+            return []
+
+        if isinstance(
+            attachments,
+            dict,
+        ):
+            attachments = [
+                attachments
+            ]
+
+        elif isinstance(
+            attachments,
+            str,
+        ):
+            attachments = [
+                attachments
+            ]
+
+        elif not isinstance(
+            attachments,
+            (
+                list,
+                tuple,
+            ),
+        ):
+            raise ValueError(
+                "Attachments must be a list, "
+                "dictionary, or file path."
+            )
+
+        normalized = []
+        total_size = 0
+
+        for attachment in attachments:
+            item = cls._normalize_attachment(
+                attachment
+            )
+
+            file_size = os.path.getsize(
+                item["path"]
+            )
+
+            total_size += file_size
+
+            if (
+                total_size
+                > cls.MAX_ATTACHMENT_SIZE
+            ):
+                raise ValueError(
+                    "Total attachment size exceeds "
+                    "the 25 MB Gmail limit."
+                )
+
+            normalized.append(
+                item
+            )
+
+        return normalized
+
+    @classmethod
+    def _build_mime_attachment(
+        cls,
+        attachment: dict,
+    ):
+        """Build a MIME attachment from a local file."""
+
+        path = attachment["path"]
+        filename = attachment["filename"]
+        mime_type = attachment["mime_type"]
+
+        if not os.path.isfile(path):
+            raise FileNotFoundError(
+                f"Attachment file not found: {path}"
+            )
+
+        file_size = os.path.getsize(
+            path
+        )
+
+        if file_size > cls.MAX_ATTACHMENT_SIZE:
+            raise ValueError(
+                f"Attachment '{filename}' exceeds "
+                "the 25 MB Gmail limit."
+            )
+
+        try:
+            maintype, subtype = (
+                mime_type.split(
+                    "/",
+                    1,
+                )
+            )
+
+        except ValueError:
+            maintype = (
+                "application"
+            )
+            subtype = (
+                "octet-stream"
+            )
+
+        with open(
+            path,
+            "rb",
+        ) as attachment_file:
+            payload = (
+                attachment_file.read()
+            )
+
+        mime_part = MIMEBase(
+            maintype,
+            subtype,
+        )
+
+        mime_part.set_payload(
+            payload
+        )
+
+        encoders.encode_base64(
+            mime_part
+        )
+
+        mime_part.add_header(
+            "Content-Disposition",
+            "attachment",
+            filename=filename,
+        )
+
+        return mime_part
+
+    # ------------------------------------------------------------------
     # SEND REPLY
     # ------------------------------------------------------------------
 
@@ -632,8 +874,25 @@ class GmailEmailConnector:
         subject: str,
         body: str,
         sender_email: str = None,
+        attachments: list = None,
     ) -> str:
-        """Send a normal Gmail message."""
+        """
+        Send a Gmail message.
+
+        Supports optional file attachments.
+
+        Attachment format:
+
+            [
+                {
+                    "path": "/path/to/file.pdf",
+                    "filename": "document.pdf",
+                    "mime_type": "application/pdf"
+                }
+            ]
+
+        The "filename" and "mime_type" fields are optional.
+        """
 
         if not to_email:
             print(
@@ -643,11 +902,41 @@ class GmailEmailConnector:
             return None
 
         try:
-            message_body = MIMEText(
-                body or "",
-                "plain",
-                "utf-8",
+            normalized_attachments = (
+                self._prepare_attachments(
+                    attachments
+                )
             )
+
+            # ----------------------------------------------------------
+            # MESSAGE CONTAINER
+            # ----------------------------------------------------------
+
+            if normalized_attachments:
+                message_body = MIMEMultipart(
+                    "mixed"
+                )
+
+                text_part = MIMEText(
+                    body or "",
+                    "plain",
+                    "utf-8",
+                )
+
+                message_body.attach(
+                    text_part
+                )
+
+            else:
+                message_body = MIMEText(
+                    body or "",
+                    "plain",
+                    "utf-8",
+                )
+
+            # ----------------------------------------------------------
+            # HEADERS
+            # ----------------------------------------------------------
 
             message_body["To"] = (
                 to_email
@@ -661,6 +950,27 @@ class GmailEmailConnector:
                 message_body["From"] = (
                     sender_email
                 )
+
+            # ----------------------------------------------------------
+            # ATTACH FILES
+            # ----------------------------------------------------------
+
+            for attachment in (
+                normalized_attachments
+            ):
+                mime_attachment = (
+                    self._build_mime_attachment(
+                        attachment
+                    )
+                )
+
+                message_body.attach(
+                    mime_attachment
+                )
+
+            # ----------------------------------------------------------
+            # ENCODE COMPLETE MESSAGE
+            # ----------------------------------------------------------
 
             raw = (
                 base64.urlsafe_b64encode(
@@ -686,10 +996,19 @@ class GmailEmailConnector:
                 "id"
             )
 
-            print(
-                "Email sent successfully. "
-                f"Gmail message ID: {sent_id}"
-            )
+            if normalized_attachments:
+                print(
+                    "Email with "
+                    f"{len(normalized_attachments)} "
+                    "attachment(s) sent successfully. "
+                    f"Gmail message ID: {sent_id}"
+                )
+
+            else:
+                print(
+                    "Email sent successfully. "
+                    f"Gmail message ID: {sent_id}"
+                )
 
             return sent_id
 
