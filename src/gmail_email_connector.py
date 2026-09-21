@@ -1,1069 +1,527 @@
-"""Gmail API connector for sending and receiving emails."""
+"""
+Gmail email connector.
+
+Handles:
+- Gmail OAuth authentication
+- Reading Gmail messages
+- Paginated Gmail synchronization
+- Sending plain-text emails
+- Sending emails with attachments
+"""
+
+from __future__ import annotations
 
 import base64
-import html as html_lib
+import json
 import mimetypes
 import os
-import re
-from datetime import datetime, timezone
-from email import encoders
+from email.mime.application import MIMEApplication
 from email.mime.base import MIMEBase
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
-from email.utils import parsedate_to_datetime
+from email import encoders
+from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 from google.auth.transport.requests import Request
-from google.oauth2.credentials import Credentials as UserCredentials
+from google.oauth2.credentials import Credentials
+from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
 
-from src.email_database import init_email_db, save_email
+from src.email_database import save_email
 from src.email_models import Email
 
 
+SCOPES = [
+    "https://www.googleapis.com/auth/gmail.modify"
+]
+
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+DEFAULT_CREDENTIALS_PATH = (
+    BASE_DIR / "gmail_oauth_credentials.json"
+)
+
+DEFAULT_TOKEN_PATH = (
+    BASE_DIR / "gmail_token.json"
+)
+
+
 class GmailEmailConnector:
-    """Connector for Gmail API - sending and receiving emails."""
+    """
+    Gmail API connector.
 
-    SCOPES = [
-        "https://www.googleapis.com/auth/gmail.modify"
-    ]
+    The connector supports paginated reads so the application
+    can synchronize more than the first Gmail API page.
+    """
 
-    # Gmail's practical attachment limit is approximately 25 MB.
-    MAX_ATTACHMENT_SIZE = 25 * 1024 * 1024
+    def __init__(
+        self,
+        credentials_path: Optional[str] = None,
+        token_path: Optional[str] = None,
+    ) -> None:
 
-    def __init__(self, credentials_path: str = None):
-        """Initialize the Gmail connector."""
-
-        # --------------------------------------------------------------
-        # GMAIL OAUTH CREDENTIALS
-        # --------------------------------------------------------------
-
-        credentials_json = os.getenv(
-            "GMAIL_CREDENTIALS_JSON"
+        self.credentials_path = Path(
+            credentials_path
+            or os.getenv(
+                "GMAIL_CREDENTIALS_PATH",
+                str(DEFAULT_CREDENTIALS_PATH),
+            )
         )
 
-        if credentials_json:
-            self.credentials_path = (
-                "/tmp/gmail_oauth_credentials.json"
-            )
-
-            with open(
-                self.credentials_path,
-                "w",
-                encoding="utf-8",
-            ) as file:
-                file.write(credentials_json)
-
-        else:
-            self.credentials_path = (
-                credentials_path
-                or os.getenv(
-                    "GMAIL_CREDENTIALS_PATH",
-                    "gmail_oauth_credentials.json",
-                )
-            )
-
-        # --------------------------------------------------------------
-        # GMAIL OAUTH TOKEN
-        # --------------------------------------------------------------
-
-        token_json = os.getenv(
-            "GMAIL_TOKEN_JSON"
-        )
-
-        if token_json:
-            self.token_path = "/tmp/gmail_token.json"
-
-            with open(
-                self.token_path,
-                "w",
-                encoding="utf-8",
-            ) as file:
-                file.write(token_json)
-
-        else:
-            self.token_path = os.getenv(
+        self.token_path = Path(
+            token_path
+            or os.getenv(
                 "GMAIL_TOKEN_PATH",
-                os.path.join(
-                    os.path.dirname(
-                        self.credentials_path
-                    ) or ".",
-                    "token.json",
-                ),
+                str(DEFAULT_TOKEN_PATH),
             )
+        )
 
-        self._service = None
+        self.service = self._authenticate()
 
-    # ------------------------------------------------------------------
+
+    # ============================================================
     # AUTHENTICATION
-    # ------------------------------------------------------------------
-
-    @property
-    def service(self):
-        """Return the authenticated Gmail API service."""
-
-        if self._service is None:
-            self._authenticate()
-
-        return self._service
+    # ============================================================
 
     def _authenticate(self):
-        """Authenticate with Gmail using the OAuth token."""
+        """
+        Authenticate with Gmail OAuth.
+        """
 
-        if not os.path.exists(
-            self.credentials_path
-        ):
-            raise FileNotFoundError(
-                "Gmail credentials file not found: "
-                f"{self.credentials_path}"
+        credentials: Optional[Credentials] = None
+
+        if self.token_path.exists():
+
+            credentials = Credentials.from_authorized_user_file(
+                str(self.token_path),
+                SCOPES,
             )
 
-        if not os.path.exists(
-            self.token_path
-        ):
-            raise FileNotFoundError(
-                "Gmail token file not found: "
-                f"{self.token_path}. "
-                "Set GMAIL_TOKEN_JSON or "
-                "GMAIL_TOKEN_PATH."
+        if credentials and credentials.expired and credentials.refresh_token:
+
+            credentials.refresh(Request())
+
+            self._save_credentials(
+                credentials
             )
 
-        credentials = None
+        if not credentials or not credentials.valid:
 
-        # --------------------------------------------------------------
-        # LOAD TOKEN
-        # --------------------------------------------------------------
+            if not self.credentials_path.exists():
 
-        try:
-            credentials = (
-                UserCredentials.from_authorized_user_file(
-                    self.token_path,
-                    self.SCOPES,
-                )
-            )
-
-        except Exception as exc:
-            print(
-                f"Token load error: {exc}"
-            )
-
-        # --------------------------------------------------------------
-        # REFRESH TOKEN
-        # --------------------------------------------------------------
-
-        if (
-            credentials
-            and credentials.expired
-            and credentials.refresh_token
-        ):
-            print(
-                "Refreshing Gmail OAuth token..."
-            )
-
-            try:
-                credentials.refresh(
-                    Request()
+                raise FileNotFoundError(
+                    "Gmail OAuth credentials file was not found: "
+                    f"{self.credentials_path}"
                 )
 
-            except Exception as exc:
-                raise RuntimeError(
-                    "Could not refresh Gmail OAuth token: "
-                    f"{exc}"
-                ) from exc
-
-        # --------------------------------------------------------------
-        # INVALID TOKEN
-        # --------------------------------------------------------------
-
-        elif (
-            not credentials
-            or not credentials.valid
-        ):
-            raise RuntimeError(
-                "Gmail OAuth token is missing or invalid. "
-                "Please provide a valid GMAIL_TOKEN_JSON "
-                "or GMAIL_TOKEN_PATH."
+            flow = InstalledAppFlow.from_client_secrets_file(
+                str(self.credentials_path),
+                SCOPES,
             )
 
-        # --------------------------------------------------------------
-        # SAVE REFRESHED TOKEN
-        # --------------------------------------------------------------
-
-        try:
-            token_dir = os.path.dirname(
-                self.token_path
+            credentials = flow.run_local_server(
+                port=0
             )
 
-            if token_dir:
-                os.makedirs(
-                    token_dir,
-                    exist_ok=True,
-                )
-
-            with open(
-                self.token_path,
-                "w",
-                encoding="utf-8",
-            ) as token_file:
-                token_file.write(
-                    credentials.to_json()
-                )
-
-        except Exception as exc:
-            print(
-                "Warning: could not save refreshed "
-                f"token: {exc}"
+            self._save_credentials(
+                credentials
             )
 
-        # --------------------------------------------------------------
-        # BUILD SERVICE
-        # --------------------------------------------------------------
-
-        self._service = build(
+        return build(
             "gmail",
             "v1",
             credentials=credentials,
             cache_discovery=False,
         )
 
-        print(
-            "Gmail API connected successfully."
+
+    def _save_credentials(
+        self,
+        credentials: Credentials,
+    ) -> None:
+        """
+        Persist OAuth credentials.
+        """
+
+        self.token_path.parent.mkdir(
+            parents=True,
+            exist_ok=True,
         )
 
-    # ------------------------------------------------------------------
+        self.token_path.write_text(
+            credentials.to_json(),
+            encoding="utf-8",
+        )
+
+
+    # ============================================================
     # HELPERS
-    # ------------------------------------------------------------------
+    # ============================================================
+
+    @staticmethod
+    def _decode_body(
+        payload: Dict[str, Any],
+    ) -> str:
+        """
+        Decode the readable text body from a Gmail message payload.
+        """
+
+        body_data = (
+            payload
+            .get("body", {})
+            .get("data")
+        )
+
+        if body_data:
+
+            try:
+
+                return base64.urlsafe_b64decode(
+                    body_data
+                ).decode(
+                    "utf-8",
+                    errors="replace",
+                )
+
+            except Exception:
+                return ""
+
+        parts = payload.get("parts", []) or []
+
+        plain_text_parts: List[str] = []
+        html_parts: List[str] = []
+
+        for part in parts:
+
+            mime_type = (
+                part.get("mimeType", "")
+                or ""
+            )
+
+            nested_parts = part.get(
+                "parts"
+            )
+
+            if nested_parts:
+
+                nested_body = self._decode_body(
+                    part
+                )
+
+                if nested_body:
+
+                    if mime_type == "text/plain":
+
+                        plain_text_parts.append(
+                            nested_body
+                        )
+
+                    elif mime_type == "text/html":
+
+                        html_parts.append(
+                            nested_body
+                        )
+
+                    else:
+
+                        plain_text_parts.append(
+                            nested_body
+                        )
+
+                continue
+
+            data = (
+                part
+                .get("body", {})
+                .get("data")
+            )
+
+            if not data:
+                continue
+
+            try:
+
+                decoded = base64.urlsafe_b64decode(
+                    data
+                ).decode(
+                    "utf-8",
+                    errors="replace",
+                )
+
+            except Exception:
+                continue
+
+            if mime_type == "text/plain":
+
+                plain_text_parts.append(
+                    decoded
+                )
+
+            elif mime_type == "text/html":
+
+                html_parts.append(
+                    decoded
+                )
+
+        if plain_text_parts:
+
+            return "\n".join(
+                part.strip()
+                for part in plain_text_parts
+                if part.strip()
+            ).strip()
+
+        if html_parts:
+
+            return "\n".join(
+                part.strip()
+                for part in html_parts
+                if part.strip()
+            ).strip()
+
+        return ""
+
 
     @staticmethod
     def _get_header(
-        headers,
+        headers: List[Dict[str, Any]],
         name: str,
     ) -> str:
-        """Get a Gmail header case-insensitively."""
 
         target = name.lower()
 
         for header in headers:
+
             if (
-                header.get(
-                    "name",
-                    "",
+                str(
+                    header.get("name", "")
                 ).lower()
                 == target
             ):
-                return header.get(
-                    "value",
-                    "",
+
+                return str(
+                    header.get("value", "")
                 )
 
         return ""
 
+
     @staticmethod
-    def _decode_body(
-        data: str,
-    ) -> str:
-        """Decode Gmail base64url body data."""
+    def _get_attachments(
+        payload: Dict[str, Any],
+    ) -> List[str]:
+        """
+        Return attachment filenames.
+        """
 
-        if not data:
-            return ""
+        attachments: List[str] = []
 
-        try:
-            padding = "=" * (
-                -len(data) % 4
-            )
+        def walk(
+            current_payload: Dict[str, Any]
+        ) -> None:
 
-            decoded = (
-                base64.urlsafe_b64decode(
-                    data + padding
+            filename = (
+                current_payload.get(
+                    "filename"
                 )
-            )
-
-            return decoded.decode(
-                "utf-8",
-                errors="replace",
-            )
-
-        except Exception as exc:
-            print(
-                f"Body decode error: {exc}"
-            )
-            return ""
-
-    @staticmethod
-    def _clean_html(
-        html_text: str,
-    ) -> str:
-        """Convert basic HTML email content to readable text."""
-
-        if not html_text:
-            return ""
-
-        # Remove script/style blocks completely.
-        html_text = re.sub(
-            r"<(script|style)[^>]*>.*?</\1>",
-            " ",
-            html_text,
-            flags=re.IGNORECASE | re.DOTALL,
-        )
-
-        # Convert common block elements into line breaks.
-        html_text = re.sub(
-            r"</(p|div|br|li|tr|h[1-6])>",
-            "\n",
-            html_text,
-            flags=re.IGNORECASE,
-        )
-
-        # Remove remaining HTML tags.
-        html_text = re.sub(
-            r"<[^>]+>",
-            " ",
-            html_text,
-        )
-
-        html_text = html_lib.unescape(
-            html_text
-        )
-
-        # Normalize whitespace while preserving useful line breaks.
-        html_text = re.sub(
-            r"[ \t]+",
-            " ",
-            html_text,
-        )
-
-        html_text = re.sub(
-            r"\n\s*\n+",
-            "\n\n",
-            html_text,
-        )
-
-        return html_text.strip()
-
-    def _extract_body_and_attachments(
-        self,
-        payload,
-    ):
-        """
-        Extract plain text / HTML body and attachment names
-        from a Gmail MIME payload.
-        """
-
-        plain_parts = []
-        html_parts = []
-        attachments = []
-
-        def walk(part):
-            mime_type = part.get(
-                "mimeType",
-                "",
-            )
-
-            filename = part.get(
-                "filename",
-                "",
-            )
+                or ""
+            ).strip()
 
             if filename:
+
                 attachments.append(
                     filename
                 )
 
-            body = (
-                part.get(
-                    "body",
-                    {},
-                )
-                or {}
-            )
-
-            data = body.get(
-                "data"
-            )
-
-            if data:
-                decoded = self._decode_body(
-                    data
-                )
-
-                if mime_type == "text/plain":
-                    plain_parts.append(
-                        decoded
-                    )
-
-                elif mime_type == "text/html":
-                    html_parts.append(
-                        decoded
-                    )
-
-            for child in (
-                part.get(
+            for part in (
+                current_payload.get(
                     "parts",
-                    [],
+                    []
                 )
                 or []
             ):
-                walk(child)
 
-        walk(
-            payload or {}
+                walk(part)
+
+        walk(payload)
+
+        return attachments
+
+
+    def _message_to_email(
+        self,
+        message: Dict[str, Any],
+    ) -> Email:
+
+        payload = (
+            message.get(
+                "payload"
+            )
+            or {}
         )
 
-        # --------------------------------------------------------------
-        # PLAIN TEXT
-        # --------------------------------------------------------------
-
-        plain_text = "\n\n".join(
-            part.strip()
-            for part in plain_parts
-            if part.strip()
+        headers = (
+            payload.get(
+                "headers",
+                []
+            )
+            or []
         )
 
-        if plain_text:
-            return plain_text, attachments
-
-        # --------------------------------------------------------------
-        # HTML FALLBACK
-        # --------------------------------------------------------------
-
-        html_text = "\n\n".join(
-            part.strip()
-            for part in html_parts
-            if part.strip()
+        sender = self._get_header(
+            headers,
+            "From",
         )
 
-        if html_text:
-            return (
-                self._clean_html(
-                    html_text
-                ),
-                attachments,
-            )
-
-        return "", attachments
-
-    # ------------------------------------------------------------------
-    # ATTACHMENT HELPERS
-    # ------------------------------------------------------------------
-
-    @staticmethod
-    def _normalize_attachment(
-        attachment,
-    ) -> dict:
-        """
-        Normalize one attachment definition.
-
-        Supported format:
-
-        {
-            "path": "/path/to/file.pdf",
-            "filename": "document.pdf",
-            "mime_type": "application/pdf"
-        }
-
-        Only "path" is required.
-        """
-
-        if isinstance(
-            attachment,
-            str,
-        ):
-            attachment = {
-                "path": attachment,
-            }
-
-        if not isinstance(
-            attachment,
-            dict,
-        ):
-            raise ValueError(
-                "Each attachment must be a file path "
-                "or an attachment object."
-            )
-
-        path = (
-            attachment.get("path")
-            or attachment.get("file_path")
-            or attachment.get("filepath")
+        recipient = self._get_header(
+            headers,
+            "To",
         )
 
-        if not path:
-            raise ValueError(
-                "Attachment is missing a file path."
-            )
-
-        path = os.path.abspath(
-            os.path.expanduser(
-                str(path)
-            )
+        subject = self._get_header(
+            headers,
+            "Subject",
         )
 
-        if not os.path.exists(path):
-            raise FileNotFoundError(
-                f"Attachment file not found: {path}"
-            )
-
-        if not os.path.isfile(path):
-            raise ValueError(
-                f"Attachment path is not a file: {path}"
-            )
-
-        filename = (
-            attachment.get("filename")
-            or attachment.get("name")
-            or os.path.basename(path)
+        timestamp = self._get_header(
+            headers,
+            "Date",
         )
 
-        mime_type = (
-            attachment.get("mime_type")
-            or attachment.get("content_type")
-        )
-
-        if not mime_type:
-            mime_type, _ = mimetypes.guess_type(
-                filename
-            )
-
-        if not mime_type:
-            mime_type = (
-                "application/octet-stream"
-            )
-
-        return {
-            "path": path,
-            "filename": str(filename),
-            "mime_type": str(mime_type),
-        }
-
-    @classmethod
-    def _prepare_attachments(
-        cls,
-        attachments,
-    ) -> list:
-        """
-        Validate and normalize all attachments.
-
-        The total attachment size is limited to 25 MB.
-        """
-
-        if not attachments:
-            return []
-
-        if isinstance(
-            attachments,
-            dict,
-        ):
-            attachments = [
-                attachments
-            ]
-
-        elif isinstance(
-            attachments,
-            str,
-        ):
-            attachments = [
-                attachments
-            ]
-
-        elif not isinstance(
-            attachments,
-            (
-                list,
-                tuple,
-            ),
-        ):
-            raise ValueError(
-                "Attachments must be a list, "
-                "dictionary, or file path."
-            )
-
-        normalized = []
-        total_size = 0
-
-        for attachment in attachments:
-            item = cls._normalize_attachment(
-                attachment
-            )
-
-            file_size = os.path.getsize(
-                item["path"]
-            )
-
-            total_size += file_size
-
-            if (
-                total_size
-                > cls.MAX_ATTACHMENT_SIZE
-            ):
-                raise ValueError(
-                    "Total attachment size exceeds "
-                    "the 25 MB Gmail limit."
-                )
-
-            normalized.append(
-                item
-            )
-
-        return normalized
-
-    @classmethod
-    def _build_mime_attachment(
-        cls,
-        attachment: dict,
-    ):
-        """Build a MIME attachment from a local file."""
-
-        path = attachment["path"]
-        filename = attachment["filename"]
-        mime_type = attachment["mime_type"]
-
-        if not os.path.isfile(path):
-            raise FileNotFoundError(
-                f"Attachment file not found: {path}"
-            )
-
-        file_size = os.path.getsize(
-            path
-        )
-
-        if file_size > cls.MAX_ATTACHMENT_SIZE:
-            raise ValueError(
-                f"Attachment '{filename}' exceeds "
-                "the 25 MB Gmail limit."
-            )
-
-        try:
-            maintype, subtype = (
-                mime_type.split(
-                    "/",
-                    1,
-                )
-            )
-
-        except ValueError:
-            maintype = (
-                "application"
-            )
-            subtype = (
-                "octet-stream"
-            )
-
-        with open(
-            path,
-            "rb",
-        ) as attachment_file:
-            payload = (
-                attachment_file.read()
-            )
-
-        mime_part = MIMEBase(
-            maintype,
-            subtype,
-        )
-
-        mime_part.set_payload(
+        body = self._decode_body(
             payload
         )
 
-        encoders.encode_base64(
-            mime_part
+        attachments = self._get_attachments(
+            payload
         )
 
-        mime_part.add_header(
-            "Content-Disposition",
-            "attachment",
-            filename=filename,
-        )
-
-        return mime_part
-
-    # ------------------------------------------------------------------
-    # SEND REPLY
-    # ------------------------------------------------------------------
-
-    def send_reply(
-        self,
-        message_id: str,
-        reply_text: str,
-        subject: str = None,
-    ) -> str:
-        """
-        Reply to an existing Gmail message.
-
-        The reply is placed in the same Gmail thread whenever
-        Gmail provides a thread ID.
-        """
-
-        try:
-            message = (
-                self.service
-                .users()
-                .messages()
-                .get(
-                    userId="me",
-                    id=message_id,
-                    format="full",
-                )
-                .execute()
-            )
-
-            payload = (
+        return Email(
+            message_id=str(
                 message.get(
-                    "payload",
-                    {},
+                    "id",
+                    ""
                 )
-                or {}
-            )
-
-            headers = (
-                payload.get(
-                    "headers",
-                    [],
+            ),
+            thread_id=str(
+                message.get(
+                    "threadId",
+                    ""
                 )
-                or []
-            )
+            ),
+            sender=sender,
+            recipient=recipient,
+            subject=subject,
+            body=body,
+            timestamp=timestamp,
+            attachments=attachments,
+        )
 
-            original_sender = (
-                self._get_header(
-                    headers,
-                    "From",
-                )
-            )
 
-            original_subject = (
-                self._get_header(
-                    headers,
-                    "Subject",
-                )
-            )
-
-            original_message_id = (
-                self._get_header(
-                    headers,
-                    "Message-ID",
-                )
-            )
-
-            original_references = (
-                self._get_header(
-                    headers,
-                    "References",
-                )
-            )
-
-            if not original_sender:
-                print(
-                    "Could not determine "
-                    "original sender."
-                )
-                return None
-
-            reply_subject = (
-                subject
-                or original_subject
-                or "Re:"
-            )
-
-            if (
-                reply_subject
-                and not reply_subject.lower().startswith(
-                    "re:"
-                )
-            ):
-                reply_subject = (
-                    f"Re: {reply_subject}"
-                )
-
-            # ----------------------------------------------------------
-            # CREATE REPLY
-            # ----------------------------------------------------------
-
-            message_body = MIMEText(
-                reply_text or "",
-                "plain",
-                "utf-8",
-            )
-
-            message_body["To"] = (
-                original_sender
-            )
-
-            message_body["Subject"] = (
-                reply_subject
-            )
-
-            # ----------------------------------------------------------
-            # RFC THREADING
-            # ----------------------------------------------------------
-
-            if original_message_id:
-                message_body[
-                    "In-Reply-To"
-                ] = original_message_id
-
-                if original_references:
-                    message_body[
-                        "References"
-                    ] = (
-                        f"{original_references} "
-                        f"{original_message_id}"
-                    )
-                else:
-                    message_body[
-                        "References"
-                    ] = original_message_id
-
-            raw = (
-                base64.urlsafe_b64encode(
-                    message_body.as_bytes()
-                )
-                .decode()
-            )
-
-            request_body = {
-                "raw": raw,
-            }
-
-            # ----------------------------------------------------------
-            # KEEP SAME GMAIL THREAD
-            # ----------------------------------------------------------
-
-            thread_id = message.get(
-                "threadId"
-            )
-
-            if thread_id:
-                request_body[
-                    "threadId"
-                ] = thread_id
-
-            sent_message = (
-                self.service
-                .users()
-                .messages()
-                .send(
-                    userId="me",
-                    body=request_body,
-                )
-                .execute()
-            )
-
-            sent_id = sent_message.get(
-                "id"
-            )
-
-            print(
-                "Reply sent successfully. "
-                f"Gmail message ID: {sent_id}"
-            )
-
-            return sent_id
-
-        except Exception as exc:
-            print(
-                f"Error sending reply: {exc}"
-            )
-            return None
-
-    # ------------------------------------------------------------------
-    # SEND NORMAL EMAIL
-    # ------------------------------------------------------------------
-
-    def send_email(
-        self,
-        to_email: str,
-        subject: str,
-        body: str,
-        sender_email: str = None,
-        attachments: list = None,
-    ) -> str:
-        """
-        Send a Gmail message.
-
-        Supports optional file attachments.
-
-        Attachment format:
-
-            [
-                {
-                    "path": "/path/to/file.pdf",
-                    "filename": "document.pdf",
-                    "mime_type": "application/pdf"
-                }
-            ]
-
-        The "filename" and "mime_type" fields are optional.
-        """
-
-        if not to_email:
-            print(
-                "Cannot send email: "
-                "recipient is missing."
-            )
-            return None
-
-        try:
-            normalized_attachments = (
-                self._prepare_attachments(
-                    attachments
-                )
-            )
-
-            # ----------------------------------------------------------
-            # MESSAGE CONTAINER
-            # ----------------------------------------------------------
-
-            if normalized_attachments:
-                message_body = MIMEMultipart(
-                    "mixed"
-                )
-
-                text_part = MIMEText(
-                    body or "",
-                    "plain",
-                    "utf-8",
-                )
-
-                message_body.attach(
-                    text_part
-                )
-
-            else:
-                message_body = MIMEText(
-                    body or "",
-                    "plain",
-                    "utf-8",
-                )
-
-            # ----------------------------------------------------------
-            # HEADERS
-            # ----------------------------------------------------------
-
-            message_body["To"] = (
-                to_email
-            )
-
-            message_body["Subject"] = (
-                subject or ""
-            )
-
-            if sender_email:
-                message_body["From"] = (
-                    sender_email
-                )
-
-            # ----------------------------------------------------------
-            # ATTACH FILES
-            # ----------------------------------------------------------
-
-            for attachment in (
-                normalized_attachments
-            ):
-                mime_attachment = (
-                    self._build_mime_attachment(
-                        attachment
-                    )
-                )
-
-                message_body.attach(
-                    mime_attachment
-                )
-
-            # ----------------------------------------------------------
-            # ENCODE COMPLETE MESSAGE
-            # ----------------------------------------------------------
-
-            raw = (
-                base64.urlsafe_b64encode(
-                    message_body.as_bytes()
-                )
-                .decode()
-            )
-
-            sent_message = (
-                self.service
-                .users()
-                .messages()
-                .send(
-                    userId="me",
-                    body={
-                        "raw": raw,
-                    },
-                )
-                .execute()
-            )
-
-            sent_id = sent_message.get(
-                "id"
-            )
-
-            if normalized_attachments:
-                print(
-                    "Email with "
-                    f"{len(normalized_attachments)} "
-                    "attachment(s) sent successfully. "
-                    f"Gmail message ID: {sent_id}"
-                )
-
-            else:
-                print(
-                    "Email sent successfully. "
-                    f"Gmail message ID: {sent_id}"
-                )
-
-            return sent_id
-
-        except Exception as exc:
-            print(
-                f"Error sending email: {exc}"
-            )
-            return None
-
-    # ------------------------------------------------------------------
-    # RECEIVE EMAILS
-    # ------------------------------------------------------------------
+    # ============================================================
+    # READ GMAIL
+    # ============================================================
 
     def get_emails(
         self,
-        query: str = None,
-        max_results: int = 10,
-    ) -> list:
-        """Fetch full Gmail messages matching a Gmail search query."""
+        query: Optional[str] = None,
+        max_results: int = 100,
+    ) -> List[Email]:
+        """
+        Retrieve Gmail messages using pagination.
+
+        max_results is the total number of messages requested,
+        not merely the size of the first Gmail API page.
+        """
 
         if max_results <= 0:
             return []
 
-        try:
+        messages: List[Dict[str, Any]] = []
+
+        page_token: Optional[str] = None
+
+        while len(messages) < max_results:
+
+            remaining = (
+                max_results
+                - len(messages)
+            )
+
+            page_size = min(
+                remaining,
+                500,
+            )
+
+            request_kwargs = {
+                "userId": "me",
+                "q": query or "",
+                "maxResults": page_size,
+            }
+
+            if page_token:
+
+                request_kwargs[
+                    "pageToken"
+                ] = page_token
+
             response = (
                 self.service
                 .users()
                 .messages()
                 .list(
-                    userId="me",
-                    q=query or "",
-                    maxResults=max_results,
+                    **request_kwargs
                 )
                 .execute()
             )
 
-            messages = (
+            page_messages = (
                 response.get(
                     "messages",
-                    [],
+                    []
                 )
                 or []
             )
 
-            emails = []
+            if not page_messages:
+                break
 
-            for message in messages:
-                message_id = message.get(
+            messages.extend(
+                page_messages
+            )
+
+            page_token = (
+                response.get(
+                    "nextPageToken"
+                )
+            )
+
+            if not page_token:
+                break
+
+        messages = messages[
+            :max_results
+        ]
+
+        emails: List[Email] = []
+
+        for message_ref in messages:
+
+            message_id = (
+                message_ref.get(
                     "id"
                 )
+            )
 
-                if not message_id:
-                    continue
+            if not message_id:
+                continue
 
-                email_data = (
+            try:
+
+                message = (
                     self.service
                     .users()
                     .messages()
@@ -1076,255 +534,385 @@ class GmailEmailConnector:
                 )
 
                 emails.append(
-                    email_data
+                    self._message_to_email(
+                        message
+                    )
                 )
 
-            return emails
+            except Exception as exc:
 
-        except Exception as exc:
-            print(
-                f"Error fetching emails: {exc}"
-            )
-            raise
+                print(
+                    "Failed to read Gmail message "
+                    f"{message_id}: {exc}"
+                )
 
-    # ------------------------------------------------------------------
-    # SYNC GMAIL -> SQLITE
-    # ------------------------------------------------------------------
+        return emails
+
+
+    # ============================================================
+    # DATABASE SYNC
+    # ============================================================
 
     def sync_to_database(
         self,
         query: str = "in:inbox",
-        max_results: int = 25,
+        max_results: int = 100,
     ) -> int:
         """
-        Fetch Gmail messages and save them
-        into the local email database.
+        Synchronize Gmail messages into SQLite.
+
+        Returns the number of Gmail messages processed.
+        INSERT OR IGNORE in email_database prevents duplicates.
         """
 
-        print(
-            "Starting Gmail -> database sync."
-        )
-
-        print(
-            f"Query='{query}', "
-            f"max_results={max_results}"
-        )
-
-        init_email_db()
-
-        gmail_messages = self.get_emails(
+        emails = self.get_emails(
             query=query,
             max_results=max_results,
         )
 
-        saved_count = 0
+        saved = 0
 
-        for message in gmail_messages:
-            gmail_message_id = message.get(
-                "id"
-            )
-
-            if not gmail_message_id:
-                continue
+        for email in emails:
 
             try:
-                thread_id = message.get(
-                    "threadId",
-                    gmail_message_id,
-                )
-
-                payload = (
-                    message.get(
-                        "payload",
-                        {},
-                    )
-                    or {}
-                )
-
-                headers = (
-                    payload.get(
-                        "headers",
-                        [],
-                    )
-                    or []
-                )
-
-                sender = self._get_header(
-                    headers,
-                    "From",
-                )
-
-                recipient = self._get_header(
-                    headers,
-                    "To",
-                )
-
-                subject = self._get_header(
-                    headers,
-                    "Subject",
-                )
-
-                date_header = self._get_header(
-                    headers,
-                    "Date",
-                )
-
-                body, attachments = (
-                    self._extract_body_and_attachments(
-                        payload
-                    )
-                )
-
-                # Gmail can occasionally return
-                # an empty body.
-                if not body:
-                    body = message.get(
-                        "snippet",
-                        "",
-                    )
-
-                # ------------------------------------------------------
-                # TIMESTAMP
-                # ------------------------------------------------------
-
-                timestamp = datetime.now(
-                    timezone.utc
-                ).isoformat()
-
-                if date_header:
-                    try:
-                        parsed_date = (
-                            parsedate_to_datetime(
-                                date_header
-                            )
-                        )
-
-                        if (
-                            parsed_date.tzinfo
-                            is None
-                        ):
-                            parsed_date = (
-                                parsed_date.replace(
-                                    tzinfo=timezone.utc
-                                )
-                            )
-
-                        timestamp = (
-                            parsed_date.isoformat()
-                        )
-
-                    except Exception as exc:
-                        print(
-                            "Date parsing failed "
-                            f"for {gmail_message_id}: "
-                            f"{exc}"
-                        )
-
-                # ------------------------------------------------------
-                # DATABASE MODEL
-                # ------------------------------------------------------
-
-                email = Email(
-                    message_id=gmail_message_id,
-                    thread_id=thread_id,
-                    sender=sender,
-                    recipient=recipient,
-                    subject=subject,
-                    body=body,
-                    timestamp=timestamp,
-                    attachments=attachments,
-                )
 
                 save_email(
                     email,
                     status="new",
                 )
 
-                saved_count += 1
-
-                print(
-                    "Imported Gmail message: "
-                    f"{sender} | {subject}"
-                )
+                saved += 1
 
             except Exception as exc:
+
                 print(
-                    "Error processing Gmail "
-                    f"message {gmail_message_id}: "
-                    f"{exc}"
+                    "Failed to save Gmail message "
+                    f"{email.message_id}: {exc}"
                 )
 
-                # One broken message should not
-                # stop the complete synchronization.
+        return saved
+
+
+    # ============================================================
+    # SEND EMAIL
+    # ============================================================
+
+    @staticmethod
+    def _normalize_attachment(
+        attachment: Any,
+    ) -> Optional[Dict[str, Any]]:
+
+        if isinstance(
+            attachment,
+            str,
+        ):
+
+            path = Path(
+                attachment
+            )
+
+            return {
+                "path": str(path),
+                "filename": path.name,
+                "mime_type": (
+                    mimetypes.guess_type(
+                        path.name
+                    )[0]
+                    or "application/octet-stream"
+                ),
+            }
+
+        if isinstance(
+            attachment,
+            dict,
+        ):
+
+            path = attachment.get(
+                "path"
+            )
+
+            if not path:
+                return None
+
+            path_obj = Path(
+                path
+            )
+
+            return {
+                "path": str(
+                    path_obj
+                ),
+                "filename": (
+                    attachment.get(
+                        "filename"
+                    )
+                    or path_obj.name
+                ),
+                "mime_type": (
+                    attachment.get(
+                        "mime_type"
+                    )
+                    or mimetypes.guess_type(
+                        path_obj.name
+                    )[0]
+                    or "application/octet-stream"
+                ),
+            }
+
+        return None
+
+
+    def _prepare_attachments(
+        self,
+        attachments: Optional[List[Any]],
+    ) -> List[Dict[str, Any]]:
+
+        prepared: List[Dict[str, Any]] = []
+
+        for attachment in (
+            attachments
+            or []
+        ):
+
+            normalized = (
+                self._normalize_attachment(
+                    attachment
+                )
+            )
+
+            if normalized is None:
                 continue
 
-        print(
-            "Gmail sync complete. "
-            f"Fetched {len(gmail_messages)}, "
-            f"processed {saved_count}."
+            path = Path(
+                normalized["path"]
+            )
+
+            if not path.exists():
+
+                raise FileNotFoundError(
+                    f"Attachment not found: {path}"
+                )
+
+            if not path.is_file():
+
+                raise ValueError(
+                    f"Attachment is not a file: {path}"
+                )
+
+            prepared.append(
+                normalized
+            )
+
+        total_size = sum(
+            Path(
+                item["path"]
+            ).stat().st_size
+            for item in prepared
         )
 
-        return saved_count
+        if total_size > 25 * 1024 * 1024:
+
+            raise ValueError(
+                "Total attachment size exceeds Gmail's 25 MB limit."
+            )
+
+        return prepared
 
 
-# ----------------------------------------------------------------------
-# COMMAND LINE ENTRY POINT
-# ----------------------------------------------------------------------
+    @staticmethod
+    def _build_mime_attachment(
+        attachment: Dict[str, Any],
+    ) -> MIMEBase:
 
-def main():
-    """
-    Sync Gmail inbox into emails.db.
-
-    Run with:
-
-        python -m src.gmail_email_connector
-    """
-
-    try:
-        query = os.getenv(
-            "GMAIL_QUERY",
-            "in:inbox",
+        path = Path(
+            attachment["path"]
         )
 
-        try:
-            max_results = int(
-                os.getenv(
-                    "GMAIL_MAX_RESULTS",
-                    "25",
+        mime_type = (
+            attachment.get(
+                "mime_type"
+            )
+            or "application/octet-stream"
+        )
+
+        maintype, subtype = (
+            mime_type.split(
+                "/",
+                1
+            )
+            if "/" in mime_type
+            else (
+                "application",
+                "octet-stream",
+            )
+        )
+
+        if maintype == "application":
+
+            part = MIMEApplication(
+                path.read_bytes(),
+                _subtype=subtype,
+            )
+
+        else:
+
+            part = MIMEBase(
+                maintype,
+                subtype,
+            )
+
+            part.set_payload(
+                path.read_bytes()
+            )
+
+            encoders.encode_base64(
+                part
+            )
+
+        part.add_header(
+            "Content-Disposition",
+            "attachment",
+            filename=attachment[
+                "filename"
+            ],
+        )
+
+        return part
+
+
+    def send_email(
+        self,
+        to_email: str,
+        subject: str,
+        body: str,
+        sender_email: Optional[str] = None,
+        attachments: Optional[List[Any]] = None,
+    ) -> Dict[str, Any]:
+        """
+        Send a Gmail message.
+        """
+
+        if not to_email or not str(
+            to_email
+        ).strip():
+
+            raise ValueError(
+                "Recipient email is required."
+            )
+
+        if attachments:
+
+            message = MIMEMultipart(
+                "mixed"
+            )
+
+            message.attach(
+                MIMEText(
+                    body or "",
+                    "plain",
+                    "utf-8",
                 )
             )
 
-        except ValueError:
-            print(
-                "Invalid GMAIL_MAX_RESULTS. "
-                "Using 25."
+            prepared = (
+                self._prepare_attachments(
+                    attachments
+                )
             )
-            max_results = 25
 
-        if max_results <= 0:
-            print(
-                "GMAIL_MAX_RESULTS must be "
-                "greater than 0. Using 25."
+            for attachment in prepared:
+
+                message.attach(
+                    self._build_mime_attachment(
+                        attachment
+                    )
+                )
+
+        else:
+
+            message = MIMEText(
+                body or "",
+                "plain",
+                "utf-8",
             )
-            max_results = 25
 
-        connector = GmailEmailConnector()
+        message[
+            "To"
+        ] = str(
+            to_email
+        ).strip()
 
-        count = connector.sync_to_database(
-            query=query,
-            max_results=max_results,
+        message[
+            "Subject"
+        ] = subject or ""
+
+        if sender_email:
+
+            message[
+                "From"
+            ] = str(
+                sender_email
+            ).strip()
+
+        raw_message = base64.urlsafe_b64encode(
+            message.as_bytes()
+        ).decode(
+            "utf-8"
         )
 
-        print(
-            "SUCCESS: "
-            f"{count} Gmail messages processed."
+        result = (
+            self.service
+            .users()
+            .messages()
+            .send(
+                userId="me",
+                body={
+                    "raw": raw_message
+                },
+            )
+            .execute()
         )
 
-    except Exception as exc:
-        print(
-            f"GMAIL SYNC FAILED: {exc}"
+        return result
+
+
+# ================================================================
+# CLI SYNC
+# ================================================================
+
+def main() -> None:
+
+    query = os.getenv(
+        "GMAIL_SYNC_QUERY",
+        "in:inbox",
+    )
+
+    max_results_raw = os.getenv(
+        "GMAIL_MAX_RESULTS",
+        "1000",
+    )
+
+    try:
+
+        max_results = int(
+            max_results_raw
         )
-        raise
+
+    except ValueError:
+
+        max_results = 1000
+
+    connector = GmailEmailConnector()
+
+    saved = connector.sync_to_database(
+        query=query,
+        max_results=max_results,
+    )
+
+    print(
+        "Gmail synchronization complete. "
+        f"Processed {saved} messages."
+    )
 
 
 if __name__ == "__main__":
