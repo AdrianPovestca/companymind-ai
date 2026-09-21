@@ -1,155 +1,1704 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Human Review Queue - Email Agent</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Human Review | PlatRemo</title>
+
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { 
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: linear-gradient(135deg, #0f1419 0%, #1a1f2e 100%);
-            color: #f5f5f5;
-            padding: 40px 20px;
+        :root {
+            --navy: #2D4354;
+            --sage: #73766A;
+            --cream: #FED7A5;
+            --terracotta: #9E6752;
+            --plum: #534145;
+            --dark: #20212B;
+            --surface: #F8F8F4;
+            --surface-2: #F1F1EC;
+            --white-soft: #FBFBF8;
+            --black-soft: #1A1A1A;
+            --border: rgba(45, 67, 84, 0.10);
+            --border-strong: rgba(45, 67, 84, 0.16);
+            --muted: #73766A;
+            --shadow: 0 12px 35px rgba(32, 33, 43, 0.06);
         }
-        .container { max-width: 1000px; margin: 0 auto; }
-        .header { margin-bottom: 40px; }
-        h1 { color: #d4a574; margin-bottom: 10px; font-size: 42px; }
-        .back-link { color: #00d4ff; text-decoration: none; font-size: 14px; }
-        .back-link:hover { text-decoration: underline; }
-        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 40px; }
-        .stat-card { background: #1a2332; padding: 20px; border-radius: 8px; text-align: center; border: 1px solid #2a3a4a; }
-        .stat-number { font-size: 42px; font-weight: 700; color: #9d1f44; }
-        .stat-label { color: #aaa; margin-top: 10px; font-size: 12px; text-transform: uppercase; }
-        .queue { display: grid; gap: 20px; }
-        .email-item {
-            background: #1a2332;
-            border-left: 4px solid #9d1f44;
-            padding: 25px;
-            border-radius: 8px;
-            transition: all 0.3s;
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
-        .email-item:hover { transform: translateX(5px); border-left-color: #d4a574; }
-        .email-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px; }
-        .email-from { color: #d4a574; font-weight: 600; }
-        .email-subject { font-size: 18px; font-weight: 600; margin: 10px 0; color: #f5f5f5; }
-        .email-preview { color: #aaa; font-size: 14px; line-height: 1.5; margin: 10px 0; }
-        .urgency-badge { 
-            background: #9d1f44;
-            color: #f5f5f5;
-            padding: 5px 12px;
-            border-radius: 4px;
-            font-size: 12px;
-            font-weight: 600;
+
+        body {
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--surface);
+            color: var(--dark);
+            min-height: 100vh;
         }
-        .email-actions { margin-top: 15px; display: flex; gap: 10px; }
-        .btn {
-            padding: 10px 20px;
-            border: none;
-            border-radius: 4px;
+
+        body.dark {
+            --surface: #20212B;
+            --surface-2: #292A35;
+            --white-soft: #292A35;
+            --black-soft: #F8F8F4;
+            --border: rgba(248, 248, 244, 0.09);
+            --border-strong: rgba(248, 248, 244, 0.15);
+            --muted: #A9AAA1;
+            --shadow: 0 15px 40px rgba(0, 0, 0, 0.22);
+            color: #F8F8F4;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        button {
+            border: 0;
             cursor: pointer;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 246px;
+            flex-shrink: 0;
+            padding: 22px 16px;
+            border-right: 1px solid var(--border);
+            background: var(--surface);
+            display: flex;
+            flex-direction: column;
+            transition: width 0.25s ease;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 4px 10px 26px;
+        }
+
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            background: var(--navy);
+            display: grid;
+            place-items: center;
+            color: #fff;
+            font-weight: 700;
+            font-size: 15px;
+            box-shadow: 0 7px 18px rgba(45, 67, 84, 0.16);
+        }
+
+        .brand-name {
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: -0.4px;
+        }
+
+        .nav-section {
+            margin-top: 4px;
+        }
+
+        .nav-label {
+            padding: 0 11px;
+            margin: 0 0 9px;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .nav-item {
+            height: 43px;
+            padding: 0 11px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            color: var(--muted);
+            font-size: 13px;
             font-weight: 600;
-            transition: 0.2s;
+            margin-bottom: 3px;
+            transition: all 0.18s ease;
+        }
+
+        .nav-item:hover {
+            background: var(--surface-2);
+            color: var(--dark);
+        }
+
+        body.dark .nav-item:hover {
+            color: #F8F8F4;
+        }
+
+        .nav-item.active {
+            background: rgba(45, 67, 84, 0.10);
+            color: var(--navy);
+        }
+
+        body.dark .nav-item.active {
+            background: rgba(248, 248, 244, 0.09);
+            color: #F8F8F4;
+        }
+
+        .nav-icon {
+            width: 18px;
+            height: 18px;
+            display: grid;
+            place-items: center;
             font-size: 14px;
         }
-        .btn-resolve {
-            background: #d4a574;
-            color: #0f1419;
-        }
-        .btn-resolve:hover { background: #a67c52; }
-        .btn-later {
-            background: transparent;
-            color: #d4a574;
-            border: 1px solid #d4a574;
-        }
-        .btn-later:hover { background: #1a2332; }
-        .empty {
-            text-align: center;
-            padding: 60px 20px;
-            color: #aaa;
-        }
-        .empty h2 { color: #d4a574; margin-bottom: 10px; }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div class="header">
-            <a href="/dashboard" class="back-link">← Back to Dashboard</a>
-            <h1>📋 Human Review Queue</h1>
-        </div>
-        
-        <div class="stats">
-            <div class="stat-card">
-                <div class="stat-number" id="pending-count">0</div>
-                <div class="stat-label">Pending Review</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-number" id="resolved-count">0</div>
-                <div class="stat-label">Resolved</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-number" id="total-count">0</div>
-                <div class="stat-label">Total</div>
-            </div>
-        </div>
-        
-        <div id="queue" class="queue"></div>
-        <div id="empty" class="empty" style="display:none;">
-            <h2>✅ All Caught Up!</h2>
-            <p>No urgent emails waiting for review.</p>
-        </div>
-    </div>
 
-    <script>
-        async function loadQueue() {
-            try {
-                const response = await fetch('/api/human-review-queue');
-                const data = await response.json();
-                
-                const queueDiv = document.getElementById('queue');
-                const emptyDiv = document.getElementById('empty');
-                
-                if (!data.emails || data.emails.length === 0) {
-                    queueDiv.style.display = 'none';
-                    emptyDiv.style.display = 'block';
-                    document.getElementById('pending-count').textContent = '0';
-                    return;
-                }
-                
-                emptyDiv.style.display = 'none';
-                queueDiv.style.display = 'grid';
-                document.getElementById('pending-count').textContent = data.emails.length;
-                
-                queueDiv.innerHTML = data.emails.map(email => `
-                    <div class="email-item">
-                        <div class="email-header">
-                            <div>
-                                <div class="email-from">${email.sender}</div>
-                                <div class="email-subject">${email.subject}</div>
-                            </div>
-                            <div class="urgency-badge">HIGH PRIORITY</div>
-                        </div>
-                        <div class="email-preview">${email.body.substring(0, 150)}...</div>
-                        <div class="email-actions">
-                            <button class="btn btn-resolve" onclick="resolveEmail('${email.message_id}')">✓ Mark Resolved</button>
-                            <button class="btn btn-later" onclick="defer('${email.message_id}')">Later</button>
-                        </div>
-                    </div>
-                `).join('');
-            } catch (e) {
-                console.error('Error loading queue:', e);
+        .nav-badge {
+            margin-left: auto;
+            min-width: 21px;
+            height: 21px;
+            padding: 0 6px;
+            border-radius: 999px;
+            display: grid;
+            place-items: center;
+            background: rgba(158, 103, 82, 0.13);
+            color: var(--terracotta);
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .sidebar-spacer {
+            flex: 1;
+        }
+
+        .profile {
+            padding: 13px 10px 4px;
+            border-top: 1px solid var(--border);
+            margin-top: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 33px;
+            height: 33px;
+            border-radius: 50%;
+            background: var(--cream);
+            color: var(--plum);
+            display: grid;
+            place-items: center;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .profile-name {
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .profile-role {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        /* MAIN */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 25px 34px 40px;
+        }
+
+        .topbar {
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 34px;
+        }
+
+        .search {
+            width: 300px;
+            height: 39px;
+            border: 1px solid var(--border);
+            background: var(--white-soft);
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 0 13px;
+            color: var(--muted);
+        }
+
+        .search input {
+            width: 100%;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            color: var(--dark);
+            font-size: 12px;
+        }
+
+        body.dark .search input {
+            color: #F8F8F4;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: var(--white-soft);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            display: grid;
+            place-items: center;
+            transition: 0.18s ease;
+        }
+
+        .icon-btn:hover {
+            transform: translateY(-1px);
+            border-color: var(--border-strong);
+            color: var(--dark);
+        }
+
+        body.dark .icon-btn:hover {
+            color: #F8F8F4;
+        }
+
+        /* HEADER */
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 24px;
+        }
+
+        .eyebrow {
+            color: var(--terracotta);
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.4px;
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            font-size: clamp(30px, 4vw, 42px);
+            line-height: 1;
+            letter-spacing: -1.8px;
+            font-weight: 760;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 10px;
+            max-width: 570px;
+            line-height: 1.6;
+        }
+
+        .review-count {
+            min-width: 54px;
+            height: 54px;
+            border-radius: 17px;
+            background: var(--navy);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow);
+        }
+
+        .review-count strong {
+            font-size: 19px;
+            line-height: 1;
+        }
+
+        .review-count span {
+            font-size: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            opacity: 0.72;
+            margin-top: 4px;
+        }
+
+        /* OVERVIEW */
+
+        .overview {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr 1fr;
+            gap: 13px;
+            margin-bottom: 24px;
+        }
+
+        .overview-card {
+            min-height: 108px;
+            background: var(--white-soft);
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            padding: 18px;
+            box-shadow: var(--shadow);
+        }
+
+        .overview-card.highlight {
+            background: var(--navy);
+            color: #fff;
+            border-color: transparent;
+        }
+
+        .overview-title {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 800;
+            opacity: 0.58;
+            margin-bottom: 12px;
+        }
+
+        .overview-card.highlight .overview-title {
+            opacity: 0.7;
+        }
+
+        .overview-value {
+            font-size: 25px;
+            font-weight: 760;
+            letter-spacing: -0.8px;
+        }
+
+        .overview-description {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 5px;
+        }
+
+        .overview-card.highlight .overview-description {
+            color: rgba(255,255,255,0.68);
+        }
+
+        /* REVIEW AREA */
+
+        .review-layout {
+            display: grid;
+            grid-template-columns: minmax(360px, 0.95fr) minmax(430px, 1.35fr);
+            gap: 17px;
+            align-items: stretch;
+        }
+
+        .panel {
+            background: var(--white-soft);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 17px 18px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-title {
+            font-size: 13px;
+            font-weight: 750;
+        }
+
+        .panel-subtitle {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 3px;
+        }
+
+        .filter-btn {
+            height: 31px;
+            padding: 0 10px;
+            border-radius: 9px;
+            background: var(--surface-2);
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .review-list {
+            max-height: 610px;
+            overflow-y: auto;
+        }
+
+        .review-item {
+            padding: 16px 18px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: background 0.18s ease;
+        }
+
+        .review-item:hover {
+            background: var(--surface-2);
+        }
+
+        .review-item.active {
+            background: rgba(45, 67, 84, 0.055);
+            box-shadow: inset 3px 0 0 var(--navy);
+        }
+
+        body.dark .review-item.active {
+            background: rgba(248, 248, 244, 0.055);
+        }
+
+        .review-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 9px;
+        }
+
+        .sender {
+            font-size: 12px;
+            font-weight: 750;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .review-time {
+            color: var(--muted);
+            font-size: 9px;
+            white-space: nowrap;
+        }
+
+        .subject {
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .preview {
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .chips {
+            display: flex;
+            gap: 6px;
+            margin-top: 11px;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            padding: 4px 7px;
+            border-radius: 999px;
+            font-size: 8px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.45px;
+        }
+
+        .chip.review {
+            background: rgba(158, 103, 82, 0.12);
+            color: var(--terracotta);
+        }
+
+        .chip.high {
+            background: rgba(45, 67, 84, 0.10);
+            color: var(--navy);
+        }
+
+        body.dark .chip.high {
+            color: #D8E2E9;
+        }
+
+        .chip.intent {
+            background: rgba(115, 118, 106, 0.13);
+            color: var(--sage);
+        }
+
+        /* DETAIL */
+
+        .detail {
+            min-height: 610px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-empty {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 45px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .empty-icon {
+            width: 58px;
+            height: 58px;
+            border-radius: 18px;
+            background: var(--surface-2);
+            display: grid;
+            place-items: center;
+            font-size: 22px;
+            margin-bottom: 15px;
+        }
+
+        .detail-empty strong {
+            color: var(--dark);
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        body.dark .detail-empty strong {
+            color: #F8F8F4;
+        }
+
+        .detail-content {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .detail-content.visible {
+            display: flex;
+        }
+
+        .detail-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .detail-badges {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .detail-subject {
+            font-size: 20px;
+            line-height: 1.25;
+            letter-spacing: -0.5px;
+            font-weight: 750;
+            margin-bottom: 13px;
+        }
+
+        .sender-block {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sender-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            background: var(--cream);
+            color: var(--plum);
+            display: grid;
+            place-items: center;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .sender-email {
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .sender-meta {
+            color: var(--muted);
+            font-size: 9px;
+            margin-top: 3px;
+        }
+
+        .message-body {
+            padding: 20px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .section-label {
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--muted);
+            font-weight: 800;
+            margin-bottom: 9px;
+        }
+
+        .message-text {
+            background: var(--surface-2);
+            border-radius: 13px;
+            padding: 15px;
+            font-size: 11px;
+            line-height: 1.7;
+            color: var(--dark);
+            white-space: pre-wrap;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        body.dark .message-text {
+            color: #F8F8F4;
+        }
+
+        .ai-analysis {
+            margin-top: 19px;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 14px;
+        }
+
+        .analysis-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 7px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 10px;
+        }
+
+        .analysis-row:last-child {
+            border-bottom: 0;
+        }
+
+        .analysis-key {
+            color: var(--muted);
+        }
+
+        .analysis-value {
+            font-weight: 750;
+            text-align: right;
+        }
+
+        .reason-box {
+            margin-top: 12px;
+            padding: 11px 12px;
+            background: rgba(254, 215, 165, 0.22);
+            border-radius: 10px;
+            color: var(--plum);
+            font-size: 10px;
+            line-height: 1.55;
+        }
+
+        body.dark .reason-box {
+            background: rgba(254, 215, 165, 0.08);
+            color: #E9D9C5;
+        }
+
+        .decision-bar {
+            padding: 15px 18px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 9px;
+        }
+
+        .decision-btn {
+            height: 42px;
+            border-radius: 11px;
+            flex: 1;
+            font-size: 11px;
+            font-weight: 800;
+            transition: 0.18s ease;
+        }
+
+        .decision-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .approve {
+            background: var(--navy);
+            color: #fff;
+        }
+
+        .reject {
+            background: rgba(158, 103, 82, 0.12);
+            color: var(--terracotta);
+        }
+
+        .decision-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .empty-list {
+            padding: 55px 25px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .empty-list-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 12px;
+            border-radius: 15px;
+            background: var(--surface-2);
+            display: grid;
+            place-items: center;
+            font-size: 18px;
+        }
+
+        .empty-list strong {
+            display: block;
+            color: var(--dark);
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        body.dark .empty-list strong {
+            color: #F8F8F4;
+        }
+
+        .empty-list span {
+            font-size: 10px;
+        }
+
+        .toast {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            padding: 12px 15px;
+            background: var(--dark);
+            color: #fff;
+            border-radius: 11px;
+            font-size: 11px;
+            font-weight: 700;
+            opacity: 0;
+            transform: translateY(12px);
+            pointer-events: none;
+            transition: 0.22s ease;
+            z-index: 100;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.18);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1050px) {
+            .sidebar {
+                width: 205px;
+            }
+
+            .main {
+                padding: 22px 23px 35px;
+            }
+
+            .review-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .detail {
+                min-height: 500px;
             }
         }
-        
-        async function resolveEmail(msgId) {
-            await fetch(`/api/email/${msgId}/resolve`, {method: 'POST'});
-            loadQueue();
+
+        @media (max-width: 760px) {
+            .sidebar {
+                width: 72px;
+                padding: 18px 9px;
+            }
+
+            .brand {
+                justify-content: center;
+                padding: 4px 0 24px;
+            }
+
+            .brand-name,
+            .nav-label,
+            .nav-item span:not(.nav-icon),
+            .profile > div:not(.avatar) {
+                display: none;
+            }
+
+            .nav-item {
+                justify-content: center;
+                padding: 0;
+            }
+
+            .nav-badge {
+                position: absolute;
+                margin-left: 27px;
+                margin-top: -18px;
+            }
+
+            .profile {
+                justify-content: center;
+            }
+
+            .main {
+                padding: 19px 15px 30px;
+            }
+
+            .topbar {
+                margin-bottom: 25px;
+            }
+
+            .search {
+                width: 190px;
+            }
+
+            .overview {
+                grid-template-columns: 1fr;
+            }
+
+            .page-header {
+                align-items: flex-start;
+            }
+
+            .review-count {
+                display: none;
+            }
+
+            .review-layout {
+                grid-template-columns: 1fr;
+            }
         }
-        
-        async function defer(msgId) {
-            console.log('Deferred:', msgId);
+
+        @media (max-width: 500px) {
+            .search {
+                width: 150px;
+            }
+
+            h1 {
+                font-size: 31px;
+            }
+
+            .subtitle {
+                font-size: 11px;
+            }
+
+            .decision-bar {
+                flex-direction: column;
+            }
         }
-        
-        loadQueue();
-        setInterval(loadQueue, 10000);
-    </script>
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+
+        <a href="/dashboard" class="brand">
+            <div class="brand-mark">P</div>
+            <div class="brand-name">PlatRemo</div>
+        </a>
+
+        <div class="nav-section">
+            <div class="nav-label">Workspace</div>
+
+            <a href="/dashboard" class="nav-item">
+                <span class="nav-icon">⌂</span>
+                <span>Overview</span>
+            </a>
+
+            <a href="/history" class="nav-item">
+                <span class="nav-icon">◷</span>
+                <span>History</span>
+                <span class="nav-badge" id="historyBadge">0</span>
+            </a>
+
+            <a href="/campaigns" class="nav-item">
+                <span class="nav-icon">✦</span>
+                <span>Campaigns</span>
+            </a>
+
+            <a href="/review" class="nav-item active">
+                <span class="nav-icon">✓</span>
+                <span>Human Review</span>
+                <span class="nav-badge" id="sidebarBadge">0</span>
+            </a>
+        </div>
+
+        <div class="nav-section" style="margin-top: 25px;">
+            <div class="nav-label">AI Agents</div>
+
+            <a href="/dashboard" class="nav-item">
+                <span class="nav-icon">✉</span>
+                <span>Email Agent</span>
+            </a>
+
+            <a href="/dashboard" class="nav-item">
+                <span class="nav-icon">⌁</span>
+                <span>Notifications</span>
+            </a>
+        </div>
+
+        <div class="sidebar-spacer"></div>
+
+        <div class="profile">
+            <div class="avatar">A</div>
+            <div>
+                <div class="profile-name">Adrian</div>
+                <div class="profile-role">Workspace owner</div>
+            </div>
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <div class="topbar">
+
+            <div class="search">
+                <span>⌕</span>
+                <input
+                    id="globalSearch"
+                    type="text"
+                    placeholder="Search reviews..."
+                    autocomplete="off"
+                >
+            </div>
+
+            <div class="top-actions">
+                <button class="icon-btn" id="themeToggle" title="Toggle theme">
+                    ◐
+                </button>
+            </div>
+
+        </div>
+
+        <section class="page-header">
+
+            <div>
+                <div class="eyebrow">Human in the loop</div>
+                <h1>Human review.</h1>
+                <p class="subtitle">
+                    Review the emails your AI agent could not safely handle on its own.
+                    You stay in control of the final decision.
+                </p>
+            </div>
+
+            <div class="review-count">
+                <strong id="headerCount">0</strong>
+                <span>waiting</span>
+            </div>
+
+        </section>
+
+        <section class="overview">
+
+            <div class="overview-card highlight">
+                <div class="overview-title">Review queue</div>
+                <div class="overview-value" id="queueCount">0 emails</div>
+                <div class="overview-description">
+                    Emails currently waiting for your decision.
+                </div>
+            </div>
+
+            <div class="overview-card">
+                <div class="overview-title">High priority</div>
+                <div class="overview-value" id="highCount">0</div>
+                <div class="overview-description">
+                    Cases flagged as high urgency.
+                </div>
+            </div>
+
+            <div class="overview-card">
+                <div class="overview-title">Agent status</div>
+                <div class="overview-value" id="agentStatus">Ready</div>
+                <div class="overview-description">
+                    AI handles the routine work automatically.
+                </div>
+            </div>
+
+        </section>
+
+        <section class="review-layout">
+
+            <div class="panel">
+
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">Needs your attention</div>
+                        <div class="panel-subtitle">
+                            Select an email to inspect the AI decision.
+                        </div>
+                    </div>
+
+                    <button class="filter-btn" id="refreshBtn">
+                        Refresh
+                    </button>
+                </div>
+
+                <div class="review-list" id="reviewList">
+
+                    <div class="empty-list">
+                        <div class="empty-list-icon">✓</div>
+                        <strong>Loading review queue</strong>
+                        <span>Checking for emails that need your attention.</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="panel detail">
+
+                <div class="detail-empty" id="detailEmpty">
+                    <div class="empty-icon">✓</div>
+                    <strong>Select an email to review</strong>
+                    <span>
+                        The AI explanation and available decisions will appear here.
+                    </span>
+                </div>
+
+                <div class="detail-content" id="detailContent">
+
+                    <div class="detail-header">
+
+                        <div class="detail-badges">
+                            <span class="chip review">Needs review</span>
+                            <span class="chip high" id="detailUrgency">Review</span>
+                            <span class="chip intent" id="detailIntent">Unknown</span>
+                        </div>
+
+                        <div class="detail-subject" id="detailSubject">
+                            Email subject
+                        </div>
+
+                        <div class="sender-block">
+                            <div class="sender-avatar" id="senderAvatar">?</div>
+
+                            <div>
+                                <div class="sender-email" id="detailSender">
+                                    sender@example.com
+                                </div>
+
+                                <div class="sender-meta" id="detailMeta">
+                                    Email received
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="message-body">
+
+                        <div class="section-label">Message</div>
+
+                        <div class="message-text" id="detailBody">
+                            No message selected.
+                        </div>
+
+                        <div class="ai-analysis">
+
+                            <div class="section-label">
+                                AI analysis
+                            </div>
+
+                            <div class="analysis-row">
+                                <span class="analysis-key">Suggested action</span>
+                                <span class="analysis-value" id="analysisAction">
+                                    Human review
+                                </span>
+                            </div>
+
+                            <div class="analysis-row">
+                                <span class="analysis-key">Intent</span>
+                                <span class="analysis-value" id="analysisIntent">
+                                    -
+                                </span>
+                            </div>
+
+                            <div class="analysis-row">
+                                <span class="analysis-key">Urgency</span>
+                                <span class="analysis-value" id="analysisUrgency">
+                                    -
+                                </span>
+                            </div>
+
+                            <div class="reason-box" id="analysisReason">
+                                The AI has flagged this email because it requires human judgment.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="decision-bar">
+
+                        <button
+                            class="decision-btn reject"
+                            id="rejectBtn"
+                        >
+                            Reject / keep for later
+                        </button>
+
+                        <button
+                            class="decision-btn approve"
+                            id="approveBtn"
+                        >
+                            Approve decision
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    let reviews = [];
+    let selectedEmail = null;
+
+    const reviewList = document.getElementById("reviewList");
+    const detailEmpty = document.getElementById("detailEmpty");
+    const detailContent = document.getElementById("detailContent");
+
+    const historyBadge = document.getElementById("historyBadge");
+    const sidebarBadge = document.getElementById("sidebarBadge");
+
+    const headerCount = document.getElementById("headerCount");
+    const queueCount = document.getElementById("queueCount");
+    const highCount = document.getElementById("highCount");
+    const agentStatus = document.getElementById("agentStatus");
+
+    const searchInput = document.getElementById("globalSearch");
+
+    function escapeHtml(value) {
+        if (value === null || value === undefined) return "";
+
+        return String(value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    function getSenderName(sender) {
+        if (!sender) return "Unknown sender";
+
+        const match = sender.match(/^([^<]+)</);
+
+        if (match) {
+            return match[1].trim();
+        }
+
+        return sender.split("@")[0];
+    }
+
+    function getInitials(sender) {
+        const name = getSenderName(sender);
+
+        const parts = name
+            .replace(/[^a-zA-Z0-9 ]/g, "")
+            .split(/\s+/)
+            .filter(Boolean);
+
+        if (!parts.length) return "?";
+
+        if (parts.length === 1) {
+            return parts[0].slice(0, 2).toUpperCase();
+        }
+
+        return (
+            parts[0][0] +
+            parts[parts.length - 1][0]
+        ).toUpperCase();
+    }
+
+    function formatDate(value) {
+        if (!value) return "Recently received";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return value;
+        }
+
+        return date.toLocaleString([], {
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+    }
+
+    function showToast(message) {
+        const toast = document.getElementById("toast");
+
+        toast.textContent = message;
+        toast.classList.add("show");
+
+        setTimeout(() => {
+            toast.classList.remove("show");
+        }, 2600);
+    }
+
+    async function loadReviewQueue() {
+        try {
+            const response = await fetch("/api/human-review-queue");
+
+            if (!response.ok) {
+                throw new Error("Failed to load review queue");
+            }
+
+            const data = await response.json();
+
+            reviews = Array.isArray(data.emails)
+                ? data.emails
+                : [];
+
+            renderList();
+            updateOverview();
+
+            if (selectedEmail) {
+                const updated = reviews.find(
+                    email =>
+                        email.message_id === selectedEmail.message_id
+                );
+
+                if (updated) {
+                    selectEmail(updated, false);
+                } else {
+                    clearDetail();
+                }
+            }
+
+        } catch (error) {
+            console.error(error);
+
+            reviewList.innerHTML = `
+                <div class="empty-list">
+                    <div class="empty-list-icon">!</div>
+                    <strong>Could not load the review queue</strong>
+                    <span>Please refresh and try again.</span>
+                </div>
+            `;
+        }
+    }
+
+    async function loadStats() {
+        try {
+            const response = await fetch("/api/stats");
+
+            if (!response.ok) return;
+
+            const stats = await response.json();
+
+            historyBadge.textContent =
+                stats.total ?? 0;
+
+            highCount.textContent =
+                stats.urgent ?? 0;
+
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    async function loadAgentStatus() {
+        try {
+            const response = await fetch("/api/agent/status");
+
+            if (!response.ok) return;
+
+            const data = await response.json();
+
+            const running =
+                data.running ??
+                data.active ??
+                data.status === "running";
+
+            agentStatus.textContent =
+                running ? "Running" : "Ready";
+
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    function updateOverview() {
+        const count = reviews.length;
+
+        headerCount.textContent = count;
+        queueCount.textContent =
+            `${count} ${count === 1 ? "email" : "emails"}`;
+
+        sidebarBadge.textContent = count;
+    }
+
+    function renderList() {
+        const query =
+            searchInput.value.trim().toLowerCase();
+
+        const filtered = reviews.filter(email => {
+
+            if (!query) return true;
+
+            const searchable = [
+                email.sender,
+                email.subject,
+                email.body,
+                email.decision_reason,
+                email.decision_intent
+            ]
+                .filter(Boolean)
+                .join(" ")
+                .toLowerCase();
+
+            return searchable.includes(query);
+        });
+
+        if (!filtered.length) {
+
+            if (reviews.length && query) {
+                reviewList.innerHTML = `
+                    <div class="empty-list">
+                        <div class="empty-list-icon">⌕</div>
+                        <strong>No matching reviews</strong>
+                        <span>Try a different search term.</span>
+                    </div>
+                `;
+
+                return;
+            }
+
+            reviewList.innerHTML = `
+                <div class="empty-list">
+                    <div class="empty-list-icon">✓</div>
+                    <strong>Nothing needs your attention</strong>
+                    <span>Your AI agent has no emails waiting for human review.</span>
+                </div>
+            `;
+
+            return;
+        }
+
+        reviewList.innerHTML = filtered
+            .map((email, index) => {
+
+                const isActive =
+                    selectedEmail &&
+                    selectedEmail.message_id === email.message_id;
+
+                const sender =
+                    escapeHtml(getSenderName(email.sender));
+
+                const subject =
+                    escapeHtml(email.subject || "No subject");
+
+                const body =
+                    escapeHtml(
+                        email.body ||
+                        email.decision_reason ||
+                        "No preview available."
+                    );
+
+                const urgency =
+                    escapeHtml(
+                        email.decision_urgency ||
+                        "review"
+                    );
+
+                const intent =
+                    escapeHtml(
+                        email.decision_intent ||
+                        "unknown"
+                    );
+
+                return `
+                    <div
+                        class="review-item ${isActive ? "active" : ""}"
+                        data-index="${index}"
+                    >
+
+                        <div class="review-top">
+                            <div class="sender">
+                                ${sender}
+                            </div>
+
+                            <div class="review-time">
+                                ${escapeHtml(
+                                    formatDate(
+                                        email.timestamp ||
+                                        email.created_at
+                                    )
+                                )}
+                            </div>
+                        </div>
+
+                        <div class="subject">
+                            ${subject}
+                        </div>
+
+                        <div class="preview">
+                            ${body}
+                        </div>
+
+                        <div class="chips">
+                            <span class="chip review">
+                                Needs review
+                            </span>
+
+                            <span class="chip high">
+                                ${urgency}
+                            </span>
+
+                            <span class="chip intent">
+                                ${intent}
+                            </span>
+                        </div>
+
+                    </div>
+                `;
+            })
+            .join("");
+
+        reviewList
+            .querySelectorAll(".review-item")
+            .forEach((item, index) => {
+
+                item.addEventListener("click", () => {
+
+                    const email = filtered[index];
+
+                    selectEmail(email);
+                });
+            });
+    }
+
+    function selectEmail(email, render = true) {
+
+        selectedEmail = email;
+
+        detailEmpty.style.display = "none";
+        detailContent.classList.add("visible");
+
+        document.getElementById("detailSubject").textContent =
+            email.subject || "No subject";
+
+        document.getElementById("detailSender").textContent =
+            email.sender || "Unknown sender";
+
+        document.getElementById("senderAvatar").textContent =
+            getInitials(email.sender);
+
+        document.getElementById("detailMeta").textContent =
+            formatDate(
+                email.timestamp ||
+                email.created_at
+            );
+
+        document.getElementById("detailBody").textContent =
+            email.body ||
+            "No message content available.";
+
+        document.getElementById("detailUrgency").textContent =
+            email.decision_urgency ||
+            "Review";
+
+        document.getElementById("detailIntent").textContent =
+            email.decision_intent ||
+            "Unknown";
+
+        document.getElementById("analysisAction").textContent =
+            email.decision_action ||
+            "Human review";
+
+        document.getElementById("analysisIntent").textContent =
+            email.decision_intent ||
+            "Unknown";
+
+        document.getElementById("analysisUrgency").textContent =
+            email.decision_urgency ||
+            "Unknown";
+
+        document.getElementById("analysisReason").textContent =
+            email.decision_reason ||
+            "The AI has flagged this email because it requires human judgment.";
+
+        if (render) {
+            renderList();
+        }
+    }
+
+    function clearDetail() {
+
+        selectedEmail = null;
+
+        detailContent.classList.remove("visible");
+        detailEmpty.style.display = "flex";
+    }
+
+    async function resolveEmail(action) {
+
+        if (!selectedEmail) {
+            return;
+        }
+
+        const approveButton =
+            document.getElementById("approveBtn");
+
+        const rejectButton =
+            document.getElementById("rejectBtn");
+
+        approveButton.disabled = true;
+        rejectButton.disabled = true;
+
+        try {
+
+            const response = await fetch(
+                `/api/email/${encodeURIComponent(selectedEmail.message_id)}/${action}`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    }
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to resolve email");
+            }
+
+            showToast(
+                action === "approve"
+                    ? "Decision approved."
+                    : "Email moved out of review."
+            );
+
+            selectedEmail = null;
+
+            await loadReviewQueue();
+            await loadStats();
+
+            clearDetail();
+
+        } catch (error) {
+
+            console.error(error);
+
+            showToast(
+                "Something went wrong. Please try again."
+            );
+
+        } finally {
+
+            approveButton.disabled = false;
+            rejectButton.disabled = false;
+        }
+    }
+
+    document
+        .getElementById("approveBtn")
+        .addEventListener("click", () => {
+            resolveEmail("approve");
+        });
+
+    document
+        .getElementById("rejectBtn")
+        .addEventListener("click", () => {
+            resolveEmail("reject");
+        });
+
+    document
+        .getElementById("refreshBtn")
+        .addEventListener("click", async () => {
+
+            const button =
+                document.getElementById("refreshBtn");
+
+            button.textContent = "Refreshing...";
+
+            await loadReviewQueue();
+            await loadStats();
+            await loadAgentStatus();
+
+            button.textContent = "Refresh";
+
+            showToast("Review queue refreshed.");
+        });
+
+    searchInput.addEventListener(
+        "input",
+        renderList
+    );
+
+    /* THEME */
+
+    const themeToggle =
+        document.getElementById("themeToggle");
+
+    const savedTheme =
+        localStorage.getItem("platremo-theme");
+
+    if (savedTheme === "dark") {
+        document.body.classList.add("dark");
+    }
+
+    themeToggle.addEventListener("click", () => {
+
+        document.body.classList.toggle("dark");
+
+        localStorage.setItem(
+            "platremo-theme",
+            document.body.classList.contains("dark")
+                ? "dark"
+                : "light"
+        );
+    });
+
+    /* INITIAL LOAD */
+
+    loadReviewQueue();
+    loadStats();
+    loadAgentStatus();
+
+    /* Refresh quietly */
+
+    setInterval(() => {
+        loadReviewQueue();
+        loadStats();
+        loadAgentStatus();
+    }, 15000);
+</script>
+
 </body>
 </html>
