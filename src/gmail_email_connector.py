@@ -7,6 +7,7 @@ Handles:
 - Paginated Gmail synchronization
 - Sending plain-text emails
 - Sending emails with attachments
+- Railway environment-variable based OAuth credentials
 """
 
 from __future__ import annotations
@@ -15,11 +16,12 @@ import base64
 import json
 import mimetypes
 import os
+import tempfile
+from email import encoders
 from email.mime.application import MIMEApplication
 from email.mime.base import MIMEBase
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
-from email import encoders
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -53,8 +55,16 @@ class GmailEmailConnector:
     """
     Gmail API connector.
 
-    The connector supports paginated reads so the application
-    can synchronize more than the first Gmail API page.
+    Authentication can use:
+
+    1. GMAIL_TOKEN_JSON
+    2. GMAIL_TOKEN_PATH
+    3. GMAIL_CREDENTIALS_JSON
+    4. GMAIL_CREDENTIALS_PATH
+
+    Railway deployments should preferably use the JSON
+    environment variables because the container filesystem
+    is not guaranteed to contain local credential files.
     """
 
     def __init__(
@@ -81,81 +91,244 @@ class GmailEmailConnector:
 
         self.service = self._authenticate()
 
+    # ============================================================
+    # JSON HELPERS
+    # ============================================================
+
+    @staticmethod
+    def _load_json_environment(
+        variable_name: str,
+    ) -> Optional[Dict[str, Any]]:
+        """
+        Read a JSON object from an environment variable.
+
+        Returns None when the variable does not exist.
+
+        Raises ValueError when the variable exists but contains
+        invalid JSON.
+        """
+
+        raw_value = os.getenv(variable_name)
+
+        if not raw_value:
+            return None
+
+        raw_value = raw_value.strip()
+
+        if not raw_value:
+            return None
+
+        try:
+            parsed = json.loads(raw_value)
+
+        except json.JSONDecodeError as exc:
+
+            raise ValueError(
+                f"{variable_name} contains invalid JSON: {exc}"
+            ) from exc
+
+        if not isinstance(parsed, dict):
+
+            raise ValueError(
+                f"{variable_name} must contain a JSON object."
+            )
+
+        return parsed
 
     # ============================================================
     # AUTHENTICATION
     # ============================================================
 
-    def _authenticate(self):
+    def _load_token_credentials(self) -> Optional[Credentials]:
         """
-        Authenticate with Gmail OAuth.
+        Load Gmail OAuth token.
+
+        Railway:
+            GMAIL_TOKEN_JSON
+
+        Local/file fallback:
+            GMAIL_TOKEN_PATH
         """
 
-        credentials: Optional[Credentials] = None
+        token_data = self._load_json_environment(
+            "GMAIL_TOKEN_JSON"
+        )
+
+        if token_data:
+
+            try:
+
+                return Credentials.from_authorized_user_info(
+                    token_data,
+                    SCOPES,
+                )
+
+            except Exception as exc:
+
+                raise ValueError(
+                    "GMAIL_TOKEN_JSON could not be loaded as "
+                    f"Google OAuth credentials: {exc}"
+                ) from exc
 
         if self.token_path.exists():
 
-            credentials = Credentials.from_authorized_user_file(
-                str(self.token_path),
-                SCOPES,
-            )
+            try:
 
-        if credentials and credentials.expired and credentials.refresh_token:
-
-            credentials.refresh(Request())
-
-            self._save_credentials(
-                credentials
-            )
-
-        if not credentials or not credentials.valid:
-
-            if not self.credentials_path.exists():
-
-                raise FileNotFoundError(
-                    "Gmail OAuth credentials file was not found: "
-                    f"{self.credentials_path}"
+                return Credentials.from_authorized_user_file(
+                    str(self.token_path),
+                    SCOPES,
                 )
 
-            flow = InstalledAppFlow.from_client_secrets_file(
-                str(self.credentials_path),
-                SCOPES,
-            )
+            except Exception as exc:
 
-            credentials = flow.run_local_server(
-                port=0
-            )
+                raise ValueError(
+                    "Gmail token file could not be loaded: "
+                    f"{self.token_path}. Error: {exc}"
+                ) from exc
 
-            self._save_credentials(
-                credentials
-            )
+        return None
 
-        return build(
-            "gmail",
-            "v1",
-            credentials=credentials,
-            cache_discovery=False,
+    def _load_client_credentials(self) -> Optional[Dict[str, Any]]:
+        """
+        Load OAuth client credentials.
+
+        Railway:
+            GMAIL_CREDENTIALS_JSON
+
+        Local/file fallback:
+            GMAIL_CREDENTIALS_PATH
+        """
+
+        credentials_data = self._load_json_environment(
+            "GMAIL_CREDENTIALS_JSON"
         )
 
+        if credentials_data:
+            return credentials_data
+
+        if self.credentials_path.exists():
+
+            try:
+
+                return json.loads(
+                    self.credentials_path.read_text(
+                        encoding="utf-8"
+                    )
+                )
+
+            except json.JSONDecodeError as exc:
+
+                raise ValueError(
+                    "Gmail OAuth credentials file contains "
+                    f"invalid JSON: {self.credentials_path}"
+                ) from exc
+
+        return None
+
+    def _authenticate(self):
+        """
+        Authenticate with Gmail OAuth.
+
+        On Railway, the normal path is:
+
+            GMAIL_TOKEN_JSON
+                ↓
+            Credentials
+                ↓
+            refresh if necessary
+                ↓
+            Gmail API
+
+        No browser-based OAuth flow is attempted automatically
+        on Railway because the server has no interactive browser.
+        """
+
+        credentials = self._load_token_credentials()
+
+        if credentials:
+
+            if credentials.expired:
+
+                if credentials.refresh_token:
+
+                    try:
+
+                        credentials.refresh(
+                            Request()
+                        )
+
+                    except Exception as exc:
+
+                        raise RuntimeError(
+                            "Gmail OAuth token exists but could not "
+                            f"be refreshed: {exc}"
+                        ) from exc
+
+                else:
+
+                    raise RuntimeError(
+                        "Gmail OAuth token is expired and has no "
+                        "refresh token."
+                    )
+
+            if credentials.valid:
+
+                return build(
+                    "gmail",
+                    "v1",
+                    credentials=credentials,
+                    cache_discovery=False,
+                )
+
+        client_credentials = (
+            self._load_client_credentials()
+        )
+
+        if not client_credentials:
+
+            raise FileNotFoundError(
+                "Gmail OAuth credentials are not configured. "
+                "Set GMAIL_CREDENTIALS_JSON and GMAIL_TOKEN_JSON "
+                "in Railway Variables, or provide the corresponding "
+                "credential files."
+            )
+
+        raise RuntimeError(
+            "Gmail OAuth client credentials were found, but there "
+            "is no valid GMAIL_TOKEN_JSON. A first-time interactive "
+            "OAuth login is required before the agent can run on "
+            "Railway. Generate the Gmail token locally and add its "
+            "JSON as GMAIL_TOKEN_JSON."
+        )
 
     def _save_credentials(
         self,
         credentials: Credentials,
     ) -> None:
         """
-        Persist OAuth credentials.
+        Persist OAuth credentials locally when possible.
+
+        Railway environment variables remain the source of truth.
         """
 
-        self.token_path.parent.mkdir(
-            parents=True,
-            exist_ok=True,
-        )
+        try:
 
-        self.token_path.write_text(
-            credentials.to_json(),
-            encoding="utf-8",
-        )
+            self.token_path.parent.mkdir(
+                parents=True,
+                exist_ok=True,
+            )
 
+            self.token_path.write_text(
+                credentials.to_json(),
+                encoding="utf-8",
+            )
+
+        except Exception as exc:
+
+            print(
+                "Warning: could not persist Gmail token to "
+                f"{self.token_path}: {exc}"
+            )
 
     # ============================================================
     # HELPERS
@@ -187,9 +360,13 @@ class GmailEmailConnector:
                 )
 
             except Exception:
+
                 return ""
 
-        parts = payload.get("parts", []) or []
+        parts = (
+            payload.get("parts", [])
+            or []
+        )
 
         plain_text_parts: List[str] = []
         html_parts: List[str] = []
@@ -207,8 +384,10 @@ class GmailEmailConnector:
 
             if nested_parts:
 
-                nested_body = self._decode_body(
-                    part
+                nested_body = (
+                    GmailEmailConnector._decode_body(
+                        part
+                    )
                 )
 
                 if nested_body:
@@ -244,14 +423,18 @@ class GmailEmailConnector:
 
             try:
 
-                decoded = base64.urlsafe_b64decode(
-                    data
-                ).decode(
-                    "utf-8",
-                    errors="replace",
+                decoded = (
+                    base64.urlsafe_b64decode(
+                        data
+                    )
+                    .decode(
+                        "utf-8",
+                        errors="replace",
+                    )
                 )
 
             except Exception:
+
                 continue
 
             if mime_type == "text/plain":
@@ -284,7 +467,6 @@ class GmailEmailConnector:
 
         return ""
 
-
     @staticmethod
     def _get_header(
         headers: List[Dict[str, Any]],
@@ -307,7 +489,6 @@ class GmailEmailConnector:
                 )
 
         return ""
-
 
     @staticmethod
     def _get_attachments(
@@ -349,7 +530,6 @@ class GmailEmailConnector:
         walk(payload)
 
         return attachments
-
 
     def _message_to_email(
         self,
@@ -420,7 +600,6 @@ class GmailEmailConnector:
             attachments=attachments,
         )
 
-
     # ============================================================
     # READ GMAIL
     # ============================================================
@@ -438,6 +617,7 @@ class GmailEmailConnector:
         """
 
         if max_results <= 0:
+
             return []
 
         messages: List[Dict[str, Any]] = []
@@ -487,6 +667,7 @@ class GmailEmailConnector:
             )
 
             if not page_messages:
+
                 break
 
             messages.extend(
@@ -500,6 +681,7 @@ class GmailEmailConnector:
             )
 
             if not page_token:
+
                 break
 
         messages = messages[
@@ -517,6 +699,7 @@ class GmailEmailConnector:
             )
 
             if not message_id:
+
                 continue
 
             try:
@@ -547,7 +730,6 @@ class GmailEmailConnector:
                 )
 
         return emails
-
 
     # ============================================================
     # DATABASE SYNC
@@ -592,7 +774,6 @@ class GmailEmailConnector:
 
         return saved
 
-
     # ============================================================
     # SEND EMAIL
     # ============================================================
@@ -632,6 +813,7 @@ class GmailEmailConnector:
             )
 
             if not path:
+
                 return None
 
             path_obj = Path(
@@ -661,7 +843,6 @@ class GmailEmailConnector:
 
         return None
 
-
     def _prepare_attachments(
         self,
         attachments: Optional[List[Any]],
@@ -681,6 +862,7 @@ class GmailEmailConnector:
             )
 
             if normalized is None:
+
                 continue
 
             path = Path(
@@ -718,7 +900,6 @@ class GmailEmailConnector:
 
         return prepared
 
-
     @staticmethod
     def _build_mime_attachment(
         attachment: Dict[str, Any],
@@ -735,17 +916,19 @@ class GmailEmailConnector:
             or "application/octet-stream"
         )
 
-        maintype, subtype = (
-            mime_type.split(
-                "/",
-                1
+        if "/" in mime_type:
+
+            maintype, subtype = (
+                mime_type.split(
+                    "/",
+                    1
+                )
             )
-            if "/" in mime_type
-            else (
-                "application",
-                "octet-stream",
-            )
-        )
+
+        else:
+
+            maintype = "application"
+            subtype = "octet-stream"
 
         if maintype == "application":
 
@@ -778,7 +961,6 @@ class GmailEmailConnector:
         )
 
         return part
-
 
     def send_email(
         self,
@@ -854,10 +1036,13 @@ class GmailEmailConnector:
                 sender_email
             ).strip()
 
-        raw_message = base64.urlsafe_b64encode(
-            message.as_bytes()
-        ).decode(
-            "utf-8"
+        raw_message = (
+            base64.urlsafe_b64encode(
+                message.as_bytes()
+            )
+            .decode(
+                "utf-8"
+            )
         )
 
         result = (
