@@ -339,9 +339,44 @@
             word-break: break-all;
         }
 
-        .recipient-name {
-            color: var(--muted);
+        .recipient-status {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 58px;
+            padding: 4px 8px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 750;
+            line-height: 1;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
             white-space: nowrap;
+        }
+
+        .recipient-status-sent {
+            color: var(--success);
+            background: var(--success-bg);
+        }
+
+        .recipient-status-failed {
+            color: var(--danger);
+            background: var(--danger-bg);
+        }
+
+        .recipient-status-pending {
+            color: var(--muted);
+            background: #f3f4f6;
+        }
+
+        .recipient-status-skipped {
+            color: var(--warning);
+            background: var(--warning-bg);
+        }
+
+        .recipient-status-default {
+            color: var(--muted);
+            background: #f3f4f6;
         }
 
         /* =====================================================
@@ -742,6 +777,26 @@
             background: #9ca3af;
         }
 
+        .activity-row.activity-sent .activity-dot {
+            background: var(--success);
+        }
+
+        .activity-row.activity-failed .activity-dot {
+            background: var(--danger);
+        }
+
+        .activity-row.activity-start .activity-dot {
+            background: var(--info);
+        }
+
+        .activity-row.activity-complete .activity-dot {
+            background: var(--success);
+        }
+
+        .activity-row.activity-skipped .activity-dot {
+            background: var(--warning);
+        }
+
         .activity-content {
             min-width: 0;
             flex: 1;
@@ -751,6 +806,23 @@
             font-size: 13px;
             font-weight: 650;
             color: var(--text);
+        }
+
+        .activity-row.activity-sent .activity-event,
+        .activity-row.activity-complete .activity-event {
+            color: var(--success);
+        }
+
+        .activity-row.activity-failed .activity-event {
+            color: var(--danger);
+        }
+
+        .activity-row.activity-start .activity-event {
+            color: var(--info);
+        }
+
+        .activity-row.activity-skipped .activity-event {
+            color: var(--warning);
         }
 
         .activity-message {
@@ -2623,7 +2695,9 @@ John Doe <john@example.com>"
                                                         )}
                                                     </span>
 
-                                                    <span class="recipient-name">
+                                                    <span class="recipient-status ${getRecipientStatusClass(
+                                                        recipient.status
+                                                    )}">
                                                         ${escapeHtml(
                                                             formatStatus(
                                                                 recipient.status
@@ -2663,7 +2737,9 @@ John Doe <john@example.com>"
                                 ? logs
                                     .map(
                                         log => `
-                                            <div class="activity-row">
+                                            <div class="activity-row ${getActivityClass(
+                                                log.event_type
+                                            )}">
                                                 <span class="activity-dot"></span>
 
                                                 <div class="activity-content">
@@ -2904,6 +2980,86 @@ John Doe <john@example.com>"
                 letter =>
                     letter.toUpperCase()
             );
+    }
+
+
+    function getRecipientStatusClass(
+        status
+    ) {
+
+        const normalized =
+            String(
+                status || ""
+            )
+                .toLowerCase()
+                .replace(
+                    /_/g,
+                    " "
+                )
+                .trim();
+
+        if (normalized === "sent") {
+            return "recipient-status-sent";
+        }
+
+        if (normalized === "failed") {
+            return "recipient-status-failed";
+        }
+
+        if (normalized === "pending") {
+            return "recipient-status-pending";
+        }
+
+        if (normalized === "skipped") {
+            return "recipient-status-skipped";
+        }
+
+        return "recipient-status-default";
+    }
+
+
+    function getActivityClass(
+        eventType
+    ) {
+
+        const normalized =
+            String(
+                eventType || ""
+            )
+                .toLowerCase()
+                .replace(
+                    /_/g,
+                    " "
+                )
+                .trim();
+
+        if (normalized === "sent") {
+            return "activity-sent";
+        }
+
+        if (normalized === "failed") {
+            return "activity-failed";
+        }
+
+        if (
+            normalized === "start" ||
+            normalized === "started"
+        ) {
+            return "activity-start";
+        }
+
+        if (
+            normalized === "complete" ||
+            normalized === "completed"
+        ) {
+            return "activity-complete";
+        }
+
+        if (normalized === "skipped") {
+            return "activity-skipped";
+        }
+
+        return "activity-default";
     }
 
 
