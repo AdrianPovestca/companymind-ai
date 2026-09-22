@@ -33,7 +33,12 @@ from googleapiclient.errors import HttpError
 
 from src.email_database import save_email
 from src.email_models import Email
-from src.gmail_accounts import get_default_gmail_account, get_token_json
+from src.gmail_accounts import (
+    get_default_gmail_account,
+    get_gmail_account,
+    get_token_json,
+    update_gmail_account_token,
+)
 
 
 SCOPES = [
@@ -207,33 +212,64 @@ class GmailEmailConnector:
                 selected_account_id = int(default_account["id"])
 
         if selected_account_id is not None:
+            account = get_gmail_account(
+                selected_account_id,
+                self.workspace_id,
+            )
+            if not account:
+                raise ValueError(
+                    "The selected Gmail account is not available in this workspace."
+                )
+
             stored_token = get_token_json(
                 selected_account_id,
                 self.workspace_id,
             )
-            if stored_token:
-                try:
-                    token_data = json.loads(stored_token)
-                except json.JSONDecodeError as exc:
-                    raise ValueError(
-                        "Stored Gmail account token contains invalid JSON."
-                    ) from exc
-
-        if token_data:
+            if not stored_token:
+                raise RuntimeError(
+                    "The selected Gmail account has no usable OAuth token."
+                )
 
             try:
+                token_data = json.loads(stored_token)
+            except json.JSONDecodeError as exc:
+                raise ValueError(
+                    "Stored Gmail account token contains invalid JSON."
+                ) from exc
 
-                return Credentials.from_authorized_user_info(
+            try:
+                credentials = Credentials.from_authorized_user_info(
                     token_data,
                     SCOPES,
                 )
-
             except Exception as exc:
-
                 raise ValueError(
-                    "GMAIL_TOKEN_JSON could not be loaded as "
-                    f"Google OAuth credentials: {exc}"
+                    "Stored Gmail account token could not be loaded as Google OAuth credentials."
                 ) from exc
+
+            if credentials.expired:
+                if not credentials.refresh_token:
+                    raise RuntimeError(
+                        "The selected Gmail account is expired and has no refresh token. Reconnect the account."
+                    )
+                try:
+                    credentials.refresh(Request())
+                except Exception as exc:
+                    raise RuntimeError(
+                        "The selected Gmail account could not be refreshed. Reconnect the account if the problem continues."
+                    ) from exc
+                update_gmail_account_token(
+                    selected_account_id,
+                    self.workspace_id,
+                    credentials.to_json(),
+                )
+
+            if credentials.valid:
+                return credentials
+
+            raise RuntimeError(
+                "The selected Gmail account has invalid OAuth credentials. Reconnect the account."
+            )
 
         env_token_data = self._load_json_environment(
             "GMAIL_TOKEN_JSON"
@@ -327,33 +363,7 @@ class GmailEmailConnector:
         credentials = self._load_token_credentials()
 
         if credentials:
-
-            if credentials.expired:
-
-                if credentials.refresh_token:
-
-                    try:
-
-                        credentials.refresh(
-                            Request()
-                        )
-
-                    except Exception as exc:
-
-                        raise RuntimeError(
-                            "Gmail OAuth token exists but could not "
-                            f"be refreshed: {exc}"
-                        ) from exc
-
-                else:
-
-                    raise RuntimeError(
-                        "Gmail OAuth token is expired and has no "
-                        "refresh token."
-                    )
-
             if credentials.valid:
-
                 return build(
                     "gmail",
                     "v1",
