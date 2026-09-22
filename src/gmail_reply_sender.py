@@ -50,7 +50,7 @@ def get_emails_to_reply():
         email = dict(row)
 
         category = (
-            email.get("email_category")
+            email.get("decision_intent")
             or ""
         ).lower().strip()
 
