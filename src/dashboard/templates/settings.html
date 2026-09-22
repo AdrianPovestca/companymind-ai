@@ -475,44 +475,37 @@ const hash=location.hash.slice(1);if(hash&&document.querySelector('.settings-tab
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    /* Smooth theme transition while preserving the app's existing theme logic. */
-    window.platRemoSmoothTheme = function (callback) {
-        if (reduceMotion) {
-            callback();
-            return;
-        }
+    /*
+     * Observe the existing theme system instead of replacing its click handler.
+     * This keeps every page's current light/dark logic intact while making the
+     * actual theme change animate smoothly.
+     */
+    let previousDark = document.documentElement.classList.contains("dark");
+
+    const themeObserver = new MutationObserver(function () {
+        const isDark = document.documentElement.classList.contains("dark");
+
+        if (isDark === previousDark) return;
+        previousDark = isDark;
+
+        if (reduceMotion) return;
 
         document.documentElement.classList.add("theme-transition");
-        callback();
 
         window.setTimeout(function () {
             document.documentElement.classList.remove("theme-transition");
         }, 460);
-    };
+    });
 
-    /* Wrap an existing theme toggle without changing its implementation. */
-    document.addEventListener("click", function (event) {
-        const toggle = event.target.closest(
-            ".theme-toggle, [data-theme-toggle], #themeToggle, #theme-toggle"
-        );
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["class"]
+    });
 
-        if (!toggle || toggle.dataset.smoothThemeBound === "1") return;
-
-        toggle.dataset.smoothThemeBound = "1";
-        event.stopImmediatePropagation();
-
-        const clone = toggle.cloneNode(true);
-        toggle.replaceWith(clone);
-
-        clone.addEventListener("click", function () {
-            document.documentElement.classList.add("theme-transition");
-            window.setTimeout(function () {
-                document.documentElement.classList.remove("theme-transition");
-            }, 460);
-        }, { once: true, capture: true });
-    }, true);
-
-    /* App-level page transition for internal navigation. */
+    /*
+     * App-level page transition for internal navigation.
+     * External links, downloads, anchors and modified clicks are untouched.
+     */
     document.addEventListener("click", function (event) {
         if (reduceMotion) return;
         if (event.defaultPrevented) return;
