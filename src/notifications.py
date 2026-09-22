@@ -305,8 +305,9 @@ def check_and_notify() -> int:
                 WHERE
                     message_id = ?
                     AND urgent_notified_at IS NULL
+                    AND (? IS NULL OR account_id = ?)
                 """,
-                (message_id,),
+                (message_id, account_id, account_id),
             )
 
             conn.commit()
