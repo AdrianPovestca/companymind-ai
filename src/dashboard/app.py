@@ -9,7 +9,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, redirect, render_template, request, session
 from flask_cors import CORS
 
 from src.email_database import (
@@ -36,6 +36,16 @@ from src.app_notifications import (
 )
 from src.settings_store import get_settings, init_settings_db, save_settings
 from src.audit_log import init_audit_db, list_audit, record_audit
+from src.auth import (
+    authenticate_user,
+    create_session,
+    current_auth,
+    get_memberships,
+    init_auth_db,
+    revoke_session,
+    setup_auth,
+    switch_session_workspace,
+)
 
 
 # ============================================================
@@ -53,10 +63,21 @@ app = Flask(
     static_folder=str(STATIC_DIR),
     static_url_path="/static",
 )
-app.config["SECRET_KEY"] = os.environ.get(
-    "PLATREMO_SECRET_KEY",
-    "change-this-in-production",
+secret_key = os.environ.get("PLATREMO_SECRET_KEY", "").strip()
+if not secret_key:
+    app.logger.warning(
+        "PLATREMO_SECRET_KEY is not configured. "
+        "Set a long random secret in production."
+    )
+    secret_key = "development-only-change-me"
+app.config["SECRET_KEY"] = secret_key
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = (
+    os.environ.get("PLATREMO_SESSION_COOKIE_SECURE", "true").lower()
+    not in {"0", "false", "no", "off"}
 )
+
 app.config["MAX_CONTENT_LENGTH"] = int(
     os.environ.get(
         "PLATREMO_MAX_REQUEST_BYTES",
@@ -90,8 +111,183 @@ def request_too_large(_error):
 
 
 # ============================================================
+# LEVEL 2 — IDENTITY / WORKSPACE / RBAC
+# ============================================================
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "GET":
+        auth = current_auth()
+        if auth:
+            return redirect("/dashboard")
+        return render_template("login.html")
+
+    payload = request.get_json(silent=True) or {}
+    email = str(payload.get("email", "")).strip().lower()
+    password = str(payload.get("password", ""))
+
+    if not email or not password:
+        return jsonify({
+            "ok": False,
+            "error": "Email and password are required.",
+        }), 400
+
+    user = authenticate_user(email, password)
+    if not user:
+        return jsonify({
+            "ok": False,
+            "error": "Invalid email or password.",
+        }), 401
+
+    memberships = get_memberships(user["id"])
+    if not memberships:
+        return jsonify({
+            "ok": False,
+            "error": "Your account is not assigned to a workspace.",
+        }), 403
+
+    selected = memberships[0]
+    token, csrf_token = create_session(
+        user["id"],
+        selected["workspace_id"],
+        request.remote_addr or "",
+        request.headers.get("User-Agent", ""),
+    )
+
+    session.clear()
+    session["auth_token"] = token
+    session["csrf_token"] = csrf_token
+    session.permanent = True
+
+    try:
+        record_audit(
+            "user.login",
+            "user",
+            str(user["id"]),
+            {
+                "email": user["email"],
+                "workspace_id": selected["workspace_id"],
+            },
+        )
+    except Exception:
+        app.logger.exception("Could not write login audit event.")
+
+    return jsonify({
+        "ok": True,
+        "redirect": "/dashboard",
+        "user": {
+            "id": user["id"],
+            "email": user["email"],
+            "name": user["name"],
+        },
+        "workspace": selected,
+    })
+
+
+@app.route("/logout", methods=["GET", "POST"])
+def logout():
+    token = session.get("auth_token")
+    if token:
+        revoke_session(token)
+
+    session.clear()
+    response = redirect("/login")
+    response.delete_cookie("platremo_csrf")
+    return response
+
+
+@app.route("/api/auth/me")
+def auth_me():
+    auth = current_auth()
+    if not auth:
+        return jsonify({
+            "ok": False,
+            "authenticated": False,
+        }), 401
+
+    memberships = get_memberships(auth["user_id"])
+    return jsonify({
+        "ok": True,
+        "authenticated": True,
+        "user": {
+            "id": auth["user_id"],
+            "email": auth["email"],
+            "name": auth["name"],
+        },
+        "workspace": {
+            "id": auth["workspace_id"],
+            "name": auth["workspace_name"],
+            "slug": auth["workspace_slug"],
+            "role": auth["role"],
+        },
+        "workspaces": memberships,
+        "csrf_token": auth["csrf_token"],
+    })
+
+
+@app.route("/api/auth/workspaces")
+def auth_workspaces():
+    auth = current_auth()
+    if not auth:
+        return jsonify({
+            "ok": False,
+            "error": "Authentication required.",
+        }), 401
+
+    return jsonify({
+        "ok": True,
+        "workspaces": get_memberships(auth["user_id"]),
+        "active_workspace_id": auth["workspace_id"],
+    })
+
+
+@app.route("/api/auth/workspaces/<int:workspace_id>/switch", methods=["POST"])
+def auth_switch_workspace(workspace_id):
+    auth = current_auth()
+    if not auth:
+        return jsonify({
+            "ok": False,
+            "error": "Authentication required.",
+        }), 401
+
+    supplied_csrf = request.headers.get("X-CSRF-Token")
+    if supplied_csrf != auth["csrf_token"]:
+        return jsonify({
+            "ok": False,
+            "error": "Invalid CSRF token.",
+        }), 403
+
+    csrf_token = switch_session_workspace(
+        auth["token_hash"] if "token_hash" in auth else session.get("auth_token"),
+        auth["user_id"],
+        workspace_id,
+    )
+    if not csrf_token:
+        return jsonify({
+            "ok": False,
+            "error": "You are not a member of that workspace.",
+        }), 403
+
+    session["csrf_token"] = csrf_token
+    return jsonify({
+        "ok": True,
+        "workspace": next(
+            (
+                item
+                for item in get_memberships(auth["user_id"])
+                if item["workspace_id"] == workspace_id
+            ),
+            None,
+        ),
+        "csrf_token": csrf_token,
+    })
+
+
+# ============================================================
 # GMAIL CONFIGURATION
 # ============================================================
+
+setup_auth(app)
 
 GMAIL_CREDENTIALS_PATH = Path(
     os.environ.get(
@@ -180,6 +376,13 @@ def initialize_databases():
     except Exception:
         app.logger.exception(
             "Audit database initialization failed."
+        )
+
+    try:
+        init_auth_db()
+    except Exception:
+        app.logger.exception(
+            "Authentication database initialization failed."
         )
 
 
