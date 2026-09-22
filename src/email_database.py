@@ -500,6 +500,7 @@ def save_decision_metadata(
     intent: str,
     urgency: str,
     requires_human: bool,
+    account_id: Optional[int] = None,
 ) -> None:
     """
     Store the AI decision for an email.
@@ -527,6 +528,7 @@ def save_decision_metadata(
                 requires_human = ?,
                 human_review_status = ?
             WHERE message_id = ?
+              AND (? IS NULL OR account_id = ?)
             """,
             (
                 action,
@@ -536,6 +538,8 @@ def save_decision_metadata(
                 1 if requires_human else 0,
                 human_review_status,
                 message_id,
+                account_id,
+                account_id,
             ),
         )
 
