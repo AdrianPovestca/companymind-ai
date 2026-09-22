@@ -3510,12 +3510,14 @@ a,
                 status,
                 stats,
                 pending,
-                review
+                review,
+                notifications
             ] = await Promise.all([
                 api("/api/agent/status"),
                 api("/api/stats"),
                 api("/api/pending-emails"),
-                api("/api/human-review-queue")
+                api("/api/human-review-queue"),
+                api("/api/notifications?limit=1")
             ]);
 
             dashboardEmails =
@@ -3564,6 +3566,11 @@ a,
                 reviewEmails,
                 dashboardEmails
             );
+
+            $("notificationBadge").textContent =
+                Number(notifications.unread_count || 0) +
+                Number(stats.urgent || 0) +
+                Number(stats.human_review || 0);
 
         } catch (error) {
 
