@@ -1998,6 +1998,22 @@ html.dark table tbody tr:hover { background: rgba(254,215,165,.025); }
     }
 }
 
+
+        .account-switcher-avatar { cursor:pointer; transition:transform .18s ease, box-shadow .18s ease; }
+        .account-switcher-avatar:hover { transform:translateY(-1px) scale(1.03); box-shadow:0 6px 18px rgba(45,67,84,.16); }
+        .account-menu { position:fixed; z-index:9999; width:250px; padding:10px; border:1px solid var(--border,rgba(45,67,84,.12)); border-radius:15px; background:var(--surface,#F8F8F4); box-shadow:0 18px 45px rgba(20,25,35,.18); opacity:0; transform:translateY(6px) scale(.98); pointer-events:none; transition:opacity .16s ease,transform .16s ease; }
+        .account-menu.open { opacity:1; transform:translateY(0) scale(1); pointer-events:auto; }
+        .account-menu-label { padding:7px 9px 5px; color:var(--muted,#73766A); font-size:8px; font-weight:850; text-transform:uppercase; letter-spacing:.8px; }
+        .account-menu-current { display:flex; align-items:center; gap:9px; padding:9px; border-radius:10px; background:var(--surface-2,#F1F1EC); }
+        .account-menu-current strong { display:block; color:var(--dark,#20212B); font-size:10px; }
+        .account-menu-current span { display:block; color:var(--muted,#73766A); font-size:8px; margin-top:2px; }
+        .account-menu-dot { width:8px; height:8px; border-radius:50%; background:var(--navy,#2D4354); flex:0 0 auto; }
+        .account-menu-link { width:100%; display:block; margin-top:6px; padding:9px; border-radius:10px; color:var(--dark,#20212B); background:transparent; font-size:9px; font-weight:750; text-align:left; }
+        .account-menu-link:hover { background:var(--surface-2,#F1F1EC); }
+        body.dark .account-menu, body.dark .account-menu-current { background:#292A35; }
+        body.dark .account-menu-current { background:rgba(248,248,244,.07); }
+        body.dark .account-menu-current strong, body.dark .account-menu-link { color:#F8F8F4; }
+
 </style>
 </head>
 
@@ -2220,16 +2236,7 @@ html.dark table tbody tr:hover { background: rgba(254,215,165,.025); }
                     Email Agent
                 </span>
             </a>
-
-            <a
-                href="/accounts"
-                class="nav-item"
-            >
-                <span class="nav-icon">◎</span>
-                <span class="nav-text">Email Accounts</span>
-            </a>
-
-            <a
+<a
                 href="#notifications"
                 class="nav-item"
             >
@@ -4069,6 +4076,49 @@ html.dark table tbody tr:hover { background: rgba(254,215,165,.025); }
         refreshDashboard,
         5000
     );
+</script>
+
+<script>
+(function initAccountSwitcher() {
+    const avatar = document.querySelector(".profile .avatar");
+    if (!avatar) return;
+    avatar.classList.add("account-switcher-avatar");
+    avatar.setAttribute("role","button");
+    avatar.setAttribute("tabindex","0");
+    avatar.setAttribute("aria-label","Switch email account");
+
+    const menu=document.createElement("div");
+    menu.className="account-menu";
+    menu.innerHTML=`
+        <div class="account-menu-label">Connected account</div>
+        <div class="account-menu-current">
+            <span class="account-menu-dot"></span>
+            <div><strong>Adrian Povestca</strong><span>Gmail · Current account</span></div>
+        </div>
+        <button class="account-menu-link" type="button" data-account-action="manage">Manage email accounts</button>
+        <button class="account-menu-link" type="button" data-account-action="switch">Switch account</button>
+    `;
+    document.body.appendChild(menu);
+
+    function closeMenu(){ menu.classList.remove("open"); }
+    function openMenu(){
+        const rect=avatar.getBoundingClientRect();
+        const width=250;
+        const left=Math.min(rect.left,window.innerWidth-width-16);
+        const top=Math.max(16,rect.top-175);
+        menu.style.left=Math.max(16,left)+"px";
+        menu.style.top=top+"px";
+        menu.classList.add("open");
+    }
+    avatar.addEventListener("click",e=>{e.stopPropagation();menu.classList.contains("open")?closeMenu():openMenu();});
+    avatar.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();menu.classList.contains("open")?closeMenu():openMenu();}});
+    menu.addEventListener("click",e=>{
+        const action=e.target.closest("[data-account-action]")?.dataset.accountAction;
+        if(action) window.location.href="/accounts";
+    });
+    document.addEventListener("click",e=>{if(!menu.contains(e.target)&&!avatar.contains(e.target))closeMenu();});
+    window.addEventListener("resize",closeMenu);
+})();
 </script>
 
 </body>
