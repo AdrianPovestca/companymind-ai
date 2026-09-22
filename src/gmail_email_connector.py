@@ -526,7 +526,8 @@ class GmailEmailConnector:
             from src.email_database import get_email
 
             existing = get_email(
-                message_id
+                message_id,
+                account_id=self.account_id,
             )
 
             return existing is not None
