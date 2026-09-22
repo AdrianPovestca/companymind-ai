@@ -1375,7 +1375,53 @@ def get_stats():
     try:
 
         auth = current_auth()
-        stats = get_email_stats(_workspace_gmail_accoun# ============================================================
+        stats = get_email_stats(
+            _workspace_gmail_account_ids(
+                auth["workspace_id"]
+            )
+        )
+
+        return jsonify(
+            {
+                "total": stats.get("total", 0),
+                "processed": stats.get(
+                    "processed",
+                    0,
+                ),
+                "sent": stats.get(
+                    "sent",
+                    0,
+                ),
+                "human_review": stats.get(
+                    "human_review",
+                    0,
+                ),
+                "urgent": stats.get(
+                    "urgent",
+                    0,
+                ),
+            }
+        )
+
+    except Exception as exc:
+
+        app.logger.exception(
+            "Stats endpoint failed."
+        )
+
+        return jsonify(
+            {
+                "error": str(exc),
+                "total": 0,
+                "processed": 0,
+                "sent": 0,
+                "human_review": 0,
+                "urgent": 0,
+            }
+        ), 500
+
+
+# ============================================================
 # HISTORY STATS
 # ============================================================
 
@@ -1430,45 +1476,6 @@ def history_stats():
                 "human_reviews": 0,
                 "promotions": 0,
                 "spam": 0,
-            }
-        ), 500
-
-        return jsonify(
-            {
-                "total": stats.get("total", 0),
-                "processed": stats.get(
-                    "processed",
-                    0,
-                ),
-                "sent": stats.get(
-                    "sent",
-                    0,
-                ),
-                "human_review": stats.get(
-                    "human_review",
-                    0,
-                ),
-                "urgent": stats.get(
-                    "urgent",
-                    0,
-                ),
-            }
-        )
-
-    except Exception as exc:
-
-        app.logger.exception(
-            "Stats endpoint failed."
-        )
-
-        return jsonify(
-            {
-                "error": str(exc),
-                "total": 0,
-                "processed": 0,
-                "sent": 0,
-                "human_review": 0,
-                "urgent": 0,
             }
         ), 500
 
