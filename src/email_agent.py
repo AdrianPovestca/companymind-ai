@@ -124,7 +124,6 @@ def process_email(
         intent=analysis.intent,
         urgency=analysis.urgency,
         requires_human=analysis.requires_human,
-        account_id=account_id,
     )
 
     logger.info(
@@ -141,6 +140,7 @@ def process_email(
         intent=analysis.intent,
         urgency=analysis.urgency,
         requires_human=analysis.requires_human,
+        account_id=account_id,
     )
 
     # 6. Load complete thread history
