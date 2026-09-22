@@ -301,6 +301,7 @@ a,
 <button class="settings-tab" data-target="email-accounts">Email Accounts</button>
 </div>
 <div class="settings-group"><div class="settings-group-title">Workspace</div>
+<button class="settings-tab" data-target="team">Team</button>
 <button class="settings-tab" data-target="general">General</button>
 <button class="settings-tab" data-target="appearance">Appearance</button>
 </div>
@@ -325,6 +326,55 @@ a,
 <div class="row"><div class="row-copy"><div class="row-title">Connected account</div><div class="row-desc">Your primary account used for email operations.</div></div><div class="control"><button class="btn" onclick="location.href='/accounts'">Manage accounts</button></div></div>
 </div>
 <div class="savebar"><button class="btn primary" id="saveAccount">Save changes</button></div>
+</section>
+
+<section class="section" id="team">
+<h2 class="section-title">Team</h2>
+<p class="section-desc">Invite people to this workspace and control what they can access.</p>
+<div class="surface">
+  <div class="surface-head">
+    <strong>Workspace members</strong>
+    <span id="teamCount">Loading…</span>
+  </div>
+  <div id="teamMembers">
+    <div class="notice">Loading workspace members…</div>
+  </div>
+</div>
+<div class="surface">
+  <div class="surface-head">
+    <strong>Invite a teammate</strong>
+    <span>New members receive access to this workspace.</span>
+  </div>
+  <div class="row">
+    <div class="row-copy">
+      <div class="row-title">Name</div>
+      <div class="row-desc">The name shown across workspace activity.</div>
+    </div>
+    <div class="control"><input class="input" id="inviteName" placeholder="Jane Smith"></div>
+  </div>
+  <div class="row">
+    <div class="row-copy">
+      <div class="row-title">Email</div>
+      <div class="row-desc">Use the person's work email.</div>
+    </div>
+    <div class="control"><input class="input" id="inviteEmail" type="email" placeholder="jane@company.com"></div>
+  </div>
+  <div class="row">
+    <div class="row-copy">
+      <div class="row-title">Role</div>
+      <div class="row-desc">Owner stays protected. Admin can manage members and workspace settings.</div>
+    </div>
+    <div class="control">
+      <select class="select" id="inviteRole">
+        <option value="member">Member</option>
+        <option value="manager">Manager</option>
+        <option value="admin">Admin</option>
+      </select>
+    </div>
+  </div>
+  <div class="savebar"><button class="btn primary" id="inviteMember">Invite member</button></div>
+</div>
+<div class="notice" id="teamNotice">Team changes are recorded in the workspace audit log.</div>
 </section>
 
 <section class="section" id="email-accounts">
@@ -414,10 +464,110 @@ a,
 <div class="toast" id="toast"></div>
 
 <script>
+async function loadTeam(){
+  const container=document.getElementById("teamMembers");
+  const count=document.getElementById("teamCount");
+  try{
+    const response=await fetch("/api/team/members",{cache:"no-store"});
+    const data=await response.json();
+    if(!response.ok||!data.ok)throw new Error(data.error||"Could not load team.");
+    const members=data.members||[];
+    count.textContent=members.length+" member"+(members.length===1?"":"s");
+    container.innerHTML=members.map(member=>{
+      const roleOptions=["admin","manager","member"].map(role=>`
+        <option value="${role}" ${member.role===role?"selected":""}>${role[0].toUpperCase()+role.slice(1)}</option>
+      `).join("");
+      const protectedOwner=member.role==="owner";
+      return `
+        <div class="row" data-member-id="${member.user_id}">
+          <div class="account">
+            <div class="account-avatar">${(member.name||"U").split(/\\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase()}</div>
+            <div class="row-copy">
+              <div class="row-title">${member.name}</div>
+              <div class="account-email">${member.email}</div>
+            </div>
+          </div>
+          <div class="control" style="display:flex;gap:8px;align-items:center">
+            ${protectedOwner
+              ? '<span class="badge">OWNER</span>'
+              : `<select class="select member-role">${roleOptions}</select>
+                 <button class="btn danger remove-member" type="button">Remove</button>`}
+          </div>
+        </div>`;
+    }).join("") || '<div class="notice">No members yet.</div>';
+
+    container.querySelectorAll(".member-role").forEach(select=>{
+      select.addEventListener("change",async()=>{
+        const row=select.closest("[data-member-id]");
+        const id=row.dataset.memberId;
+        try{
+          const response=await fetch(`/api/team/members/${id}/role`,{
+            method:"POST",
+            headers:{"Content-Type":"application/json","X-CSRF-Token":getCsrfToken()},
+            body:JSON.stringify({role:select.value})
+          });
+          const data=await response.json();
+          if(!response.ok||!data.ok)throw new Error(data.error||"Role update failed.");
+          showToast("Role updated");
+        }catch(error){showToast(error.message)}
+      });
+    });
+
+    container.querySelectorAll(".remove-member").forEach(button=>{
+      button.addEventListener("click",async()=>{
+        const row=button.closest("[data-member-id]");
+        const id=row.dataset.memberId;
+        if(!confirm("Remove this member from the workspace?"))return;
+        try{
+          const response=await fetch(`/api/team/members/${id}`,{
+            method:"DELETE",
+            headers:{"X-CSRF-Token":getCsrfToken()}
+          });
+          const data=await response.json();
+          if(!response.ok||!data.ok)throw new Error(data.error||"Could not remove member.");
+          showToast("Member removed");
+          loadTeam();
+        }catch(error){showToast(error.message)}
+      });
+    });
+  }catch(error){
+    count.textContent="";
+    container.innerHTML=`<div class="notice">${error.message}</div>`;
+  }
+}
+document.getElementById("inviteMember").onclick=async()=>{
+  const button=document.getElementById("inviteMember");
+  const name=document.getElementById("inviteName").value.trim();
+  const email=document.getElementById("inviteEmail").value.trim();
+  const role=document.getElementById("inviteRole").value;
+  if(!email){showToast("Email is required");return}
+  button.disabled=true;
+  try{
+    const response=await fetch("/api/team/members/invite",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","X-CSRF-Token":getCsrfToken()},
+      body:JSON.stringify({name,email,role})
+    });
+    const data=await response.json();
+    if(!response.ok||!data.ok)throw new Error(data.error||"Invite failed.");
+    if(data.member.temporary_password){
+      alert("Member created. Temporary password:\n\n"+data.member.temporary_password+"\n\nShare it securely and ask the member to change it after signing in.");
+    }else{
+      showToast("Member added");
+    }
+    document.getElementById("inviteName").value="";
+    document.getElementById("inviteEmail").value="";
+    loadTeam();
+  }catch(error){showToast(error.message)}
+  finally{button.disabled=false}
+}
+loadTeam();
+
 const KEY="platremo-settings";
 const settings=JSON.parse(localStorage.getItem(KEY)||"{}");
 const toast=document.getElementById("toast");
 function showToast(message){toast.textContent=message;toast.classList.add("show");clearTimeout(window.__toast);window.__toast=setTimeout(()=>toast.classList.remove("show"),1900)}
+function getCsrfToken(){const match=document.cookie.match(/(?:^|; )platremo_csrf=([^;]+)/);return match?decodeURIComponent(match[1]):""}
 function save(){
  localStorage.setItem(KEY,JSON.stringify(settings));
  fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({settings})}).catch(()=>{});
