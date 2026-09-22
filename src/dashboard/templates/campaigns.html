@@ -2132,36 +2132,22 @@ You can personalize it with:
 <script>
 
     let campaigns = [];
+    let activeTab = "all";
+    let activeCampaignId = null;
+    let recipientState = [];
+    let attachmentState = [];
+    let databaseRecipients = [];
 
-    const campaignList =
-        document.getElementById("campaignList");
-
-    const searchInput =
-        document.getElementById("searchInput");
-
-    const statusFilter =
-        document.getElementById("statusFilter");
-
-    const createModal =
-        document.getElementById("createModal");
-
-    const themeToggle =
-        document.getElementById("themeToggle");
-
-
-    /* =========================
-       HELPERS
-    ========================= */
+    const campaignList = document.getElementById("campaignList");
+    const searchInput = document.getElementById("searchInput");
+    const statusFilter = document.getElementById("statusFilter");
+    const createModal = document.getElementById("createModal");
+    const actionModal = document.getElementById("actionModal");
+    const detailModal = document.getElementById("detailModal");
+    const themeToggle = document.getElementById("themeToggle");
 
     function escapeHtml(value) {
-
-        if (
-            value === null ||
-            value === undefined
-        ) {
-            return "";
-        }
-
+        if (value === null || value === undefined) return "";
         return String(value)
             .replace(/&/g, "&amp;")
             .replace(/</g, "&lt;")
@@ -2170,24 +2156,10 @@ You can personalize it with:
             .replace(/'/g, "&#039;");
     }
 
-
     function formatDate(value) {
-
-        if (!value) {
-            return "Not scheduled";
-        }
-
-        const date =
-            new Date(value);
-
-        if (
-            Number.isNaN(
-                date.getTime()
-            )
-        ) {
-            return value;
-        }
-
+        if (!value) return "Not scheduled";
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return String(value);
         return date.toLocaleString([], {
             month: "short",
             day: "numeric",
@@ -2196,708 +2168,1166 @@ You can personalize it with:
         });
     }
 
-
-    function showToast(message) {
-
-        const toast =
-            document.getElementById("toast");
-
-        toast.textContent =
-            message;
-
-        toast.classList.add("show");
-
-        setTimeout(() => {
-            toast.classList.remove("show");
-        }, 2500);
+    function formatBytes(bytes) {
+        const size = Number(bytes || 0);
+        if (size < 1024) return size + " B";
+        if (size < 1024 * 1024) return Math.round(size / 1024) + " KB";
+        return (size / (1024 * 1024)).toFixed(1) + " MB";
     }
 
+    function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(window.__platremoToastTimer);
+        window.__platremoToastTimer = setTimeout(() => {
+            toast.classList.remove("show");
+        }, 2800);
+    }
 
     function normalizeStatus(status) {
-
-        return String(
-            status || "draft"
-        )
+        return String(status || "draft")
             .toLowerCase()
             .replace(/\s+/g, "_");
     }
 
-
-    /* =========================
-       API
-    ========================= */
+    function campaignStats(campaign) {
+        const stats = campaign && campaign.stats ? campaign.stats : {};
+        return {
+            total: Number(stats.total ?? campaign.recipient_count ?? 0),
+            sent: Number(stats.sent ?? campaign.sent_count ?? campaign.sent ?? 0),
+            failed: Number(stats.failed ?? campaign.failed_count ?? campaign.failed ?? 0),
+            pending: Number(stats.pending ?? 0),
+            skipped: Number(stats.skipped ?? 0)
+        };
+    }
 
     async function loadCampaigns() {
-
         try {
-
-            const response =
-                await fetch("/api/campaigns");
+            const response = await fetch("/api/campaigns");
+            const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(
-                    "Campaign endpoint unavailable"
-                );
+                throw new Error(data.error || "Campaign endpoint unavailable");
             }
 
-            const data =
-                await response.json();
-
-            campaigns =
-                Array.isArray(data)
-                    ? data
-                    : (
-                        Array.isArray(data.campaigns)
-                            ? data.campaigns
-                            : []
-                    );
+            campaigns = Array.isArray(data.campaigns)
+                ? data.campaigns
+                : [];
 
             updateStats();
-
             renderCampaigns();
-
         } catch (error) {
-
-            console.log(
-                "Campaign data not available yet:",
-                error
-            );
-
+            console.error("Campaign load error:", error);
             campaigns = [];
-
             updateStats();
-
             renderCampaigns();
+            showToast("Could not load campaigns.");
         }
     }
-
 
     async function loadSidebarStats() {
-
         try {
-
-            const response =
-                await fetch("/api/stats");
-
+            const response = await fetch("/api/stats");
             if (!response.ok) return;
 
-            const stats =
-                await response.json();
+            const stats = await response.json();
 
-            document.getElementById(
-                "historyBadge"
-            ).textContent =
+            document.getElementById("historyBadge").textContent =
                 stats.total ?? 0;
 
-            document.getElementById(
-                "reviewBadge"
-            ).textContent =
+            document.getElementById("reviewBadge").textContent =
                 stats.human_review ?? 0;
-
         } catch (error) {
-
-            console.log(error);
-
+            console.log("Sidebar stats unavailable:", error);
         }
     }
 
-
-    /* =========================
-       STATS
-    ========================= */
-
     function updateStats() {
-
-        const total =
+        document.getElementById("totalCampaigns").textContent =
             campaigns.length;
 
-        const drafts =
-            campaigns.filter(
-                c =>
-                    normalizeStatus(c.status)
-                    === "draft"
-            ).length;
+        document.getElementById("draftCampaigns").textContent =
+            campaigns.filter(c => normalizeStatus(c.status) === "draft").length;
 
-        const scheduled =
-            campaigns.filter(
-                c =>
-                    normalizeStatus(c.status)
-                    === "scheduled"
-            ).length;
+        document.getElementById("scheduledCampaigns").textContent =
+            campaigns.filter(c => normalizeStatus(c.status) === "scheduled").length;
 
-        const completed =
-            campaigns.filter(
-                c =>
-                    normalizeStatus(c.status)
-                    === "completed"
-            ).length;
-
-        document.getElementById(
-            "totalCampaigns"
-        ).textContent = total;
-
-        document.getElementById(
-            "draftCampaigns"
-        ).textContent = drafts;
-
-        document.getElementById(
-            "scheduledCampaigns"
-        ).textContent = scheduled;
-
-        document.getElementById(
-            "completedCampaigns"
-        ).textContent = completed;
+        document.getElementById("completedCampaigns").textContent =
+            campaigns.filter(c => normalizeStatus(c.status) === "completed").length;
     }
 
-
-    /* =========================
-       RENDER
-    ========================= */
-
-    let activeTab = "all";
-
-
     function renderCampaigns() {
+        const query = searchInput.value.trim().toLowerCase();
+        const selectedStatus = statusFilter.value;
 
-        const query =
-            searchInput.value
-                .trim()
+        const filtered = campaigns.filter(campaign => {
+            const status = normalizeStatus(campaign.status);
+
+            if (activeTab !== "all" && status !== activeTab) {
+                return false;
+            }
+
+            if (selectedStatus !== "all" && status !== selectedStatus) {
+                return false;
+            }
+
+            if (!query) return true;
+
+            const searchable = [
+                campaign.name,
+                campaign.subject,
+                campaign.status,
+                campaign.sender_email
+            ]
+                .filter(Boolean)
+                .join(" ")
                 .toLowerCase();
 
-        const selectedStatus =
-            statusFilter.value;
-
-
-        const filtered =
-            campaigns.filter(campaign => {
-
-                const status =
-                    normalizeStatus(
-                        campaign.status
-                    );
-
-                if (
-                    activeTab !== "all" &&
-                    status !== activeTab
-                ) {
-                    return false;
-                }
-
-                if (
-                    selectedStatus !== "all" &&
-                    status !== selectedStatus
-                ) {
-                    return false;
-                }
-
-                if (!query) {
-                    return true;
-                }
-
-                const searchable = [
-                    campaign.name,
-                    campaign.subject,
-                    campaign.status
-                ]
-                    .filter(Boolean)
-                    .join(" ")
-                    .toLowerCase();
-
-                return searchable.includes(
-                    query
-                );
-            });
-
+            return searchable.includes(query);
+        });
 
         if (!filtered.length) {
-
             campaignList.innerHTML = `
                 <div class="empty">
-
-                    <div class="empty-icon">
-                        ✦
-                    </div>
-
-                    <strong>
-                        ${
-                            campaigns.length
-                                ? "No matching campaigns"
-                                : "No campaigns yet"
-                        }
-                    </strong>
-
-                    <span>
-                        ${
-                            campaigns.length
-                                ? "Try another search or filter."
-                                : "Create your first campaign to start sending."
-                        }
-                    </span>
-
+                    <div class="empty-icon">✦</div>
+                    <strong>${campaigns.length ? "No matching campaigns" : "No campaigns yet"}</strong>
+                    <span>${campaigns.length ? "Try another search or filter." : "Create your first campaign to start sending."}</span>
                 </div>
             `;
-
             return;
         }
 
-
-        campaignList.innerHTML =
-            filtered
-                .map(
-                    campaign =>
-                        createCampaignRow(
-                            campaign
-                        )
-                )
-                .join("");
+        campaignList.innerHTML = filtered
+            .map(createCampaignRow)
+            .join("");
     }
 
-
     function createCampaignRow(campaign) {
+        const status = normalizeStatus(campaign.status);
+        const statusLabel = status.replace(/_/g, " ");
+        const stats = campaignStats(campaign);
 
-        const status =
-            normalizeStatus(
-                campaign.status
-            );
+        const recipients = stats.total;
+        const sent = stats.sent;
 
-        const statusLabel =
-            status.replace(
-                /_/g,
-                " "
-            );
+        const progress = recipients > 0
+            ? Math.min(100, Math.round((sent / recipients) * 100))
+            : status === "completed"
+                ? 100
+                : 0;
 
-        const recipients =
-            campaign.recipient_count ??
-            campaign.recipients_count ??
-            campaign.total_recipients ??
-            0;
-
-        const sent =
-            campaign.sent_count ??
-            campaign.sent ??
-            0;
-
-        const progress =
-            recipients > 0
-                ? Math.min(
-                    100,
-                    Math.round(
-                        (sent / recipients) *
-                        100
-                    )
-                )
-                : (
-                    status === "completed"
-                        ? 100
-                        : 0
-                );
-
-        const schedule =
-            campaign.scheduled_at ||
-            campaign.schedule_at;
+        const schedule = campaign.scheduled_at || campaign.schedule_at;
 
         return `
-            <div class="campaign-row">
+            <div class="campaign-row" data-campaign-id="${escapeHtml(campaign.id)}">
 
                 <div class="campaign-name-wrap">
-
-                    <div class="campaign-icon">
-                        ✦
-                    </div>
+                    <div class="campaign-icon">✦</div>
 
                     <div style="min-width:0;">
-
                         <div class="campaign-name">
-                            ${escapeHtml(
-                                campaign.name ||
-                                "Untitled campaign"
-                            )}
+                            ${escapeHtml(campaign.name || "Untitled campaign")}
                         </div>
 
                         <div class="campaign-meta">
-                            ${escapeHtml(
-                                campaign.subject ||
-                                "No subject"
-                            )}
+                            ${escapeHtml(campaign.subject || "No subject")}
                         </div>
-
                     </div>
-
                 </div>
 
-
                 <div>
-
                     <span class="status ${escapeHtml(status)}">
-
                         <span class="status-dot"></span>
-
                         ${escapeHtml(statusLabel)}
-
                     </span>
-
                 </div>
 
+                <div>
+                    <div class="data">${escapeHtml(recipients)}</div>
+                    <div class="data-muted">recipients</div>
+                </div>
 
                 <div>
-
                     <div class="data">
-                        ${escapeHtml(recipients)}
+                        ${schedule ? escapeHtml(formatDate(schedule)) : "Manual"}
                     </div>
 
                     <div class="data-muted">
-                        recipients
+                        ${schedule ? "scheduled" : "send manually"}
                     </div>
-
                 </div>
-
-
-                <div>
-
-                    <div class="data">
-
-                        ${
-                            schedule
-                                ? escapeHtml(
-                                    formatDate(
-                                        schedule
-                                    )
-                                )
-                                : "Manual"
-                        }
-
-                    </div>
-
-                    <div class="data-muted">
-                        ${
-                            schedule
-                                ? "scheduled"
-                                : "send manually"
-                        }
-                    </div>
-
-                </div>
-
 
                 <div class="progress-wrap">
-
                     <div class="progress-top">
-
-                        <span>
-                            ${progress}%
-                        </span>
-
-                        <span>
-                            ${sent}/${recipients}
-                        </span>
-
+                        <span>${progress}%</span>
+                        <span>${sent}/${recipients}</span>
                     </div>
 
                     <div class="progress">
-
-                        <div
-                            class="progress-bar"
-                            style="width:${progress}%"
-                        ></div>
-
+                        <div class="progress-bar" style="width:${progress}%"></div>
                     </div>
-
                 </div>
-
 
                 <button
                     class="row-menu"
+                    type="button"
                     title="Campaign options"
+                    data-campaign-menu="${escapeHtml(campaign.id)}"
                 >
                     ···
                 </button>
-
             </div>
         `;
     }
 
+    function openModal() {
+        resetCreateForm();
+        createModal.classList.add("open");
+        setRecipientMode("paste");
+    }
 
-    /* =========================
-       TABS
-    ========================= */
+    function closeModal() {
+        createModal.classList.remove("open");
+    }
 
-    document
-        .querySelectorAll(".tab")
-        .forEach(tab => {
+    function resetCreateForm() {
+        document.getElementById("campaignName").value = "";
+        document.getElementById("senderEmail").value = "";
+        document.getElementById("recipients").value = "";
+        document.getElementById("subject").value = "";
+        document.getElementById("message").value = "";
+        document.getElementById("speed").value = "normal";
+        document.getElementById("schedule").value = "now";
+        document.getElementById("scheduleDate").value = "";
+        document.getElementById("scheduleDateWrap").classList.remove("show");
+        document.getElementById("csvFile").value = "";
+        document.getElementById("databaseList").innerHTML = "";
+        document.getElementById("selectedFiles").innerHTML = "";
+        recipientState = [];
+        attachmentState = [];
+        renderRecipientChips();
+    }
 
-            tab.addEventListener(
-                "click",
-                () => {
+    function openActionModal(campaignId) {
+        const campaign = campaigns.find(c => String(c.id) === String(campaignId));
+        if (!campaign) return;
 
-                    document
-                        .querySelectorAll(".tab")
-                        .forEach(item =>
-                            item.classList.remove(
-                                "active"
-                            )
-                        );
+        activeCampaignId = campaignId;
 
-                    tab.classList.add(
-                        "active"
-                    );
+        document.getElementById("actionModalTitle").textContent =
+            campaign.name || "Campaign options";
 
-                    activeTab =
-                        tab.dataset.filter;
+        document.getElementById("actionModalSubtitle").textContent =
+            `${campaign.recipient_count ?? 0} recipients · ${normalizeStatus(campaign.status).replace(/_/g, " ")}`;
 
-                    renderCampaigns();
-                }
+        const sendButton = actionModal.querySelector('[data-action="send"]');
+        const status = normalizeStatus(campaign.status);
+
+        sendButton.disabled = !["draft", "scheduled"].includes(status);
+
+        if (status === "completed") {
+            sendButton.querySelector("span").textContent = "Campaign already completed";
+        } else if (status === "sending" || status === "started") {
+            sendButton.querySelector("span").textContent = "Campaign is sending";
+        } else {
+            sendButton.querySelector("span").textContent = "Send campaign now";
+        }
+
+        actionModal.classList.add("open");
+    }
+
+    function closeActionModal() {
+        actionModal.classList.remove("open");
+        activeCampaignId = null;
+    }
+
+    function openDetailModal(title, subtitle, html) {
+        document.getElementById("detailModalTitle").textContent = title;
+        document.getElementById("detailModalSubtitle").textContent = subtitle || "";
+        document.getElementById("detailModalBody").innerHTML = html;
+        detailModal.classList.add("open");
+    }
+
+    function closeDetailModal() {
+        detailModal.classList.remove("open");
+    }
+
+    async function showCampaignDetails(campaignId) {
+        try {
+            const response = await fetch(`/api/campaigns/${encodeURIComponent(campaignId)}`);
+            const data = await response.json();
+
+            if (!response.ok || !data.ok) {
+                throw new Error(data.error || "Could not load campaign.");
+            }
+
+            const campaign = data.campaign;
+            const stats = campaign.stats || {};
+
+            const attachmentHtml = (campaign.attachments || []).length
+                ? campaign.attachments.map(file => `
+                    <div class="detail-row">
+                        <strong>${escapeHtml(file.filename)}</strong>
+                        <span>${formatBytes(file.size)} · ${escapeHtml(file.mime_type || "file")}</span>
+                    </div>
+                `).join("")
+                : '<div class="detail-row"><span>No attachments.</span></div>';
+
+            openDetailModal(
+                campaign.name || "Campaign details",
+                campaign.subject || "",
+                `
+                    <div class="detail-grid">
+                        <div class="detail-card">
+                            <div class="detail-label">Status</div>
+                            <div class="detail-value">${escapeHtml(campaign.status)}</div>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-label">Sender</div>
+                            <div class="detail-value">${escapeHtml(campaign.sender_email)}</div>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-label">Recipients</div>
+                            <div class="detail-value">${stats.total ?? 0}</div>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-label">Sent / Failed</div>
+                            <div class="detail-value">${stats.sent ?? 0} / ${stats.failed ?? 0}</div>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-label">Speed</div>
+                            <div class="detail-value">${escapeHtml(campaign.speed_setting || "normal")}</div>
+                        </div>
+                        <div class="detail-card">
+                            <div class="detail-label">Schedule</div>
+                            <div class="detail-value">${escapeHtml(campaign.scheduled_at ? formatDate(campaign.scheduled_at) : "Manual")}</div>
+                        </div>
+                    </div>
+
+                    <div class="field-label">Message</div>
+                    <div class="detail-row" style="margin-bottom:14px;">
+                        <span>${escapeHtml(campaign.body || "").replace(/\n/g, "<br>")}</span>
+                    </div>
+
+                    <div class="field-label">Attachments</div>
+                    <div class="detail-list">${attachmentHtml}</div>
+                `
+            );
+        } catch (error) {
+            showToast(error.message || "Could not load campaign.");
+        }
+    }
+
+    async function showCampaignRecipients(campaignId) {
+        try {
+            const response = await fetch(
+                `/api/campaigns/${encodeURIComponent(campaignId)}/recipients`
+            );
+            const data = await response.json();
+
+            if (!response.ok || !data.ok) {
+                throw new Error(data.error || "Could not load recipients.");
+            }
+
+            const rows = data.recipients || [];
+
+            const html = rows.length
+                ? `
+                    <div class="detail-list">
+                        ${rows.map(recipient => `
+                            <div class="detail-row">
+                                <strong>${escapeHtml(recipient.name || recipient.email)}</strong>
+                                <span>${escapeHtml(recipient.email)} · ${escapeHtml(recipient.status || "pending")}${recipient.error_message ? " · " + escapeHtml(recipient.error_message) : ""}</span>
+                            </div>
+                        `).join("")}
+                    </div>
+                `
+                : '<div class="empty" style="padding:25px 0;"><span>No recipients found.</span></div>';
+
+            openDetailModal(
+                "Recipients",
+                `${rows.length} recipient(s)`,
+                html
+            );
+        } catch (error) {
+            showToast(error.message || "Could not load recipients.");
+        }
+    }
+
+    async function showCampaignLogs(campaignId) {
+        try {
+            const response = await fetch(
+                `/api/campaigns/${encodeURIComponent(campaignId)}/logs`
+            );
+            const data = await response.json();
+
+            if (!response.ok || !data.ok) {
+                throw new Error(data.error || "Could not load logs.");
+            }
+
+            const rows = data.logs || [];
+
+            const html = rows.length
+                ? `
+                    <div class="detail-list">
+                        ${rows.map(log => `
+                            <div class="detail-row">
+                                <strong>${escapeHtml(log.event_type || "event")} · ${escapeHtml(formatDate(log.timestamp))}</strong>
+                                <span>${escapeHtml(log.message || "")}</span>
+                            </div>
+                        `).join("")}
+                    </div>
+                `
+                : '<div class="empty" style="padding:25px 0;"><span>No campaign logs yet.</span></div>';
+
+            openDetailModal(
+                "Sending logs",
+                `${rows.length} event(s)`,
+                html
+            );
+        } catch (error) {
+            showToast(error.message || "Could not load logs.");
+        }
+    }
+
+    async function sendCampaign(campaignId) {
+        const campaign = campaigns.find(c => String(c.id) === String(campaignId));
+        if (!campaign) return;
+
+        const status = normalizeStatus(campaign.status);
+
+        if (!["draft", "scheduled"].includes(status)) {
+            showToast("This campaign cannot be sent from its current status.");
+            return;
+        }
+
+        if (!window.confirm(
+            `Send "${campaign.name || "this campaign"}" now to ${campaign.recipient_count ?? 0} recipient(s)?`
+        )) {
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                `/api/campaigns/${encodeURIComponent(campaignId)}/send`,
+                { method: "POST" }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.ok) {
+                throw new Error(data.error || "Could not start campaign.");
+            }
+
+            closeActionModal();
+            showToast("Campaign sending started.");
+            await loadCampaigns();
+        } catch (error) {
+            showToast(error.message || "Could not start campaign.");
+        }
+    }
+
+    async function deleteCampaign(campaignId) {
+        const campaign = campaigns.find(c => String(c.id) === String(campaignId));
+        if (!campaign) return;
+
+        if (!window.confirm(
+            `Delete "${campaign.name || "this campaign"}"? This cannot be undone.`
+        )) {
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                `/api/campaigns/${encodeURIComponent(campaignId)}`,
+                { method: "DELETE" }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.ok) {
+                throw new Error(data.error || "Could not delete campaign.");
+            }
+
+            closeActionModal();
+            showToast("Campaign deleted.");
+            await loadCampaigns();
+        } catch (error) {
+            showToast(error.message || "Could not delete campaign.");
+        }
+    }
+
+    function parseRecipientLine(line) {
+        const value = String(line || "").trim();
+        if (!value) return null;
+
+        const match = value.match(/^(.+?)\s*<([^>]+)>$/);
+
+        if (match) {
+            return {
+                name: match[1].trim(),
+                email: match[2].trim()
+            };
+        }
+
+        return {
+            name: "",
+            email: value
+        };
+    }
+
+    function addRecipientItems(items) {
+        let added = 0;
+
+        for (const item of items) {
+            const recipient = typeof item === "string"
+                ? parseRecipientLine(item)
+                : {
+                    name: String(item?.name || "").trim(),
+                    email: String(item?.email || "").trim()
+                };
+
+            if (!recipient || !recipient.email) continue;
+
+            const exists = recipientState.some(
+                current =>
+                    current.email.toLowerCase() === recipient.email.toLowerCase()
+            );
+
+            if (exists) continue;
+
+            recipientState.push(recipient);
+            added++;
+        }
+
+        renderRecipientChips();
+        return added;
+    }
+
+    function renderRecipientChips() {
+        const container = document.getElementById("recipientChips");
+
+        if (!recipientState.length) {
+            container.innerHTML = "";
+            return;
+        }
+
+        container.innerHTML = recipientState.map((recipient, index) => `
+            <div class="recipient-chip">
+                <span>${escapeHtml(recipient.name ? recipient.name + " · " : "")}${escapeHtml(recipient.email)}</span>
+                <button type="button" data-remove-recipient="${index}" title="Remove recipient">×</button>
+            </div>
+        `).join("");
+    }
+
+    function addRecipientsFromTextarea() {
+        const textarea = document.getElementById("recipients");
+        const lines = textarea.value
+            .split(/\r?\n/)
+            .map(line => line.trim())
+            .filter(Boolean);
+
+        if (!lines.length) {
+            showToast("Add at least one recipient first.");
+            return;
+        }
+
+        const added = addRecipientItems(lines);
+        textarea.value = "";
+
+        showToast(
+            added
+                ? `${added} recipient(s) added.`
+                : "Those recipients are already in the list."
+        );
+    }
+
+    function clearRecipients() {
+        recipientState = [];
+        document.getElementById("recipients").value = "";
+        renderRecipientChips();
+        document.getElementById("databaseList").innerHTML = "";
+    }
+
+    function setRecipientMode(mode) {
+        document.querySelectorAll("[data-recipient-mode]").forEach(tab => {
+            tab.classList.toggle(
+                "active",
+                tab.dataset.recipientMode === mode
             );
         });
 
+        document.getElementById("pastePanel").style.display =
+            mode === "paste" ? "block" : "none";
 
-    searchInput.addEventListener(
-        "input",
-        renderCampaigns
-    );
+        document.getElementById("csvPanel").style.display =
+            mode === "csv" ? "block" : "none";
 
+        document.getElementById("databasePanel").style.display =
+            mode === "database" ? "block" : "none";
+    }
 
-    statusFilter.addEventListener(
-        "change",
-        renderCampaigns
-    );
+    function parseCsvLine(line) {
+        const result = [];
+        let current = "";
+        let quoted = false;
 
+        for (let i = 0; i < line.length; i++) {
+            const char = line[i];
 
-    /* =========================
-       MODAL
-    ========================= */
+            if (char === '"') {
+                if (quoted && line[i + 1] === '"') {
+                    current += '"';
+                    i++;
+                } else {
+                    quoted = !quoted;
+                }
+            } else if (char === "," && !quoted) {
+                result.push(current.trim());
+                current = "";
+            } else {
+                current += char;
+            }
+        }
 
-    function openModal() {
+        result.push(current.trim());
+        return result;
+    }
 
-        createModal.classList.add(
-            "open"
+    async function importCsv(file) {
+        if (!file) return;
+
+        try {
+            const text = await file.text();
+            const lines = text
+                .split(/\r?\n/)
+                .map(line => line.trim())
+                .filter(Boolean);
+
+            if (!lines.length) {
+                showToast("CSV is empty.");
+                return;
+            }
+
+            const first = parseCsvLine(lines[0]).map(value =>
+                value.toLowerCase().replace(/^"|"$/g, "").trim()
+            );
+
+            const emailIndex = first.indexOf("email");
+            const nameIndex = first.indexOf("name");
+
+            const start = emailIndex >= 0 ? 1 : 0;
+
+            const imported = [];
+
+            for (let i = start; i < lines.length; i++) {
+                const values = parseCsvLine(lines[i]);
+
+                const email = emailIndex >= 0
+                    ? values[emailIndex]
+                    : values[0];
+
+                const name = nameIndex >= 0
+                    ? values[nameIndex]
+                    : values[1] || "";
+
+                if (email) {
+                    imported.push({
+                        email: email.replace(/^"|"$/g, "").trim(),
+                        name: name.replace(/^"|"$/g, "").trim()
+                    });
+                }
+            }
+
+            const added = addRecipientItems(imported);
+            showToast(
+                added
+                    ? `${added} recipient(s) imported from CSV.`
+                    : "No new recipients were imported."
+            );
+        } catch (error) {
+            console.error("CSV import error:", error);
+            showToast("Could not read the CSV file.");
+        }
+    }
+
+    async function loadDatabaseRecipients() {
+        const list = document.getElementById("databaseList");
+        list.innerHTML = '<div class="field-hint">Loading contacts...</div>';
+
+        try {
+            const response = await fetch("/api/email-history?limit=500");
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Could not load email database.");
+            }
+
+            const unique = new Map();
+
+            (data.emails || []).forEach(email => {
+                const raw = String(email.sender || "").trim();
+                const match = raw.match(/^.*<([^>]+)>$/);
+                const address = (match ? match[1] : raw).trim();
+
+                if (!address || !address.includes("@")) return;
+
+                if (!unique.has(address.toLowerCase())) {
+                    unique.set(address.toLowerCase(), {
+                        email: address,
+                        name: ""
+                    });
+                }
+            });
+
+            databaseRecipients = Array.from(unique.values()).slice(0, 100);
+
+            if (!databaseRecipients.length) {
+                list.innerHTML = '<div class="field-hint">No email contacts found in the database.</div>';
+                return;
+            }
+
+            list.innerHTML = databaseRecipients.map((recipient, index) => `
+                <label class="database-contact">
+                    <input type="checkbox" data-db-index="${index}">
+                    <span>${escapeHtml(recipient.email)}</span>
+                </label>
+            `).join("");
+
+        } catch (error) {
+            list.innerHTML = "";
+            showToast(error.message || "Could not load database contacts.");
+        }
+    }
+
+    function addSelectedDatabaseRecipients() {
+        const selected = Array.from(
+            document.querySelectorAll("[data-db-index]:checked")
+        ).map(input => databaseRecipients[Number(input.dataset.dbIndex)])
+         .filter(Boolean);
+
+        if (!selected.length) {
+            showToast("Select at least one database contact.");
+            return;
+        }
+
+        const added = addRecipientItems(selected);
+
+        document.querySelectorAll("[data-db-index]").forEach(input => {
+            input.checked = false;
+        });
+
+        showToast(
+            added
+                ? `${added} database recipient(s) added.`
+                : "Those contacts are already in the list."
         );
     }
 
+    function renderSelectedFiles() {
+        const container = document.getElementById("selectedFiles");
 
-    function closeModal() {
+        if (!attachmentState.length) {
+            container.innerHTML = "";
+            return;
+        }
 
-        createModal.classList.remove(
-            "open"
-        );
+        container.innerHTML = attachmentState.map((file, index) => `
+            <div class="selected-file">
+                <span>${escapeHtml(file.name)} · ${formatBytes(file.size)}</span>
+                <button type="button" class="mini-btn" data-remove-file="${index}">Remove</button>
+            </div>
+        `).join("");
     }
 
+    function addFiles(files) {
+        const incoming = Array.from(files || []);
+        const combined = [...attachmentState];
 
-    document
-        .getElementById("openCreate")
-        .addEventListener(
-            "click",
-            openModal
-        );
+        for (const file of incoming) {
+            if (combined.some(existing =>
+                existing.name === file.name &&
+                existing.size === file.size &&
+                existing.lastModified === file.lastModified
+            )) {
+                continue;
+            }
 
+            combined.push(file);
+        }
 
-    document
-        .getElementById("closeCreate")
-        .addEventListener(
-            "click",
-            closeModal
-        );
+        const totalSize = combined.reduce((sum, file) => sum + file.size, 0);
 
+        if (totalSize > 20 * 1024 * 1024) {
+            showToast("Total attachments cannot exceed 20 MB.");
+            return;
+        }
 
-    document
-        .getElementById("cancelCreate")
-        .addEventListener(
-            "click",
-            closeModal
-        );
+        attachmentState = combined;
+        renderSelectedFiles();
+    }
 
+    async function submitCampaign(action) {
+        const name = document.getElementById("campaignName").value.trim();
+        const senderEmail = document.getElementById("senderEmail").value.trim();
+        const subject = document.getElementById("subject").value.trim();
+        const body = document.getElementById("message").value.trim();
+        const speed = document.getElementById("speed").value;
+        const scheduleMode = document.getElementById("schedule").value;
+        const scheduleValue = document.getElementById("scheduleDate").value;
 
-    createModal.addEventListener(
+        const typedRecipients = document.getElementById("recipients").value
+            .split(/\r?\n/)
+            .map(line => line.trim())
+            .filter(Boolean);
+
+        if (typedRecipients.length) {
+            addRecipientItems(typedRecipients);
+            document.getElementById("recipients").value = "";
+        }
+
+        if (!name) {
+            showToast("Add a campaign name first.");
+            return;
+        }
+
+        if (!senderEmail) {
+            showToast("Add the sender email first.");
+            return;
+        }
+
+        if (!subject) {
+            showToast("Add a subject first.");
+            return;
+        }
+
+        if (!body) {
+            showToast("Add a message first.");
+            return;
+        }
+
+        if (!recipientState.length) {
+            showToast("Add at least one recipient.");
+            return;
+        }
+
+        if (action === "schedule" || scheduleMode === "later") {
+            if (!scheduleValue) {
+                showToast("Choose a future date and time.");
+                return;
+            }
+        }
+
+        if (action === "send") {
+            if (!window.confirm(
+                `Send "${name}" now to ${recipientState.length} recipient(s)?`
+            )) {
+                return;
+            }
+        }
+
+        let finalAction = action;
+
+        if (finalAction === "save") {
+            finalAction = scheduleMode === "later"
+                ? "schedule"
+                : "draft";
+        }
+
+        const buttonIds = ["saveCampaign", "sendCampaignFromModal"];
+        buttonIds.forEach(id => {
+            const button = document.getElementById(id);
+            button.disabled = true;
+        });
+
+        document.getElementById("saveCampaign").textContent =
+            finalAction === "schedule" ? "Scheduling..." : "Saving...";
+
+        try {
+            const formData = new FormData();
+
+            formData.append("name", name);
+            formData.append("sender_email", senderEmail);
+            formData.append("subject", subject);
+            formData.append("body", body);
+            formData.append("speed_setting", speed);
+            formData.append("action", finalAction);
+
+            if (finalAction === "schedule") {
+                formData.append(
+                    "scheduled_at",
+                    new Date(scheduleValue).toISOString()
+                );
+            }
+
+            formData.append(
+                "recipients",
+                JSON.stringify(recipientState)
+            );
+
+            attachmentState.forEach(file => {
+                formData.append("attachments", file, file.name);
+            });
+
+            const response = await fetch(
+                "/api/campaigns",
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.ok) {
+                throw new Error(
+                    data.error || "Could not create campaign."
+                );
+            }
+
+            closeModal();
+
+            if (finalAction === "schedule") {
+                showToast("Campaign scheduled.");
+            } else if (finalAction === "send") {
+                showToast("Campaign sending started.");
+            } else {
+                showToast("Campaign draft saved.");
+            }
+
+            await loadCampaigns();
+
+        } catch (error) {
+            console.error("Campaign creation error:", error);
+            showToast(error.message || "Could not create campaign.");
+        } finally {
+            buttonIds.forEach(id => {
+                const button = document.getElementById(id);
+                button.disabled = false;
+            });
+
+            document.getElementById("saveCampaign").textContent =
+                "Save campaign";
+        }
+    }
+
+    document.querySelectorAll(".tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+            document.querySelectorAll(".tab").forEach(item =>
+                item.classList.remove("active")
+            );
+
+            tab.classList.add("active");
+            activeTab = tab.dataset.filter;
+            renderCampaigns();
+        });
+    });
+
+    searchInput.addEventListener("input", renderCampaigns);
+    statusFilter.addEventListener("change", renderCampaigns);
+
+    document.getElementById("openCreate").addEventListener("click", openModal);
+    document.getElementById("closeCreate").addEventListener("click", closeModal);
+    document.getElementById("cancelCreate").addEventListener("click", closeModal);
+
+    createModal.addEventListener("click", event => {
+        if (event.target === createModal) closeModal();
+    });
+
+    actionModal.addEventListener("click", event => {
+        if (event.target === actionModal) closeActionModal();
+    });
+
+    detailModal.addEventListener("click", event => {
+        if (event.target === detailModal) closeDetailModal();
+    });
+
+    document.getElementById("closeAction").addEventListener("click", closeActionModal);
+    document.getElementById("closeDetail").addEventListener("click", closeDetailModal);
+
+    document.querySelectorAll("[data-action]").forEach(button => {
+        button.addEventListener("click", async () => {
+            const action = button.dataset.action;
+            const campaignId = activeCampaignId;
+
+            if (!campaignId) return;
+
+            if (action === "send") {
+                await sendCampaign(campaignId);
+                return;
+            }
+
+            if (action === "details") {
+                closeActionModal();
+                await showCampaignDetails(campaignId);
+                return;
+            }
+
+            if (action === "recipients") {
+                closeActionModal();
+                await showCampaignRecipients(campaignId);
+                return;
+            }
+
+            if (action === "logs") {
+                closeActionModal();
+                await showCampaignLogs(campaignId);
+                return;
+            }
+
+            if (action === "delete") {
+                await deleteCampaign(campaignId);
+            }
+        });
+    });
+
+    campaignList.addEventListener("click", event => {
+        const menuButton = event.target.closest("[data-campaign-menu]");
+        if (!menuButton) return;
+
+        openActionModal(menuButton.dataset.campaignMenu);
+    });
+
+    document.querySelectorAll("[data-recipient-mode]").forEach(tab => {
+        tab.addEventListener("click", () => {
+            setRecipientMode(tab.dataset.recipientMode);
+        });
+    });
+
+    document.getElementById("addRecipients").addEventListener(
+        "click",
+        addRecipientsFromTextarea
+    );
+
+    document.getElementById("clearRecipients").addEventListener(
+        "click",
+        clearRecipients
+    );
+
+    document.getElementById("recipientChips").addEventListener(
         "click",
         event => {
+            const button = event.target.closest("[data-remove-recipient]");
+            if (!button) return;
 
-            if (
-                event.target ===
-                createModal
-            ) {
-                closeModal();
+            const index = Number(button.dataset.removeRecipient);
+            recipientState.splice(index, 1);
+            renderRecipientChips();
+        }
+    );
+
+    document.getElementById("csvFile").addEventListener(
+        "change",
+        event => importCsv(event.target.files[0])
+    );
+
+    document.getElementById("loadDatabaseRecipients").addEventListener(
+        "click",
+        loadDatabaseRecipients
+    );
+
+    document.getElementById("databasePanel").addEventListener(
+        "change",
+        event => {
+            if (!event.target.matches("[data-db-index]")) return;
+        }
+    );
+
+    document.getElementById("databasePanel").insertAdjacentHTML(
+        "beforeend",
+        '<div class="recipient-actions"><button type="button" class="mini-btn" id="addSelectedDatabase">Add selected</button></div>'
+    );
+
+    document.getElementById("addSelectedDatabase").addEventListener(
+        "click",
+        addSelectedDatabaseRecipients
+    );
+
+    document.getElementById("attachmentPicker").addEventListener(
+        "click",
+        event => {
+            if (event.target.closest("button")) return;
+            document.getElementById("attachmentInput").click();
+        }
+    );
+
+    document.getElementById("attachmentInput").addEventListener(
+        "change",
+        event => {
+            addFiles(event.target.files);
+            event.target.value = "";
+        }
+    );
+
+    document.getElementById("selectedFiles").addEventListener(
+        "click",
+        event => {
+            const button = event.target.closest("[data-remove-file]");
+            if (!button) return;
+
+            attachmentState.splice(
+                Number(button.dataset.removeFile),
+                1
+            );
+
+            renderSelectedFiles();
+        }
+    );
+
+    document.getElementById("schedule").addEventListener(
+        "change",
+        event => {
+            document.getElementById("scheduleDateWrap").classList.toggle(
+                "show",
+                event.target.value === "later"
+            );
+
+            if (event.target.value === "later") {
+                const date = new Date(Date.now() + 30 * 60 * 1000);
+                date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+                document.getElementById("scheduleDate").value =
+                    date.toISOString().slice(0, 16);
             }
         }
     );
 
+    document.getElementById("saveCampaign").addEventListener(
+        "click",
+        () => submitCampaign("save")
+    );
 
-    /* =========================
-       CREATE REAL DRAFT
-    ========================= */
+    document.getElementById("sendCampaignFromModal").addEventListener(
+        "click",
+        () => submitCampaign("send")
+    );
 
-    document
-        .getElementById("saveCampaign")
-        .addEventListener(
-            "click",
-            async () => {
+    const savedTheme = localStorage.getItem("platremo-theme");
 
-                const name =
-                    document.getElementById("campaignName")
-                        .value.trim();
-
-                const senderEmail =
-                    document.getElementById("senderEmail")
-                        .value.trim();
-
-                const subject =
-                    document.getElementById("subject")
-                        .value.trim();
-
-                const body =
-                    document.getElementById("message")
-                        .value.trim();
-
-                const speed =
-                    document.getElementById("speed")
-                        .value;
-
-                const recipientLines =
-                    document.getElementById("recipients")
-                        .value
-                        .split(/\r?\n/)
-                        .map(line => line.trim())
-                        .filter(Boolean);
-
-                if (!name) {
-                    showToast("Add a campaign name first.");
-                    return;
-                }
-
-                if (!senderEmail) {
-                    showToast("Add the sender email first.");
-                    return;
-                }
-
-                if (!subject) {
-                    showToast("Add a subject first.");
-                    return;
-                }
-
-                if (!body) {
-                    showToast("Add a message first.");
-                    return;
-                }
-
-                if (!recipientLines.length) {
-                    showToast("Add at least one recipient.");
-                    return;
-                }
-
-                const recipients = recipientLines.map(line => {
-                    const match = line.match(/^(.+?)\s*<([^>]+)>$/);
-
-                    if (match) {
-                        return {
-                            name: match[1].trim(),
-                            email: match[2].trim()
-                        };
-                    }
-
-                    return {
-                        name: "",
-                        email: line
-                    };
-                });
-
-                const button =
-                    document.getElementById("saveCampaign");
-
-                button.disabled = true;
-                button.textContent = "Saving...";
-
-                try {
-                    const response = await fetch(
-                        "/api/campaigns",
-                        {
-                            method: "POST",
-                            headers: {
-                                "Content-Type": "application/json"
-                            },
-                            body: JSON.stringify({
-                                name,
-                                sender_email: senderEmail,
-                                subject,
-                                body,
-                                speed_setting: speed,
-                                recipients,
-                                action: "draft"
-                            })
-                        }
-                    );
-
-                    const data = await response.json();
-
-                    if (!response.ok || !data.ok) {
-                        throw new Error(
-                            data.error || "Could not create campaign."
-                        );
-                    }
-
-                    showToast("Campaign draft saved.");
-                    closeModal();
-
-                    document.getElementById("campaignName").value = "";
-                    document.getElementById("senderEmail").value = "";
-                    document.getElementById("recipients").value = "";
-                    document.getElementById("subject").value = "";
-                    document.getElementById("message").value = "";
-
-                    await loadCampaigns();
-
-                } catch (error) {
-                    console.error("Campaign creation error:", error);
-                    showToast(error.message || "Could not create campaign.");
-                } finally {
-                    button.disabled = false;
-                    button.textContent = "Save campaign";
-                }
-            }
-        );
-
-
-    /* =========================
-       THEME
-    ========================= */
-
-    const savedTheme =
-        localStorage.getItem(
-            "platremo-theme"
-        );
-
-    if (
-        savedTheme === "dark"
-    ) {
-        document.body.classList.add(
-            "dark"
-        );
+    if (savedTheme === "dark") {
+        document.body.classList.add("dark");
     }
 
+    themeToggle.addEventListener("click", () => {
+        document.body.classList.toggle("dark");
 
-    themeToggle.addEventListener(
-        "click",
-        () => {
+        localStorage.setItem(
+            "platremo-theme",
+            document.body.classList.contains("dark")
+                ? "dark"
+                : "light"
+        );
+    });
 
-            document.body.classList.toggle(
-                "dark"
-            );
+    document.addEventListener("keydown", event => {
+        if (event.key !== "Escape") return;
 
-            localStorage.setItem(
-                "platremo-theme",
-                document.body.classList.contains(
-                    "dark"
-                )
-                    ? "dark"
-                    : "light"
-            );
-        }
-    );
-
-
-    /* =========================
-       INITIAL LOAD
-    ========================= */
+        closeModal();
+        closeActionModal();
+        closeDetailModal();
+    });
 
     loadCampaigns();
-
     loadSidebarStats();
 
 </script>
