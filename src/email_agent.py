@@ -208,6 +208,7 @@ def process_email(
         update_email_status(
             email.message_id,
             decision.action,
+            account_id,
         )
 
         logger.warning(
@@ -220,6 +221,7 @@ def process_email(
         update_email_status(
             email.message_id,
             "ignored",
+            account_id,
         )
 
         logger.info(
