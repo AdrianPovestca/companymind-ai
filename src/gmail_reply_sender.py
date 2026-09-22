@@ -1,5 +1,6 @@
 """Send Gmail replies for emails approved for automatic reply."""
 
+import os
 import sys
 
 from src.email_database import (
@@ -17,7 +18,7 @@ SAFE_AUTO_REPLY_CATEGORIES = {
 }
 
 
-def get_emails_to_reply():
+def get_emails_to_reply(account_id=None):
     """Return emails that are explicitly approved for automatic reply."""
 
     init_email_db()
@@ -32,14 +33,16 @@ def get_emails_to_reply():
             subject,
             sender,
             body,
-            email_category,
+            decision_intent,
             decision_urgency
         FROM emails
         WHERE decision_action = 'auto_reply'
           AND status = 'processed'
           AND message_type = 'email'
+          AND (? IS NULL OR account_id = ?)
         LIMIT 5
-        """
+        """,
+        (account_id, account_id),
     ).fetchall()
 
     conn.close()
@@ -80,7 +83,7 @@ def get_emails_to_reply():
     return safe_emails
 
 
-def mark_as_sent(message_id):
+def mark_as_sent(message_id, account_id=None):
     """Mark an email as successfully replied to."""
 
     conn = get_connection()
@@ -92,8 +95,9 @@ def mark_as_sent(message_id):
             status = 'sent',
             decision_action = 'auto_reply_sent'
         WHERE message_id = ?
+          AND (? IS NULL OR account_id = ?)
         """,
-        (message_id,),
+        (message_id, account_id, account_id),
     )
 
     conn.commit()
@@ -105,7 +109,9 @@ def send_replies():
 
     init_email_db()
 
-    emails_to_reply = get_emails_to_reply()
+    raw_account_id = os.environ.get("PLATREMO_GMAIL_ACCOUNT_ID", "").strip()
+    account_id = int(raw_account_id) if raw_account_id.isdigit() else None
+    emails_to_reply = get_emails_to_reply(account_id)
 
     if not emails_to_reply:
         print("No automatic replies pending.")
@@ -140,7 +146,8 @@ def send_replies():
 
             if sent_id:
                 mark_as_sent(
-                    email["message_id"]
+                    email["message_id"],
+                    account_id,
                 )
 
                 create_notification(
