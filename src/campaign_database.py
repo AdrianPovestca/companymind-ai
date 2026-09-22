@@ -536,6 +536,13 @@ def init_campaign_db() -> None:
             """
         )
 
+        try:
+            conn.execute(
+                "ALTER TABLE campaigns ADD COLUMN account_id INTEGER"
+            )
+        except sqlite3.OperationalError:
+            pass
+
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS campaign_recipients (
