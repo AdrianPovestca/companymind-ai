@@ -1826,38 +1826,41 @@ def process_emails():
 
     try:
 
+        auth = current_auth()
         if agent_state["running"]:
+            if agent_state["workspace_id"] == auth["workspace_id"]:
+                return jsonify(
+                    {
+                        "ok": False,
+                        "error": "Agent is already running for this workspace.",
+                    }
+                ), 409
             return jsonify(
                 {
                     "ok": False,
-                    "error": "Agent is already running.",
+                    "error": "The email agent is currently running for another workspace.",
                 }
             ), 409
 
-        credentials_ok, token_ok = credentials_available()
-
-        if not credentials_ok:
+        default_account = get_default_gmail_account(auth["workspace_id"])
+        if not default_account:
             return jsonify(
                 {
                     "ok": False,
-                    "error": (
-                        "Gmail credentials are not available."
-                    ),
+                    "error": "Connect a Gmail account before processing emails.",
                 }
             ), 400
 
-        if not token_ok:
-            return jsonify(
-                {
-                    "ok": False,
-                    "error": (
-                        "Gmail token is not available."
-                    ),
-                }
-            ), 400
+        agent_state["workspace_id"] = auth["workspace_id"]
+        agent_state["account_id"] = default_account["id"]
+        agent_state["running"] = True
+        agent_state["started_at"] = time.time()
+        agent_state["last_error"] = None
+        agent_state["last_output"] = None
 
         thread = threading.Thread(
             target=_pipeline,
+            args=(auth["workspace_id"], default_account["id"]),
             daemon=True,
         )
 
