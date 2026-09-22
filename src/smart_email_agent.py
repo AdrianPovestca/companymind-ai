@@ -1,10 +1,13 @@
 """Smart email classification and safe auto-reply decisions."""
 
+import os
+
 from src.email_database import get_connection
 
 
 class SmartEmailAgent:
-    def __init__(self):
+    def __init__(self, account_id=None):
+        self.account_id = account_id
         self.categories = {
             "sales": [
                 "price",
@@ -367,6 +370,10 @@ class SmartEmailAgent:
                     requires_human = ?,
                     human_review_status = ?
                 WHERE message_id = ?
+                  AND (
+                        ? IS NULL
+                        OR account_id = ?
+                  )
                 """,
                 (
                     action,
@@ -376,6 +383,8 @@ class SmartEmailAgent:
                     requires_human,
                     human_review_status,
                     message_id,
+                    self.account_id,
+                    self.account_id,
                 ),
             )
 
@@ -386,23 +395,34 @@ class SmartEmailAgent:
 
 
 def main():
-    agent = SmartEmailAgent()
+    raw_account_id = os.environ.get("PLATREMO_GMAIL_ACCOUNT_ID", "").strip()
+    account_id = int(raw_account_id) if raw_account_id.isdigit() else None
+    agent = SmartEmailAgent(account_id=account_id)
 
     conn = get_connection()
 
-    emails = conn.execute(
-        """
-        SELECT
-            message_id,
-            subject,
-            sender,
-            body
-        FROM emails
-        WHERE status NOT IN ('processed', 'sent')
-          AND message_type = 'email'
-        LIMIT 25
-        """
-    ).fetchall()
+    if account_id is None:
+        emails = conn.execute(
+            """
+            SELECT message_id, subject, sender, body
+            FROM emails
+            WHERE status NOT IN ('processed', 'sent')
+              AND message_type = 'email'
+            LIMIT 25
+            """
+        ).fetchall()
+    else:
+        emails = conn.execute(
+            """
+            SELECT message_id, subject, sender, body
+            FROM emails
+            WHERE status NOT IN ('processed', 'sent')
+              AND message_type = 'email'
+              AND account_id = ?
+            LIMIT 25
+            """,
+            (account_id,),
+        ).fetchall()
 
     conn.close()
 
