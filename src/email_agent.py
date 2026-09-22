@@ -79,6 +79,8 @@ def _has_reply_for_email(
 
 def process_email(
     raw_email: Dict[str, Any],
+    account_id: int | None = None,
+    workspace_id: int | None = None,
 ) -> Dict[str, Any]:
     """
     Process one incoming email through the complete pipeline.
@@ -105,7 +107,7 @@ def process_email(
     )
 
     # 2. Save incoming email
-    save_email(email)
+    save_email(email, account_id=account_id, workspace_id=workspace_id)
 
     # 3. Analyze email
     analysis = analyze_email(email)
@@ -122,6 +124,7 @@ def process_email(
         intent=analysis.intent,
         urgency=analysis.urgency,
         requires_human=analysis.requires_human,
+        account_id=account_id,
     )
 
     logger.info(
@@ -164,6 +167,7 @@ def process_email(
             update_email_status(
                 email.message_id,
                 "auto_reply",
+                account_id,
             )
 
         else:
@@ -181,11 +185,13 @@ def process_email(
                 recipient=email.sender,
                 subject=f"Re: {email.subject}",
                 body=reply,
+                account_id=account_id,
             )
 
             update_email_status(
                 email.message_id,
                 "auto_reply",
+                account_id,
             )
 
             logger.info(
@@ -266,7 +272,11 @@ def process_unread_emails(
         }
 
         try:
-            result = process_email(raw_email)
+            result = process_email(
+                raw_email,
+                account_id=getattr(connector, "account_id", None),
+                workspace_id=getattr(connector, "workspace_id", None),
+            )
 
             result["message_id"] = email.message_id
             result["status"] = result["action"]
