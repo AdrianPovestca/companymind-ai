@@ -1023,6 +1023,7 @@ class GmailEmailConnector:
                 save_email(
                     email,
                     status="new",
+                    account_id=self.account_id,
                 )
 
                 saved += 1
