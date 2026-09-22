@@ -1169,6 +1169,15 @@ def delete_gmail_account(account_id):
     account = get_gmail_account(account_id, auth["workspace_id"])
     if not account:
         return jsonify({"ok": False, "error": "Gmail account not found."}), 404
+    if (
+        agent_state["running"]
+        and agent_state["workspace_id"] == auth["workspace_id"]
+        and agent_state["account_id"] == account_id
+    ):
+        return jsonify({
+            "ok": False,
+            "error": "This Gmail account is currently used by the running email agent. Stop the agent before removing it.",
+        }), 409
     if not remove_gmail_account(account_id, auth["workspace_id"]):
         return jsonify({"ok": False, "error": "Could not remove Gmail account."}), 500
     record_audit("gmail_account_removed", actor=auth["email"], entity_type="gmail_account", entity_id=str(account_id), metadata={"email": account["email"]})
