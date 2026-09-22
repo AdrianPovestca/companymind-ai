@@ -425,6 +425,35 @@ def dashboard():
     return render_template("index.html")
 
 
+@app.route("/accounts")
+def accounts():
+    return render_template("accounts.html")
+
+
+@app.route("/api/accounts")
+def api_accounts():
+    credentials_ok, token_ok = credentials_available()
+
+    return jsonify({
+        "ok": True,
+        "gmail": {
+            "provider": "gmail",
+            "connected": bool(token_ok),
+            "credentials_configured": bool(credentials_ok),
+        },
+        "outlook": {
+            "provider": "outlook",
+            "connected": False,
+            "available": True,
+        },
+        "yahoo": {
+            "provider": "yahoo",
+            "connected": False,
+            "available": True,
+        },
+    })
+
+
 @app.route("/intro")
 def intro():
     return render_template("intro.html")
