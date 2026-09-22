@@ -1977,9 +1977,11 @@ def email_history():
         except ValueError:
             offset = 0
 
+        auth = current_auth()
         emails = get_email_history(
             limit=limit,
             offset=offset,
+            account_ids=_workspace_gmail_account_ids(auth["workspace_id"]),
         )
 
         return jsonify(
@@ -2015,15 +2017,22 @@ def spam_emails():
 
     try:
 
+        auth = current_auth()
+        account_ids = _workspace_gmail_account_ids(auth["workspace_id"])
+        if not account_ids:
+            return jsonify({"emails": [], "count": 0})
+
         init_email_db()
 
         conn = get_connection()
+        placeholders = ", ".join("?" for _ in account_ids)
 
         rows = conn.execute(
-            """
+            f"""
             SELECT *
             FROM emails
-            WHERE
+            WHERE account_id IN ({placeholders})
+              AND
                 LOWER(
                     COALESCE(
                         decision_intent,
@@ -2070,18 +2079,7 @@ def spam_emails():
             }
         ), 500
 
-
-# ============================================================
-# HISTORY STATS
-# ============================================================
-
-@app.route("/api/history-stats")
-def history_stats():
-
-    try:
-
-        auth = current_auth()
-        stats = get_history_stats(_workspace_gmail_account_ids(auth["workspace_id"]))
+t_ids(auth["workspace_id"]))
 
         return jsonify(
             {
