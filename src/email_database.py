@@ -893,6 +893,7 @@ def save_outgoing_reply(
     subject: str,
     body: str,
     timestamp: Optional[str] = None,
+    account_id: Optional[int] = None,
 ) -> None:
     """
     Store an outgoing email/reply in the same history table.
@@ -915,6 +916,7 @@ def save_outgoing_reply(
             """
             INSERT OR IGNORE INTO emails (
                 message_id,
+                account_id,
                 thread_id,
                 sender,
                 recipient,
@@ -926,10 +928,11 @@ def save_outgoing_reply(
                 message_type,
                 decision_action
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 message_id,
+                account_id,
                 thread_id or "",
                 sender,
                 recipient,
@@ -947,6 +950,29 @@ def save_outgoing_reply(
 
     finally:
         conn.close()
+
+
+def save_reply(
+    message_id: str,
+    thread_id: Optional[str],
+    recipient: str,
+    subject: str,
+    body: str,
+    account_id: Optional[int] = None,
+    sender: str = "",
+    timestamp: Optional[str] = None,
+) -> None:
+    """Compatibility wrapper for storing an outgoing reply with account ownership."""
+    save_outgoing_reply(
+        message_id=message_id,
+        thread_id=thread_id,
+        sender=sender,
+        recipient=recipient,
+        subject=subject,
+        body=body,
+        timestamp=timestamp,
+        account_id=account_id,
+    )
 
 
 # ================================================================
