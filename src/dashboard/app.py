@@ -2431,17 +2431,33 @@ def _run_campaign(campaign_id):
             result,
         )
 
-        create_notification(
-            "campaign_completed",
-            "Campaign finished",
-            f"Campaign {campaign_id} finished sending.",
-            "campaign",
-            campaign_id,
-        )
-        send_event_notification(
-            "✅ CAMPAIGN FINISHED",
-            f"Campaign {campaign_id} finished sending.",
-        )
+        sent_count = int((result or {}).get("sent", 0) or 0)
+        failed_count = int((result or {}).get("failed", 0) or 0)
+
+        if failed_count > 0 and sent_count == 0:
+            create_notification(
+                "campaign_failed",
+                "Campaign failed",
+                f"Campaign {campaign_id} could not deliver any recipients.",
+                "campaign",
+                campaign_id,
+            )
+            send_event_notification(
+                "⚠️ CAMPAIGN FAILED",
+                f"Campaign {campaign_id} could not deliver any recipients.",
+            )
+        else:
+            create_notification(
+                "campaign_completed",
+                "Campaign finished",
+                f"Campaign {campaign_id} finished: {sent_count} sent, {failed_count} failed.",
+                "campaign",
+                campaign_id,
+            )
+            send_event_notification(
+                "✅ CAMPAIGN FINISHED",
+                f"Campaign {campaign_id}\n{sent_count} sent · {failed_count} failed",
+            )
 
     except Exception as exc:
 
