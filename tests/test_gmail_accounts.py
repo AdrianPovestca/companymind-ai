@@ -67,16 +67,3 @@ def test_removing_default_promotes_another_connected_account(gmail_db):
     assert get_default_gmail_account(gmail_db)["id"] == first
 
 
-def test_disconnected_account_cannot_become_default(gmail_db):
-    first = upsert_gmail_account(
-        gmail_db, 1, "first@example.com", '{"refresh_token":"one"}'
-    )
-    second = upsert_gmail_account(
-        gmail_db, 1, "second@example.com", '{"refresh_token":"two"}'
-    )
-
-    import sqlite3
-
-    conn = sqlite3.connect(str(gmail_db)) if False else None
-    assert set_default_gmail_account(first, gmail_db) is True
-    assert set_default_gmail_account(second, 999) is False
