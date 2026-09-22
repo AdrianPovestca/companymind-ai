@@ -11,6 +11,8 @@ from pathlib import Path
 
 from flask import Flask, jsonify, redirect, render_template, request, session
 from flask_cors import CORS
+from google_auth_oauthlib.flow import Flow
+from googleapiclient.discovery import build
 
 from src.email_database import (
     get_connection,
@@ -21,6 +23,14 @@ from src.email_database import (
     get_human_review_queue,
 )
 from src.gmail_reply_sender import send_replies
+from src.gmail_accounts import (
+    init_gmail_accounts_db,
+    list_gmail_accounts,
+    get_gmail_account,
+    set_default_gmail_account,
+    remove_gmail_account,
+    upsert_gmail_account,
+)
 from src.notifications import check_and_notify, send_event_notification
 from src.campaign_database import (
     get_campaign_analytics,
@@ -569,6 +579,12 @@ def initialize_databases():
         app.logger.exception(
             "Authentication database initialization failed."
         )
+    try:
+        init_gmail_accounts_db()
+    except Exception:
+        app.logger.exception(
+            "Gmail accounts database initialization failed."
+        )
 
 
 # ============================================================
@@ -978,27 +994,102 @@ def accounts():
 @app.route("/api/accounts")
 @require_permission("accounts.read")
 def api_accounts():
+    auth = current_auth()
     credentials_ok, token_ok = credentials_available()
-
+    accounts = list_gmail_accounts(auth["workspace_id"])
     return jsonify({
         "ok": True,
         "gmail": {
             "provider": "gmail",
-            "connected": bool(token_ok),
+            "connected": bool(accounts) or bool(token_ok),
             "credentials_configured": bool(credentials_ok),
+            "accounts": accounts,
         },
-        "outlook": {
-            "provider": "outlook",
-            "connected": False,
-            "available": True,
-        },
-        "yahoo": {
-            "provider": "yahoo",
-            "connected": False,
-            "available": True,
-        },
+        "outlook": {"provider": "outlook", "connected": False, "available": True},
+        "yahoo": {"provider": "yahoo", "connected": False, "available": True},
     })
 
+
+@app.route("/api/accounts/gmail/connect")
+@require_permission("accounts.manage")
+def connect_gmail_account():
+    auth = current_auth()
+    client_config = os.environ.get("GMAIL_CREDENTIALS_JSON", "").strip()
+    if not client_config and GMAIL_CREDENTIALS_PATH.is_file():
+        client_config = GMAIL_CREDENTIALS_PATH.read_text(encoding="utf-8")
+    if not client_config:
+        return jsonify({"ok": False, "error": "Gmail OAuth client credentials are not configured."}), 503
+    try:
+        client_data = json.loads(client_config)
+        redirect_uri = os.environ.get("PLATREMO_GMAIL_OAUTH_REDIRECT_URI", request.url_root.rstrip("/") + "/oauth/gmail/callback")
+        flow = Flow.from_client_config(client_data, scopes=["https://www.googleapis.com/auth/gmail.modify"])
+        flow.redirect_uri = redirect_uri
+        authorization_url, state = flow.authorization_url(access_type="offline", include_granted_scopes="true", prompt="consent")
+        session["gmail_oauth_state"] = state
+        session["gmail_oauth_workspace_id"] = auth["workspace_id"]
+        session["gmail_oauth_user_id"] = auth["user_id"]
+        return redirect(authorization_url)
+    except Exception as exc:
+        app.logger.exception("Could not start Gmail OAuth.")
+        return jsonify({"ok": False, "error": str(exc)}), 500
+
+
+@app.route("/oauth/gmail/callback")
+def gmail_oauth_callback():
+    auth = current_auth()
+    if not auth:
+        return redirect("/login")
+    expected_state = session.get("gmail_oauth_state")
+    if not expected_state or expected_state != request.args.get("state"):
+        return "Invalid OAuth state.", 400
+    client_config = os.environ.get("GMAIL_CREDENTIALS_JSON", "").strip()
+    if not client_config and GMAIL_CREDENTIALS_PATH.is_file():
+        client_config = GMAIL_CREDENTIALS_PATH.read_text(encoding="utf-8")
+    if not client_config:
+        return "Gmail OAuth client credentials are not configured.", 503
+    try:
+        client_data = json.loads(client_config)
+        redirect_uri = os.environ.get("PLATREMO_GMAIL_OAUTH_REDIRECT_URI", request.url_root.rstrip("/") + "/oauth/gmail/callback")
+        flow = Flow.from_client_config(client_data, scopes=["https://www.googleapis.com/auth/gmail.modify"], state=expected_state)
+        flow.redirect_uri = redirect_uri
+        flow.fetch_token(authorization_response=request.url)
+        credentials = flow.credentials
+        service = build("gmail", "v1", credentials=credentials, cache_discovery=False)
+        profile = service.users().getProfile(userId="me").execute()
+        email_address = str(profile.get("emailAddress", "")).strip().lower()
+        if not email_address:
+            return "Google did not return a Gmail address.", 502
+        account_id = upsert_gmail_account(workspace_id=int(session.get("gmail_oauth_workspace_id", auth["workspace_id"])), user_id=int(session.get("gmail_oauth_user_id", auth["user_id"])), email=email_address, token_json=credentials.to_json(), display_name=email_address)
+        record_audit("gmail_account_connected", actor=auth["email"], entity_type="gmail_account", entity_id=str(account_id), metadata={"email": email_address})
+        for key in ("gmail_oauth_state", "gmail_oauth_workspace_id", "gmail_oauth_user_id"):
+            session.pop(key, None)
+        return redirect("/accounts?connected=1")
+    except Exception as exc:
+        app.logger.exception("Gmail OAuth callback failed.")
+        return f"Gmail connection failed: {exc}", 500
+
+
+@app.route("/api/accounts/gmail/<int:account_id>/default", methods=["POST"])
+@require_permission("accounts.manage")
+def set_gmail_default(account_id):
+    auth = current_auth()
+    if not set_default_gmail_account(account_id, auth["workspace_id"]):
+        return jsonify({"ok": False, "error": "Gmail account not found."}), 404
+    record_audit("gmail_account_default_changed", actor=auth["email"], entity_type="gmail_account", entity_id=str(account_id), metadata={})
+    return jsonify({"ok": True})
+
+
+@app.route("/api/accounts/gmail/<int:account_id>", methods=["DELETE"])
+@require_permission("accounts.manage")
+def delete_gmail_account(account_id):
+    auth = current_auth()
+    account = get_gmail_account(account_id, auth["workspace_id"])
+    if not account:
+        return jsonify({"ok": False, "error": "Gmail account not found."}), 404
+    if not remove_gmail_account(account_id, auth["workspace_id"]):
+        return jsonify({"ok": False, "error": "Could not remove Gmail account."}), 500
+    record_audit("gmail_account_removed", actor=auth["email"], entity_type="gmail_account", entity_id=str(account_id), metadata={"email": account["email"]})
+    return jsonify({"ok": True})
 
 @app.route("/intro")
 def intro():
