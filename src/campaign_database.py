@@ -283,6 +283,7 @@ def _migrate_legacy_campaigns(
                 subject,
                 body,
                 sender_email,
+                account_id,
                 recipient_count,
                 speed_setting,
                 status,
@@ -523,6 +524,7 @@ def init_campaign_db() -> None:
                 subject TEXT NOT NULL,
                 body TEXT NOT NULL,
                 sender_email TEXT NOT NULL,
+                account_id INTEGER,
                 recipient_count INTEGER NOT NULL DEFAULT 0,
                 speed_setting TEXT NOT NULL DEFAULT 'normal',
                 scheduled_at TEXT,
@@ -658,6 +660,7 @@ def create_campaign(
     sender_email: str,
     recipient_count: int,
     speed_setting: str = "normal",
+    account_id: Optional[int] = None,
     scheduled_at: Optional[str] = None,
 ) -> bool:
     """Create a campaign in draft or scheduled state."""
@@ -718,6 +721,7 @@ def create_campaign(
                 subject,
                 body,
                 sender_email,
+                account_id,
                 recipient_count,
                 speed,
                 scheduled_at,
