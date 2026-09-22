@@ -1,138 +1,127 @@
-# Email Agent
+# PlatRemo
 
-Autonomous email processing system. Reads Gmail, analyzes emails, sends contextual replies in multiple languages.
+PlatRemo is an AI email operations platform for teams that want one place to monitor, understand, reply to, schedule, and track email work.
 
-## What It Does
+## Core product
 
-- **Fetch emails** from Gmail via OAuth2
-- **Categorize** automatically (sales, support, billing, inquiry, complaints)
-- **Detect language** and respond appropriately
-- **Auto-reply** to simple emails, escalate complex ones
-- **Track everything** in SQLite database
-- **Dashboard** with real-time stats and one-click processing
+- Gmail OAuth email sync
+- AI email categorization, language detection, urgency detection, and routing
+- Automatic replies for approved low-risk messages
+- Human Review queue for messages that need a person
+- Persistent email history and processing stats
+- Campaign creation with recipients, personalization, speed controls, attachments, send-now, and scheduled sending
+- Campaign progress, recipients, logs, and analytics
+- In-app notification center for urgent email, human review, scheduled campaigns, campaign sending, completed campaigns, failed campaigns, and AI replies
+- Optional Telegram notifications for urgent and campaign lifecycle events
+- Workspace settings with persistent backend storage
+- Light and dark themes with smooth page and theme transitions
+- Email account management surface and account switcher
 
-## How It Works
+## Product flow
 
-Each email is:
-1. Fetched from Gmail
-2. Analyzed for category, language, urgency
-3. Decision made (auto-reply or human review)
-4. Reply generated in detected language
-5. Sent back via Gmail
-6. Logged in database
+### Email Agent
 
-## Getting Started
+1. PlatRemo syncs messages from Gmail.
+2. The AI analyzes category, language, intent, and urgency.
+3. The system decides whether to auto-reply or require human review.
+4. Approved replies are sent in the original Gmail thread.
+5. The action is recorded in history and the notification center.
 
-**Requirements**
+### Campaigns
+
+1. Create a campaign.
+2. Add recipients manually or from the available recipient workflow.
+3. Write the subject and message.
+4. Choose slow, normal, or fast sending.
+5. Send immediately or schedule for a future date and time.
+6. PlatRemo tracks recipient status, progress, logs, completion, and failures.
+
+Scheduled campaigns are stored in SQLite and checked by the application scheduler. For production scheduling, the deployment must keep the web service running and the database on persistent storage.
+
+## Dashboard
+
+The dashboard provides:
+
+- email volume and processing stats
+- urgent and human-review counts
+- recent activity
+- agent status
+- campaign status
+- notification access
+
+## Notifications
+
+PlatRemo separates operational events from the urgent-email workflow.
+
+The notification center can show:
+
+- urgent emails
+- human-review requests
+- campaign scheduled
+- campaign sending
+- campaign finished
+- campaign failed
+- AI reply sent
+
+This is intentionally closer to modern SaaS inbox patterns: one notification surface for work that happened, with settings controlling delivery preferences.
+
+## Settings
+
+Settings are stored server-side rather than only in browser localStorage.
+
+Current settings include:
+
+- account display name
+- workspace name
+- timezone
+- date format
+- campaign sending speed
+- appearance/theme
+- automation preferences
+
+## Design direction
+
+The interface uses a premium, restrained SaaS approach:
+
+- persistent navigation
+- clear hierarchy
+- low visual noise
+- dense but readable operational tables
+- contextual actions
+- light/dark theme support
+- subtle motion
+- responsive layouts
+
+The design takes inspiration from established SaaS interaction patterns without reproducing another company's exact interface or assets.
+
+## Production notes
+
 - Python 3.12+
-- Gmail account
-- OAuth credentials (setup guide below)
+- Flask
+- SQLite
+- Gmail API / OAuth2
+- Groq
+- APScheduler
+- Gunicorn is included for production deployment
 
-**Setup**
-
-```bash
-# Install dependencies
-pip install -r requirements.txt
-
-# Configure
-cp .env.example .env
-# Edit .env with your details
-```
-
-**Run**
-
-```bash
-# Start dashboard
-python run_dashboard.py
-```
-
-Then open:
-- Dashboard: http://localhost:5000
-- Introduction: http://localhost:5000/intro
-- Admin Panel: http://localhost:5000/admin
-
-Click "START AUTO-PROCESSING" to trigger the pipeline.
-
-## Gmail OAuth Setup
-
-1. Go to [console.cloud.google.com](https://console.cloud.google.com)
-2. Create new project
-3. Enable Gmail API
-4. Create OAuth 2.0 credentials (Desktop application)
-5. Download JSON and save as `gmail_oauth_credentials.json`
-6. Set up OAuth consent screen with your email as test user
-
-First run will open browser for authentication. Token saved automatically.
-
-## Features
-
-**Categorization**
-- Sales inquiries
-- Support requests
-- Billing issues
-- General questions
-- Complaints
-
-**Languages**
-- English
-- Romanian
-- German
-- Russian
-
-**Tracking**
-- Email category
-- Detected language
-- Urgency level
-- Auto-reply decision
-- Sent timestamp
-
-## Architecture
-
-## Database
-
-SQLite database (`emails.db`) stores:
-- Email content (subject, sender, body)
-- Categorization (category, language, urgency)
-- Decision (auto-reply, human review, escalate)
-- Status (pending, processed, sent)
-- Timestamps
-
-## Deployment
-
-**Local Development**
-```bash
-python run_dashboard.py
-```
-
-**Production (Docker)**
-```bash
-docker-compose up
-```
-
-See [DEPLOYMENT.md](DEPLOYMENT.md) for cloud deployment.
+The current campaign scheduler runs inside the web process. That is acceptable for an early single-instance deployment, but a production-grade multi-instance architecture should move scheduling/work execution to a durable worker/queue system.
 
 ## Testing
 
-All components tested locally. System processes real Gmail emails without errors.
+The repository contains unit tests for the email database and agent workflows.
 
-```bash
-# Test pipeline
-python -m src.gmail_email_connector    # Fetch emails
-python src/smart_email_agent.py        # Analyze
-python src/gmail_reply_sender.py       # Send replies
-```
+Before treating a deployment as production-ready, verify:
 
-## Limitations & Notes
+1. Gmail credentials and token availability
+2. database persistence
+3. campaign scheduling across a restart
+4. campaign send and failure handling
+5. AI reply sending
+6. Telegram credentials if external notifications are enabled
+7. Gunicorn/production process configuration
 
-- Groq models deprecate frequently (currently mocked)
-- Real Claude API integration ready (needs credits)
-- No advanced NLP (enough for categorization)
-- Single Gmail account (multi-account support possible)
+## Repository
 
-## Built By
+Built by Adrian Povestca.
 
-Adrian Povestca | September 2026 | Zero cost | Production ready
-
-## License
-
-MIT
+License: MIT
