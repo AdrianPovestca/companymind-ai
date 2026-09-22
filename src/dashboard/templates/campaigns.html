@@ -1125,6 +1125,244 @@
             place-items: center;
         }
 
+
+        .recipient-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .recipient-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            max-width: 100%;
+            padding: 6px 8px;
+            border-radius: 999px;
+            background: rgba(45, 67, 84, 0.08);
+            color: var(--dark);
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+        body.dark .recipient-chip {
+            background: rgba(248, 248, 244, 0.08);
+            color: #F8F8F4;
+        }
+
+        .recipient-chip button {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: transparent;
+            color: var(--muted);
+            font-size: 12px;
+            display: grid;
+            place-items: center;
+        }
+
+        .recipient-chip button:hover {
+            background: rgba(158, 103, 82, 0.12);
+            color: var(--terracotta);
+        }
+
+        .recipient-actions {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 8px;
+        }
+
+        .mini-btn {
+            height: 31px;
+            padding: 0 10px;
+            border-radius: 9px;
+            background: var(--surface-2);
+            color: var(--muted);
+            font-size: 9px;
+            font-weight: 800;
+        }
+
+        .mini-btn:hover {
+            color: var(--dark);
+            transform: translateY(-1px);
+        }
+
+        body.dark .mini-btn:hover {
+            color: #F8F8F4;
+        }
+
+        .upload-box {
+            border: 1px dashed var(--border-strong);
+            border-radius: 11px;
+            padding: 13px;
+            background: var(--surface);
+        }
+
+        .upload-box input[type="file"] {
+            width: 100%;
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        .selected-file {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 9px;
+            padding: 8px 10px;
+            border-radius: 9px;
+            background: var(--surface-2);
+            color: var(--dark);
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+        body.dark .selected-file {
+            color: #F8F8F4;
+        }
+
+        .database-list {
+            max-height: 150px;
+            overflow-y: auto;
+            margin-top: 9px;
+            display: grid;
+            gap: 5px;
+        }
+
+        .database-contact {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 9px;
+            border-radius: 9px;
+            background: var(--surface-2);
+            color: var(--dark);
+            font-size: 9px;
+        }
+
+        body.dark .database-contact {
+            color: #F8F8F4;
+        }
+
+        .schedule-date {
+            display: none;
+            margin-top: 8px;
+        }
+
+        .schedule-date.show {
+            display: block;
+        }
+
+        .action-modal .modal {
+            width: min(560px, 100%);
+        }
+
+        .action-list {
+            display: grid;
+            gap: 8px;
+        }
+
+        .action-item {
+            width: 100%;
+            min-height: 46px;
+            padding: 0 13px;
+            border-radius: 11px;
+            background: var(--surface-2);
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 10px;
+            font-weight: 800;
+            text-align: left;
+        }
+
+        body.dark .action-item {
+            color: #F8F8F4;
+        }
+
+        .action-item:hover {
+            transform: translateY(-1px);
+            background: rgba(45, 67, 84, 0.10);
+        }
+
+        .action-item:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .action-item.danger:hover {
+            background: rgba(158, 103, 82, 0.12);
+            color: var(--terracotta);
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 9px;
+            margin-bottom: 14px;
+        }
+
+        .detail-card {
+            padding: 11px;
+            border-radius: 11px;
+            background: var(--surface-2);
+        }
+
+        .detail-label {
+            color: var(--muted);
+            font-size: 8px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .7px;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            color: var(--dark);
+            font-size: 10px;
+            font-weight: 750;
+            word-break: break-word;
+        }
+
+        body.dark .detail-value {
+            color: #F8F8F4;
+        }
+
+        .detail-list {
+            display: grid;
+            gap: 6px;
+            max-height: 280px;
+            overflow-y: auto;
+        }
+
+        .detail-row {
+            padding: 9px 10px;
+            border-radius: 9px;
+            background: var(--surface-2);
+            font-size: 9px;
+        }
+
+        .detail-row strong {
+            display: block;
+            color: var(--dark);
+            font-size: 9px;
+            margin-bottom: 3px;
+        }
+
+        body.dark .detail-row strong {
+            color: #F8F8F4;
+        }
+
+        .detail-row span {
+            color: var(--muted);
+        }
+
         .modal-footer {
             padding: 15px 22px;
 
@@ -1921,37 +2159,49 @@ html.dark table tbody tr:hover { background: rgba(254,215,165,.025); }
                 <div class="recipient-box">
 
                     <div class="recipient-tabs">
-
-                        <button
-                            class="recipient-tab active"
-                        >
-                            Paste list
-                        </button>
-
-                        <button
-                            class="recipient-tab"
-                        >
-                            Upload CSV
-                        </button>
-
-                        <button
-                            class="recipient-tab"
-                        >
-                            Database
-                        </button>
-
+                        <button type="button" class="recipient-tab active" data-recipient-mode="paste">Paste list</button>
+                        <button type="button" class="recipient-tab" data-recipient-mode="csv">Upload CSV</button>
+                        <button type="button" class="recipient-tab" data-recipient-mode="database">Database</button>
                     </div>
 
-                    <textarea
-                        class="textarea"
-                        id="recipients"
-                        style="min-height: 95px;"
-                        placeholder="name@example.com&#10;another@example.com"
-                    ></textarea>
-
-                    <div class="field-hint">
-                        One email address per line.
+                    <div id="pastePanel">
+                        <textarea
+                            class="textarea"
+                            id="recipients"
+                            style="min-height: 95px;"
+                            placeholder="name@example.com&#10;another@example.com"
+                        ></textarea>
+                        <div class="field-hint">
+                            One email address per line. You can also use Name &lt;email@example.com&gt;.
+                        </div>
                     </div>
+
+                    <div id="csvPanel" style="display:none;">
+                        <div class="upload-box">
+                            <input id="csvFile" type="file" accept=".csv,text/csv">
+                            <div class="field-hint">
+                                CSV columns supported: email, name. Existing recipients stay in the list.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="databasePanel" style="display:none;">
+                        <button type="button" class="mini-btn" id="loadDatabaseRecipients">Load email contacts</button>
+                        <div class="field-hint">
+                            Uses unique sender addresses already stored in your email database.
+                        </div>
+                        <div class="database-list" id="databaseList"></div>
+                        <div class="recipient-actions">
+                            <button type="button" class="mini-btn" id="addSelectedDatabase">Add selected</button>
+                        </div>
+                    </div>
+
+                    <div class="recipient-actions">
+                        <button type="button" class="mini-btn" id="addRecipients">Add recipients</button>
+                        <button type="button" class="mini-btn" id="clearRecipients">Clear</button>
+                    </div>
+
+                    <div class="recipient-chips" id="recipientChips"></div>
 
                 </div>
 
@@ -2055,20 +2305,13 @@ You can personalize it with:
                         Schedule
                     </label>
 
-                    <select
-                        class="select"
-                        id="schedule"
-                    >
-
-                        <option value="now">
-                            Send manually
-                        </option>
-
-                        <option value="later">
-                            Schedule for later
-                        </option>
-
+                    <select class="select" id="schedule">
+                        <option value="now">Save as draft</option>
+                        <option value="later">Schedule for later</option>
                     </select>
+                    <div class="schedule-date" id="scheduleDateWrap">
+                        <input class="input" id="scheduleDate" type="datetime-local">
+                    </div>
 
                 </div>
 
@@ -2078,23 +2321,21 @@ You can personalize it with:
                         Attachment
                     </label>
 
-                    <div class="attachment">
-
-                        <div class="attachment-icon">
-                            +
-                        </div>
-
+                    <div class="attachment" id="attachmentPicker">
+                        <div class="attachment-icon">+</div>
                         <div>
-                            <strong>
-                                Add attachment
-                            </strong>
-
-                            <div>
-                                Optional campaign file
-                            </div>
+                            <strong>Add attachment</strong>
+                            <div id="attachmentHint">PDF, image or document · up to 20 MB total</div>
                         </div>
-
+                        <input
+                            id="attachmentInput"
+                            type="file"
+                            multiple
+                            hidden
+                            accept=".pdf,.jpg,.jpeg,.png,.webp,.gif,.svg,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip"
+                        >
                     </div>
+                    <div id="selectedFiles"></div>
 
                 </div>
 
@@ -2111,10 +2352,11 @@ You can personalize it with:
                 Cancel
             </button>
 
-            <button
-                class="primary-btn"
-                id="saveCampaign"
-            >
+            <button class="secondary-btn" id="sendCampaignFromModal">
+                Send now
+            </button>
+
+            <button class="primary-btn" id="saveCampaign">
                 Save campaign
             </button>
 
@@ -2122,6 +2364,52 @@ You can personalize it with:
 
     </div>
 
+</div>
+
+<!-- CAMPAIGN ACTIONS -->
+<div class="modal-backdrop action-modal" id="actionModal">
+    <div class="modal">
+        <div class="modal-header">
+            <div>
+                <div class="modal-title" id="actionModalTitle">Campaign options</div>
+                <div class="modal-subtitle" id="actionModalSubtitle"></div>
+            </div>
+            <button class="close-btn" id="closeAction">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="action-list">
+                <button class="action-item" data-action="send">
+                    <span>Send campaign now</span><span>→</span>
+                </button>
+                <button class="action-item" data-action="details">
+                    <span>View campaign details</span><span>→</span>
+                </button>
+                <button class="action-item" data-action="recipients">
+                    <span>View recipients</span><span>→</span>
+                </button>
+                <button class="action-item" data-action="logs">
+                    <span>View sending logs</span><span>→</span>
+                </button>
+                <button class="action-item danger" data-action="delete">
+                    <span>Delete campaign</span><span>×</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CAMPAIGN DETAILS -->
+<div class="modal-backdrop action-modal" id="detailModal">
+    <div class="modal">
+        <div class="modal-header">
+            <div>
+                <div class="modal-title" id="detailModalTitle">Campaign details</div>
+                <div class="modal-subtitle" id="detailModalSubtitle"></div>
+            </div>
+            <button class="close-btn" id="closeDetail">×</button>
+        </div>
+        <div class="modal-body" id="detailModalBody"></div>
+    </div>
 </div>
 
 <div
