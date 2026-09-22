@@ -715,12 +715,13 @@ def create_campaign(
                 subject,
                 body,
                 sender_email,
+                account_id,
                 recipient_count,
                 speed_setting,
                 scheduled_at,
                 status
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 campaign_id,
