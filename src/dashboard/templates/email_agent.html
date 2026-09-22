@@ -2396,6 +2396,30 @@ a,
                     <div class="status-copy">
 
                         <div class="status-label">
+                            Gmail account
+                        </div>
+
+                        <select
+                            id="agentAccountSelect"
+                            style="height:38px;max-width:230px;padding:0 12px;border:1px solid var(--border);border-radius:11px;background:var(--surface-solid);color:var(--text);outline:0;"
+                        >
+                            <option value="">Default Gmail account</option>
+                        </select>
+
+                        <div
+                            id="agentAccountStatus"
+                            style="color:var(--text-muted);font-size:10px;"
+                        >
+                            Loading accounts...
+                        </div>
+
+                    </div>
+
+                    <div class="status-copy">
+
+
+
+                        <div class="status-label">
                             Agent status
                         </div>
 
@@ -3206,6 +3230,12 @@ a,
     const refreshButton =
         document.getElementById("refreshButton");
 
+    const agentAccountSelect =
+        document.getElementById("agentAccountSelect");
+
+    const agentAccountStatus =
+        document.getElementById("agentAccountStatus");
+
 
     /* ================================================================
        FORMATTERS
@@ -3345,6 +3375,18 @@ a,
                 statusDot.classList.remove("running");
                 statusDot.classList.add("stopped");
 
+            }
+
+            const account = data.account || null;
+            if (account) {
+                agentAccountStatus.textContent =
+                    "Agent uses " + account.email;
+                agentAccountSelect.value = String(account.id);
+                agentAccountSelect.disabled = running;
+            } else {
+                agentAccountStatus.textContent =
+                    "No Gmail account selected.";
+                agentAccountSelect.disabled = running;
             }
 
         } catch (error) {
@@ -3526,7 +3568,53 @@ a,
     }
 
 
-    /* ================================================================
+    async function loadAgentAccounts() {
+
+        try {
+            const response = await fetch("/api/accounts", {
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error("Accounts request failed");
+            }
+
+            const data = await response.json();
+            const accounts = data.gmail?.accounts || [];
+
+            agentAccountSelect.innerHTML =
+                '<option value="">Default Gmail account</option>';
+
+            accounts.forEach(account => {
+                if (account.status !== "connected") {
+                    return;
+                }
+
+                const option = document.createElement("option");
+                option.value = String(account.id);
+                option.textContent =
+                    account.email +
+                    (account.is_default ? " · Default" : "");
+                agentAccountSelect.appendChild(option);
+            });
+
+            if (!accounts.length) {
+                agentAccountStatus.textContent =
+                    "Connect a Gmail account first.";
+            } else {
+                agentAccountStatus.textContent =
+                    accounts.length + " connected Gmail account" +
+                    (accounts.length === 1 ? "" : "s") + ".";
+            }
+
+        } catch (error) {
+            agentAccountStatus.textContent =
+                "Unable to load Gmail accounts.";
+        }
+    }
+
+
+        /* ================================================================
        START AGENT
     ================================================================ */
 
@@ -3537,9 +3625,26 @@ a,
 
         try {
 
+            const authResponse =
+                await fetch("/api/auth/me", {
+                    cache: "no-store"
+                });
+
+            const authData = await authResponse.json();
+
             const response =
                 await fetch("/api/agent/start", {
-                    method: "POST"
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-Token": authData.csrf_token || ""
+                    },
+                    body: JSON.stringify({
+                        account_id:
+                            agentAccountSelect.value
+                                ? Number(agentAccountSelect.value)
+                                : null
+                    })
                 });
 
             if (!response.ok) {
@@ -3623,6 +3728,9 @@ a,
         "click",
         refreshPage
     );
+
+    loadAgentAccounts();
+    loadAgentStatus();
 
 
     /* ================================================================
