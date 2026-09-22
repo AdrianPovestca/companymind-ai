@@ -46,6 +46,12 @@ from src.auth import (
     setup_auth,
     switch_session_workspace,
     require_permission,
+    list_workspace_members,
+    get_membership,
+    create_workspace,
+    update_membership_role,
+    remove_workspace_member,
+    invite_workspace_member,
 )
 
 
@@ -282,6 +288,179 @@ def auth_switch_workspace(workspace_id):
         ),
         "csrf_token": csrf_token,
     })
+
+
+# ============================================================
+# LEVEL 2B — TEAM MANAGEMENT
+# ============================================================
+
+@app.route("/api/team/members")
+@require_permission("members.read")
+def team_members():
+    auth = current_auth()
+    return jsonify({
+        "ok": True,
+        "members": list_workspace_members(auth["workspace_id"]),
+        "workspace": {
+            "id": auth["workspace_id"],
+            "name": auth["workspace_name"],
+        },
+    })
+
+
+@app.route("/api/team/members/invite", methods=["POST"])
+@require_permission("members.manage")
+def team_invite():
+    auth = current_auth()
+    payload = request.get_json(silent=True) or {}
+
+    try:
+        result = invite_workspace_member(
+            auth["workspace_id"],
+            payload.get("email"),
+            payload.get("name"),
+            payload.get("role", "member"),
+        )
+        record_audit(
+            "member_invited",
+            actor=auth["email"],
+            entity_type="workspace_member",
+            entity_id=str(result["user_id"]),
+            metadata={
+                "email": str(payload.get("email", "")).strip().lower(),
+                "role": str(payload.get("role", "member")).lower(),
+                "status": result["status"],
+            },
+        )
+        return jsonify({
+            "ok": True,
+            "member": result,
+        }), 201
+    except ValueError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+    except Exception as exc:
+        app.logger.exception("Invite workspace member failed.")
+        return jsonify({"ok": False, "error": str(exc)}), 500
+
+
+@app.route("/api/team/members/<int:user_id>/role", methods=["POST"])
+@require_permission("members.manage")
+def team_change_role(user_id):
+    auth = current_auth()
+    payload = request.get_json(silent=True) or {}
+    role = str(payload.get("role", "")).strip().lower()
+
+    if user_id == auth["user_id"]:
+        return jsonify({
+            "ok": False,
+            "error": "You cannot change your own role.",
+        }), 400
+
+    try:
+        membership = get_membership(auth["workspace_id"], user_id)
+        if not membership:
+            return jsonify({
+                "ok": False,
+                "error": "Workspace member not found.",
+            }), 404
+
+        ok = update_membership_role(
+            auth["workspace_id"],
+            user_id,
+            role,
+        )
+        if not ok:
+            return jsonify({
+                "ok": False,
+                "error": "Workspace member not found.",
+            }), 404
+
+        record_audit(
+            "member_role_changed",
+            actor=auth["email"],
+            entity_type="workspace_member",
+            entity_id=str(user_id),
+            metadata={"from_role": membership["role"], "to_role": role},
+        )
+        return jsonify({"ok": True})
+    except ValueError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+    except Exception as exc:
+        app.logger.exception("Change member role failed.")
+        return jsonify({"ok": False, "error": str(exc)}), 500
+
+
+@app.route("/api/team/members/<int:user_id>", methods=["DELETE"])
+@require_permission("members.manage")
+def team_remove_member(user_id):
+    auth = current_auth()
+
+    if user_id == auth["user_id"]:
+        return jsonify({
+            "ok": False,
+            "error": "You cannot remove yourself from the workspace.",
+        }), 400
+
+    try:
+        membership = get_membership(auth["workspace_id"], user_id)
+        if not membership:
+            return jsonify({
+                "ok": False,
+                "error": "Workspace member not found.",
+            }), 404
+
+        ok = remove_workspace_member(
+            auth["workspace_id"],
+            user_id,
+        )
+        if not ok:
+            return jsonify({
+                "ok": False,
+                "error": "Workspace member not found.",
+            }), 404
+
+        record_audit(
+            "member_removed",
+            actor=auth["email"],
+            entity_type="workspace_member",
+            entity_id=str(user_id),
+            metadata={"role": membership["role"]},
+        )
+        return jsonify({"ok": True})
+    except ValueError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+    except Exception as exc:
+        app.logger.exception("Remove workspace member failed.")
+        return jsonify({"ok": False, "error": str(exc)}), 500
+
+
+@app.route("/api/workspaces", methods=["POST"])
+@require_permission("workspace.manage")
+def workspace_create():
+    auth = current_auth()
+    payload = request.get_json(silent=True) or {}
+
+    try:
+        workspace_id = create_workspace(
+            payload.get("name"),
+            auth["user_id"],
+        )
+        record_audit(
+            "workspace_created",
+            actor=auth["email"],
+            entity_type="workspace",
+            entity_id=str(workspace_id),
+            metadata={"name": str(payload.get("name", "")).strip()},
+        )
+        return jsonify({
+            "ok": True,
+            "workspace_id": workspace_id,
+        }), 201
+    except ValueError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+    except Exception as exc:
+        app.logger.exception("Create workspace failed.")
+        return jsonify({"ok": False, "error": str(exc)}), 500
 
 
 # ============================================================
