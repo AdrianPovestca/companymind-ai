@@ -377,7 +377,7 @@ def save_email(
                 status,
                 message_type
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 email.message_id,
@@ -756,11 +756,11 @@ def get_email_stats(account_ids: Optional[List[int]] = None) -> Dict[str, int]:
     conn = get_connection()
 
     try:
+        scope_sql, scope_params = _account_scope(account_ids)
+
         total = conn.execute(
-            """
-            SELECT COUNT(*)
-            FROM emails
-            """
+            f"SELECT COUNT(*) FROM emails WHERE {scope_sql}",
+            scope_params,
         ).fetchone()[0]
 
         processed = conn.execute(
