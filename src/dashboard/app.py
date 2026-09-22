@@ -14,6 +14,7 @@ from flask_cors import CORS
 from google_auth_oauthlib.flow import Flow
 from googleapiclient.discovery import build
 from google.oauth2.credentials import Credentials
+from google.auth.exceptions import RefreshError
 
 from src.email_database import (
     get_connection,
@@ -181,10 +182,11 @@ def login():
 
     try:
         record_audit(
-            "user.login",
-            "user",
-            str(user["id"]),
-            {
+            action="user.login",
+            actor="user",
+            entity_type="user",
+            entity_id=str(user["id"]),
+            metadata={
                 "email": user["email"],
                 "workspace_id": selected["workspace_id"],
             },
@@ -1049,6 +1051,11 @@ def api_accounts():
                         display_name=email_address,
                     )
                     accounts = list_gmail_accounts(auth["workspace_id"])
+        except RefreshError as exc:
+            app.logger.warning(
+                "Existing Gmail token is no longer valid and must be reconnected: %s",
+                exc,
+            )
         except Exception:
             app.logger.exception(
                 "Could not migrate the existing Gmail token into the account registry."
@@ -1058,7 +1065,7 @@ def api_accounts():
         "ok": True,
         "gmail": {
             "provider": "gmail",
-            "connected": bool(accounts) or bool(token_ok),
+            "connected": bool(accounts),
             "credentials_configured": bool(credentials_ok),
             "accounts": accounts,
         },
