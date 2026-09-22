@@ -35,6 +35,7 @@ from src.app_notifications import (
     mark_notification_read,
 )
 from src.settings_store import get_settings, init_settings_db, save_settings
+from src.audit_log import init_audit_db, list_audit, record_audit
 
 
 # ============================================================
@@ -52,8 +53,40 @@ app = Flask(
     static_folder=str(STATIC_DIR),
     static_url_path="/static",
 )
+app.config["SECRET_KEY"] = os.environ.get(
+    "PLATREMO_SECRET_KEY",
+    "change-this-in-production",
+)
+app.config["MAX_CONTENT_LENGTH"] = int(
+    os.environ.get(
+        "PLATREMO_MAX_REQUEST_BYTES",
+        str(25 * 1024 * 1024),
+    )
+)
 
-CORS(app)
+cors_origins = [
+    origin.strip()
+    for origin in os.environ.get("PLATREMO_CORS_ORIGINS", "").split(",")
+    if origin.strip()
+]
+if cors_origins:
+    CORS(app, origins=cors_origins)
+
+
+@app.after_request
+def apply_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    if request.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.errorhandler(413)
+def request_too_large(_error):
+    return jsonify({"ok": False, "error": "Request is too large."}), 413
 
 
 # ============================================================
@@ -140,6 +173,13 @@ def initialize_databases():
     except Exception:
         app.logger.exception(
             "Settings database initialization failed."
+        )
+
+    try:
+        init_audit_db()
+    except Exception:
+        app.logger.exception(
+            "Audit database initialization failed."
         )
 
 
@@ -499,6 +539,20 @@ def api_save_settings():
     except Exception as exc:
         app.logger.exception("Save settings failed.")
         return jsonify({"ok": False, "error": str(exc)}), 500
+
+
+# ============================================================
+# AUDIT LOG API
+# ============================================================
+
+@app.route("/api/audit-log")
+def api_audit_log():
+    try:
+        limit = request.args.get("limit", default=100, type=int)
+        return jsonify({"ok": True, "events": list_audit(limit)})
+    except Exception as exc:
+        app.logger.exception("Audit log endpoint failed.")
+        return jsonify({"ok": False, "error": str(exc), "events": []}), 500
 
 
 # ============================================================
@@ -3166,41 +3220,38 @@ def campaign_logs(campaign_id):
 
 @app.route("/health")
 def health():
+    credentials_ok, token_ok = credentials_available()
+    checks = {}
 
-    credentials_ok, token_ok = (
-        credentials_available()
-    )
+    for name, initializer in (
+        ("email_database", init_email_db),
+        ("campaign_database", init_campaign_db),
+        ("notifications_database", init_notifications_db),
+        ("settings_database", init_settings_db),
+        ("audit_database", init_audit_db),
+    ):
+        try:
+            initializer()
+            checks[name] = True
+        except Exception:
+            app.logger.exception("%s health check failed.", name)
+            checks[name] = False
 
-    try:
+    ready = all(checks.values())
 
-        init_email_db()
-        email_db_ok = True
+    return jsonify({
+        "status": "ok" if ready else "degraded",
+        "ready": ready,
+        "credentials_available": credentials_ok,
+        "token_available": token_ok,
+        "checks": checks,
+        "campaign_scheduler": campaign_scheduler_started,
+    }), (200 if ready else 503)
 
-    except Exception:
 
-        email_db_ok = False
-
-    try:
-
-        init_campaign_db()
-        campaign_db_ok = True
-
-    except Exception:
-
-        campaign_db_ok = False
-
-    return jsonify(
-        {
-            "status": "ok",
-            "credentials_available": credentials_ok,
-            "token_available": token_ok,
-            "email_database": email_db_ok,
-            "campaign_database": campaign_db_ok,
-            "campaign_scheduler": (
-                campaign_scheduler_started
-            ),
-        }
-    )
+@app.route("/ready")
+def ready():
+    return health()
 
 
 # ============================================================
