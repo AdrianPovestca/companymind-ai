@@ -318,6 +318,46 @@ def upsert_gmail_account(
         conn.close()
 
 
+def update_gmail_account_token(
+    account_id: int,
+    workspace_id: Optional[int],
+    token_json: str,
+) -> bool:
+    """Persist a refreshed OAuth token for a workspace-scoped account."""
+    if not token_json:
+        return False
+
+    init_gmail_accounts_db()
+    encrypted = _encrypt(token_json)
+    now = datetime.now(timezone.utc).isoformat()
+    conn = _connect()
+    try:
+        if workspace_id is None:
+            cursor = conn.execute(
+                """
+                UPDATE gmail_accounts
+                SET token_encrypted = ?, status = 'connected',
+                    last_checked_at = ?, updated_at = ?
+                WHERE id = ?
+                """,
+                (encrypted, now, now, account_id),
+            )
+        else:
+            cursor = conn.execute(
+                """
+                UPDATE gmail_accounts
+                SET token_encrypted = ?, status = 'connected',
+                    last_checked_at = ?, updated_at = ?
+                WHERE id = ? AND workspace_id = ?
+                """,
+                (encrypted, now, now, account_id, workspace_id),
+            )
+        conn.commit()
+        return cursor.rowcount == 1
+    finally:
+        conn.close()
+
+
 def set_default_gmail_account(account_id: int, workspace_id: int) -> bool:
     init_gmail_accounts_db()
     conn = _connect()
