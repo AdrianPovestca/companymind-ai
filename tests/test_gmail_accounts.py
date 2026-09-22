@@ -10,6 +10,7 @@ from src.gmail_accounts import (
     set_default_gmail_account,
     upsert_gmail_account,
     update_gmail_account_token,
+    get_token_json,
 )
 
 
@@ -79,10 +80,4 @@ def test_refreshed_token_is_persisted_without_exposing_it(gmail_db):
     ) is True
     assert get_gmail_account(account_id, gmail_db)["token_encrypted"] != '{"refresh_token":"new"}'
 
-    from src.gmail_accounts import get_token_json
-
     assert get_token_json(account_id, gmail_db) == '{"refresh_token":"new"}'
-
-
-def test_selected_account_cannot_fall_back_to_another_workspace():
-    pass
