@@ -139,3 +139,37 @@ def test_human_review(tmp_path, monkeypatch):
     assert metadata["human_review_status"] == "approved"
     assert metadata["human_review_note"] == "Refund approved."
     assert metadata["reviewed_at"] is not None
+
+
+def test_email_history_and_stats_are_account_scoped(tmp_path, monkeypatch):
+    db_path = tmp_path / "scoped_emails.db"
+    monkeypatch.setattr(email_database, "DB_PATH", db_path)
+
+    first = Email(
+        message_id="scope-001",
+        thread_id="scope-thread-1",
+        sender="one@example.com",
+        recipient="support@example.com",
+        subject="First",
+        body="First account email",
+    )
+    second = Email(
+        message_id="scope-002",
+        thread_id="scope-thread-2",
+        sender="two@example.com",
+        recipient="support@example.com",
+        subject="Second",
+        body="Second account email",
+    )
+
+    email_database.save_email(first, account_id=101, workspace_id=1)
+    email_database.save_email(second, account_id=202, workspace_id=2)
+
+    scoped = email_database.get_email_history(account_ids=[101])
+    assert [item["message_id"] for item in scoped] == ["scope-001"]
+
+    stats = email_database.get_email_stats(account_ids=[101])
+    assert stats["total"] == 1
+
+    all_scoped = email_database.get_email_history(account_ids=[101, 202])
+    assert {item["message_id"] for item in all_scoped} == {"scope-001", "scope-002"}
