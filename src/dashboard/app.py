@@ -2035,6 +2035,31 @@ def create_campaign():
         conn.close()
         conn = None
 
+        if action == "schedule":
+            create_notification(
+                "campaign_scheduled",
+                "Campaign scheduled",
+                f"{name} is scheduled for {scheduled_at}.",
+                "campaign",
+                campaign_id,
+            )
+            send_event_notification(
+                "📅 CAMPAIGN SCHEDULED",
+                f"{name}\nScheduled for {scheduled_at}",
+            )
+        elif action == "send":
+            create_notification(
+                "campaign_started",
+                "Campaign sending started",
+                f"{name} started sending to {len(normalized)} recipient(s).",
+                "campaign",
+                campaign_id,
+            )
+            send_event_notification(
+                "📤 CAMPAIGN SENDING",
+                f"{name}\nSending to {len(normalized)} recipient(s).",
+            )
+
         if action == "send":
 
             started = start_campaign_thread(
