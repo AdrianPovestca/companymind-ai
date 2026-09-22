@@ -975,7 +975,27 @@
                 flex-direction: column;
             }
         }
-    </style>
+    
+        .setting-actions {
+            display:flex;
+            justify-content:flex-end;
+            padding-top:18px;
+            margin-top:4px;
+            border-top:1px solid var(--border);
+        }
+        .plan-card {
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:20px;
+            padding:18px;
+            border:1px solid var(--border);
+            border-radius:14px;
+            background:var(--surface-2);
+            margin-bottom:14px;
+        }
+
+</style>
 </head>
 
 <body>
@@ -1150,6 +1170,22 @@
                     <button class="settings-tab" data-target="appearance">
                         Appearance
                     </button>
+                    <button class="settings-tab" data-target="workspace">
+                        Workspace
+                    </button>
+
+                    <button class="settings-tab" data-target="email-accounts-settings">
+                        Email Accounts
+                    </button>
+
+                    <button class="settings-tab" data-target="campaign-settings">
+                        Campaigns
+                    </button>
+
+                    <button class="settings-tab" data-target="plan-settings">
+                        Plan & Usage
+                    </button>
+
 
                     <button class="settings-tab" data-target="email-agent-settings">
                         Email Agent
@@ -1522,6 +1558,212 @@
 
                     </section>
 
+
+                    <!-- WORKSPACE -->
+                    <section class="section" id="workspace">
+
+                        <div class="section-heading">
+                            <h2>Workspace</h2>
+                            <p>Configure regional and workspace-wide defaults.</p>
+                        </div>
+
+                        <div class="card">
+
+                            <div class="setting-row">
+                                <div class="setting-icon">⌁</div>
+                                <div class="setting-copy">
+                                    <div class="setting-title">Workspace timezone</div>
+                                    <div class="setting-description">Used for schedules, campaign times and time-aware dashboard messages.</div>
+                                </div>
+                                <div class="setting-control">
+                                    <select class="select-control" id="workspaceTimezone">
+                                        <option value="browser">Browser timezone</option>
+                                        <option value="Europe/Bucharest">Europe/Bucharest</option>
+                                        <option value="Asia/Bangkok">Asia/Bangkok</option>
+                                        <option value="Asia/Singapore">Asia/Singapore</option>
+                                        <option value="Europe/Copenhagen">Europe/Copenhagen</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-icon">◷</div>
+                                <div class="setting-copy">
+                                    <div class="setting-title">Date format</div>
+                                    <div class="setting-description">Choose how dates and times are displayed throughout the workspace.</div>
+                                </div>
+                                <div class="setting-control">
+                                    <select class="select-control" id="dateFormat">
+                                        <option>MMM DD, YYYY</option>
+                                        <option>DD.MM.YYYY</option>
+                                        <option>YYYY-MM-DD</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-icon">P</div>
+                                <div class="setting-copy">
+                                    <div class="setting-title">Workspace name</div>
+                                    <div class="setting-description">The name shown across your PlatRemo workspace.</div>
+                                </div>
+                                <div class="setting-control">
+                                    <input class="field-input" id="workspaceName" value="PlatRemo" style="width:180px">
+                                </div>
+                            </div>
+
+                            <div class="setting-actions">
+                                <button class="btn btn-primary" id="saveWorkspace">Save workspace</button>
+                            </div>
+
+                        </div>
+                    </section>
+
+                    <!-- EMAIL ACCOUNTS -->
+                    <section class="section" id="email-accounts-settings">
+
+                        <div class="section-heading">
+                            <h2>Email Accounts</h2>
+                            <p>Manage the inboxes PlatRemo can work with.</p>
+                        </div>
+
+                        <div class="card">
+
+                            <div class="setting-row">
+                                <div class="setting-icon">G</div>
+                                <div class="setting-copy">
+                                    <div class="setting-title">Gmail</div>
+                                    <div class="setting-description">Connect Gmail accounts for inbox processing, replies and campaigns.</div>
+                                </div>
+                                <div class="setting-control">
+                                    <button class="btn btn-secondary" onclick="location.href='/accounts'">Manage</button>
+                                </div>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-icon">O</div>
+                                <div class="setting-copy">
+                                    <div class="setting-title">Outlook / Microsoft</div>
+                                    <div class="setting-description">Add Microsoft mailboxes when Outlook OAuth is enabled.</div>
+                                </div>
+                                <div class="setting-control">
+                                    <button class="btn btn-secondary" onclick="location.href='/accounts'">Manage</button>
+                                </div>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-icon">Y</div>
+                                <div class="setting-copy">
+                                    <div class="setting-title">Yahoo / IMAP</div>
+                                    <div class="setting-description">Connect compatible mailboxes through the Email Accounts area.</div>
+                                </div>
+                                <div class="setting-control">
+                                    <button class="btn btn-secondary" onclick="location.href='/accounts'">Manage</button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </section>
+
+                    <!-- CAMPAIGN SETTINGS -->
+                    <section class="section" id="campaign-settings">
+
+                        <div class="section-heading">
+                            <h2>Campaigns</h2>
+                            <p>Set defaults for new outreach campaigns.</p>
+                        </div>
+
+                        <div class="card">
+
+                            <div class="setting-row">
+                                <div class="setting-icon">↗</div>
+                                <div class="setting-copy">
+                                    <div class="setting-title">Default sending speed</div>
+                                    <div class="setting-description">The speed preselected when you create a campaign.</div>
+                                </div>
+                                <div class="setting-control">
+                                    <select class="select-control" id="campaignSpeed">
+                                        <option value="normal">Normal</option>
+                                        <option value="slow">Slow</option>
+                                        <option value="fast">Fast</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-icon">✓</div>
+                                <div class="setting-copy">
+                                    <div class="setting-title">Personalize recipient names</div>
+                                    <div class="setting-description">Use the recipient's name when it is available.</div>
+                                </div>
+                                <div class="setting-control">
+                                    <button class="toggle on" data-persist="campaignPersonalization" aria-label="Toggle personalization"></button>
+                                </div>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-icon">!</div>
+                                <div class="setting-copy">
+                                    <div class="setting-title">Confirm before sending</div>
+                                    <div class="setting-description">Require an explicit confirmation before an immediate campaign send.</div>
+                                </div>
+                                <div class="setting-control">
+                                    <button class="toggle on" data-persist="confirmCampaignSend" aria-label="Toggle send confirmation"></button>
+                                </div>
+                            </div>
+
+                            <div class="setting-actions">
+                                <button class="btn btn-primary" id="saveCampaignSettings">Save campaign defaults</button>
+                            </div>
+
+                        </div>
+                    </section>
+
+                    <!-- PLAN -->
+                    <section class="section" id="plan-settings">
+
+                        <div class="section-heading">
+                            <h2>Plan & Usage</h2>
+                            <p>See your current workspace plan and connected features.</p>
+                        </div>
+
+                        <div class="card">
+
+                            <div class="plan-card">
+                                <div>
+                                    <div class="setting-title">Free Plan</div>
+                                    <div class="setting-description">Current PlatRemo workspace plan.</div>
+                                </div>
+                                <span class="status-pill"><span class="status-dot"></span>Active</span>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-copy">
+                                    <div class="setting-title">Email Agent</div>
+                                    <div class="setting-description">AI email processing and Human Review.</div>
+                                </div>
+                                <button class="btn btn-secondary" onclick="location.href='/email-agent'">Open</button>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-copy">
+                                    <div class="setting-title">Campaigns</div>
+                                    <div class="setting-description">Create, schedule and monitor outbound campaigns.</div>
+                                </div>
+                                <button class="btn btn-secondary" onclick="location.href='/campaigns'">Open</button>
+                            </div>
+
+                            <div class="setting-row">
+                                <div class="setting-copy">
+                                    <div class="setting-title">Email accounts</div>
+                                    <div class="setting-description">Manage connected inboxes and sending accounts.</div>
+                                </div>
+                                <button class="btn btn-secondary" onclick="location.href='/accounts'">Manage</button>
+                            </div>
+
+                        </div>
+                    </section>
+
                     <!-- SECURITY -->
                     <section class="section" id="security">
 
@@ -1679,6 +1921,52 @@
             toast.classList.remove("show");
         }, 2400);
     }
+
+
+    /* PERSISTENT SETTINGS */
+    const SETTINGS_KEY = "platremo-settings";
+    const savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+
+    function persistSettings() {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(savedSettings));
+    }
+
+    document.querySelectorAll("[data-persist]").forEach(button => {
+        const key = button.dataset.persist;
+        if (savedSettings[key] === false) button.classList.remove("on");
+        if (savedSettings[key] === true) button.classList.add("on");
+
+        button.addEventListener("click", () => {
+            const enabled = button.classList.toggle("on");
+            savedSettings[key] = enabled;
+            persistSettings();
+            showToast("Setting saved.");
+        });
+    });
+
+    const workspaceTimezone = document.getElementById("workspaceTimezone");
+    const dateFormat = document.getElementById("dateFormat");
+    const workspaceName = document.getElementById("workspaceName");
+    const campaignSpeed = document.getElementById("campaignSpeed");
+
+    if (workspaceTimezone && savedSettings.workspaceTimezone) workspaceTimezone.value = savedSettings.workspaceTimezone;
+    if (dateFormat && savedSettings.dateFormat) dateFormat.value = savedSettings.dateFormat;
+    if (workspaceName && savedSettings.workspaceName) workspaceName.value = savedSettings.workspaceName;
+    if (campaignSpeed && savedSettings.campaignSpeed) campaignSpeed.value = savedSettings.campaignSpeed;
+
+    document.getElementById("saveWorkspace")?.addEventListener("click", () => {
+        savedSettings.workspaceTimezone = workspaceTimezone.value;
+        savedSettings.dateFormat = dateFormat.value;
+        savedSettings.workspaceName = workspaceName.value.trim() || "PlatRemo";
+        persistSettings();
+        showToast("Workspace settings saved.");
+    });
+
+    document.getElementById("saveCampaignSettings")?.addEventListener("click", () => {
+        savedSettings.campaignSpeed = campaignSpeed.value;
+        persistSettings();
+        showToast("Campaign defaults saved.");
+    });
 
     /* SETTINGS NAVIGATION */
 
