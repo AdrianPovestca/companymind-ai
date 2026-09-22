@@ -1034,6 +1034,7 @@ class GmailEmailConnector:
                     email,
                     status="new",
                     account_id=self.account_id,
+                    workspace_id=self.workspace_id,
                 )
 
                 saved += 1
