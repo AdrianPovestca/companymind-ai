@@ -33,6 +33,7 @@ from googleapiclient.errors import HttpError
 
 from src.email_database import save_email
 from src.email_models import Email
+from src.gmail_accounts import get_default_gmail_account, get_token_json
 
 
 SCOPES = [
@@ -93,7 +94,28 @@ class GmailEmailConnector:
         self,
         credentials_path: Optional[str] = None,
         token_path: Optional[str] = None,
+        account_id: Optional[int] = None,
+        workspace_id: Optional[int] = None,
     ) -> None:
+
+        self.account_id = (
+            int(account_id)
+            if account_id is not None
+            else (
+                int(os.getenv("PLATREMO_GMAIL_ACCOUNT_ID"))
+                if os.getenv("PLATREMO_GMAIL_ACCOUNT_ID", "").isdigit()
+                else None
+            )
+        )
+        self.workspace_id = (
+            int(workspace_id)
+            if workspace_id is not None
+            else (
+                int(os.getenv("PLATREMO_WORKSPACE_ID"))
+                if os.getenv("PLATREMO_WORKSPACE_ID", "").isdigit()
+                else None
+            )
+        )
 
         self.credentials_path = Path(
             credentials_path
@@ -173,9 +195,29 @@ class GmailEmailConnector:
             GMAIL_TOKEN_PATH
         """
 
-        token_data = self._load_json_environment(
-            "GMAIL_TOKEN_JSON"
-        )
+        token_data = None
+
+        selected_account_id = self.account_id
+
+        if selected_account_id is None:
+            default_account = get_default_gmail_account(
+                self.workspace_id
+            )
+            if default_account:
+                selected_account_id = int(default_account["id"])
+
+        if selected_account_id is not None:
+            stored_token = get_token_json(
+                selected_account_id,
+                self.workspace_id,
+            )
+            if stored_token:
+                try:
+                    token_data = json.loads(stored_token)
+                except json.JSONDecodeError as exc:
+                    raise ValueError(
+                        "Stored Gmail account token contains invalid JSON."
+                    ) from exc
 
         if token_data:
 
@@ -188,6 +230,22 @@ class GmailEmailConnector:
 
             except Exception as exc:
 
+                raise ValueError(
+                    "GMAIL_TOKEN_JSON could not be loaded as "
+                    f"Google OAuth credentials: {exc}"
+                ) from exc
+
+        env_token_data = self._load_json_environment(
+            "GMAIL_TOKEN_JSON"
+        )
+
+        if env_token_data:
+            try:
+                return Credentials.from_authorized_user_info(
+                    env_token_data,
+                    SCOPES,
+                )
+            except Exception as exc:
                 raise ValueError(
                     "GMAIL_TOKEN_JSON could not be loaded as "
                     f"Google OAuth credentials: {exc}"
