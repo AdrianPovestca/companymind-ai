@@ -1348,6 +1348,14 @@ def stop_agent():
     )
 
 
+def _workspace_gmail_account_ids(workspace_id: int) -> list[int]:
+    return [
+        int(account["id"])
+        for account in list_gmail_accounts(workspace_id)
+        if account.get("status") == "connected"
+    ]
+
+
 # ============================================================
 # STATS
 # ============================================================
@@ -1357,7 +1365,8 @@ def get_stats():
 
     try:
 
-        stats = get_email_stats()
+        auth = current_auth()
+        stats = get_email_stats(_workspace_gmail_account_ids(auth["workspace_id"]))
 
         return jsonify(
             {
@@ -1408,12 +1417,18 @@ def pending_emails():
 
     try:
 
+        auth = current_auth()
+        account_ids = _workspace_gmail_account_ids(auth["workspace_id"])
+        if not account_ids:
+            return jsonify({"emails": [], "count": 0})
+
         init_email_db()
 
         conn = get_connection()
+        placeholders = ", ".join("?" for _ in account_ids)
 
         rows = conn.execute(
-            """
+            f"""
             SELECT
                 message_id,
                 thread_id,
@@ -1431,7 +1446,8 @@ def pending_emails():
                 human_review_status,
                 created_at
             FROM emails
-            WHERE status = 'processed'
+            WHERE account_id IN ({placeholders})
+              AND status = 'processed'
             ORDER BY
                 COALESCE(
                     NULLIF(timestamp, ''),
@@ -1439,7 +1455,8 @@ def pending_emails():
                 ) DESC,
                 id DESC
             LIMIT 100
-            """
+            """,
+            tuple(account_ids),
         ).fetchall()
 
         conn.close()
@@ -1480,8 +1497,10 @@ def human_review_queue():
 
     try:
 
+        auth = current_auth()
         emails = get_human_review_queue(
-            limit=100
+            limit=100,
+            account_ids=_workspace_gmail_account_ids(auth["workspace_id"]),
         )
 
         return jsonify(
