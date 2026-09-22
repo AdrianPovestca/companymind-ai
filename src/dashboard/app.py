@@ -289,6 +289,11 @@ def auth_switch_workspace(workspace_id):
 
 setup_auth(app)
 
+try:
+    init_auth_db()
+except Exception:
+    app.logger.exception("Initial authentication database setup failed.")
+
 GMAIL_CREDENTIALS_PATH = Path(
     os.environ.get(
         "GMAIL_CREDENTIALS_PATH",
