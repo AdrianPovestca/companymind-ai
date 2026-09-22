@@ -36,6 +36,7 @@ from src.notifications import check_and_notify, send_event_notification
 from src.campaign_database import (
     get_campaign_analytics,
     init_campaign_db,
+    get_campaign,
 )
 from src.campaign_sender import CampaignSender
 from src.app_notifications import (
@@ -2979,10 +2980,17 @@ def _run_campaign(campaign_id):
             f"🚀 Starting campaign: {campaign_id}"
         )
 
+        campaign = get_campaign(campaign_id) or {}
         sender = CampaignSender(
             credentials_path=str(
                 GMAIL_CREDENTIALS_PATH
-            )
+            ),
+            account_id=campaign.get("account_id"),
+            workspace_id=(
+                int(os.environ["PLATREMO_WORKSPACE_ID"])
+                if os.environ.get("PLATREMO_WORKSPACE_ID", "").isdigit()
+                else None
+            ),
         )
 
         result = sender.process_campaign(
