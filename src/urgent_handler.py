@@ -31,6 +31,8 @@ def handle_urgent_emails():
 
     # Make sure the database exists before querying it.
     init_email_db()
+    raw_account_id = os.environ.get("PLATREMO_GMAIL_ACCOUNT_ID", "").strip()
+    account_id = int(raw_account_id) if raw_account_id.isdigit() else None
 
     try:
         conn = get_connection()
@@ -50,11 +52,13 @@ def handle_urgent_emails():
                 decision_urgency = 'high'
                 AND decision_action = 'human_review'
                 AND status = 'processed'
+                AND (? IS NULL OR account_id = ?)
 
             ORDER BY created_at ASC
 
             LIMIT 5
-            """
+            """,
+            (account_id, account_id),
         )
 
         emails = cursor.fetchall()
@@ -151,8 +155,9 @@ def handle_urgent_emails():
                     human_review_status = 'pending'
 
                 WHERE message_id = ?
+                  AND (? IS NULL OR account_id = ?)
                 """,
-                (message_id,),
+                (message_id, account_id, account_id),
             )
 
             conn.commit()
