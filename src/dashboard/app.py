@@ -2048,7 +2048,8 @@ def history_stats():
 
     try:
 
-        stats = get_history_stats()
+        auth = current_auth()
+        stats = get_history_stats(_workspace_gmail_account_ids(auth["workspace_id"]))
 
         return jsonify(
             {
