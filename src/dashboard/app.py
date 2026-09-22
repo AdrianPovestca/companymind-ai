@@ -2151,51 +2151,6 @@ def spam_emails():
             }
         ), 500
 
-t_ids(auth["workspace_id"]))
-
-        return jsonify(
-            {
-                "total": stats.get(
-                    "total",
-                    0,
-                ),
-                "auto_replies": stats.get(
-                    "auto_replies",
-                    0,
-                ),
-                "human_reviews": stats.get(
-                    "human_reviews",
-                    0,
-                ),
-                "promotions": stats.get(
-                    "promotions",
-                    0,
-                ),
-                "spam": stats.get(
-                    "spam",
-                    0,
-                ),
-            }
-        )
-
-    except Exception as exc:
-
-        app.logger.exception(
-            "History stats failed."
-        )
-
-        return jsonify(
-            {
-                "error": str(exc),
-                "total": 0,
-                "auto_replies": 0,
-                "human_reviews": 0,
-                "promotions": 0,
-                "spam": 0,
-            }
-        ), 500
-
-
 # ============================================================
 # CAMPAIGN HELPERS
 # ============================================================
