@@ -45,6 +45,7 @@ from src.auth import (
     revoke_session,
     setup_auth,
     switch_session_workspace,
+    require_permission,
 )
 
 
@@ -736,6 +737,7 @@ def api_get_settings():
 
 
 @app.route("/api/settings", methods=["POST"])
+@require_permission("settings.manage")
 def api_save_settings():
     try:
         data = request.get_json(silent=True) or {}
@@ -760,6 +762,7 @@ def api_save_settings():
 # ============================================================
 
 @app.route("/api/audit-log")
+@require_permission("audit.read")
 def api_audit_log():
     try:
         limit = request.args.get("limit", default=100, type=int)
@@ -794,6 +797,7 @@ def accounts():
 
 
 @app.route("/api/accounts")
+@require_permission("accounts.read")
 def api_accounts():
     credentials_ok, token_ok = credentials_available()
 
@@ -888,6 +892,7 @@ def agent_status():
     "/api/agent/start",
     methods=["POST"],
 )
+@require_permission("automation.manage")
 def start_agent():
 
     if agent_state["running"]:
@@ -950,6 +955,7 @@ def start_agent():
     "/api/agent/stop",
     methods=["POST"],
 )
+@require_permission("automation.manage")
 def stop_agent():
 
     agent_state["running"] = False
@@ -1135,6 +1141,7 @@ def human_review_queue():
     "/api/email/<email_id>/resolve",
     methods=["POST"],
 )
+@require_permission("email.manage")
 def resolve_email(email_id):
 
     try:
@@ -1257,6 +1264,7 @@ def email_details(email_id):
     "/api/email/<email_id>/approve",
     methods=["POST"],
 )
+@require_permission("email.manage")
 def approve_email(email_id):
 
     try:
@@ -1331,6 +1339,7 @@ def approve_email(email_id):
     "/api/email/<email_id>/reject",
     methods=["POST"],
 )
+@require_permission("email.manage")
 def reject_email(email_id):
 
     try:
@@ -1405,6 +1414,7 @@ def reject_email(email_id):
     "/api/process-emails",
     methods=["POST"],
 )
+@require_permission("email.manage")
 def process_emails():
 
     try:
@@ -1475,6 +1485,7 @@ def process_emails():
     "/api/trigger-jobs",
     methods=["POST"],
 )
+@require_permission("automation.manage")
 def trigger_jobs():
 
     try:
@@ -1960,6 +1971,7 @@ def get_campaigns():
     "/api/campaigns",
     methods=["POST"],
 )
+@require_permission("campaigns.manage")
 def create_campaign():
 
     if request.content_type and (
@@ -3058,6 +3070,7 @@ def start_campaign_scheduler():
     "/api/campaigns/<campaign_id>/send",
     methods=["POST"],
 )
+@require_permission("campaigns.manage")
 def send_campaign(campaign_id):
 
     try:
@@ -3238,6 +3251,7 @@ def send_campaign(campaign_id):
     "/api/campaigns/<campaign_id>",
     methods=["DELETE"],
 )
+@require_permission("campaigns.manage")
 def delete_campaign(campaign_id):
 
     try:
