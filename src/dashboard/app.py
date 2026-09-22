@@ -1347,7 +1347,7 @@ def start_agent():
 
     thread = threading.Thread(
         target=_pipeline,
-        args=(auth["workspace_id"], default_account["id"]),
+        args=(auth["workspace_id"], selected_account["id"]),
         daemon=True,
     )
 
