@@ -7,6 +7,7 @@ from src.email_database import (
     init_email_db,
 )
 from src.gmail_email_connector import GmailEmailConnector
+from src.app_notifications import create_notification
 
 
 SAFE_AUTO_REPLY_CATEGORIES = {
@@ -140,6 +141,14 @@ def send_replies():
             if sent_id:
                 mark_as_sent(
                     email["message_id"]
+                )
+
+                create_notification(
+                    "email_reply_sent",
+                    "AI reply sent",
+                    f"PlatRemo replied to {email['sender']} about {email['subject'] or 'No subject'}.",
+                    "email",
+                    email["message_id"],
                 )
 
                 sent_count += 1
