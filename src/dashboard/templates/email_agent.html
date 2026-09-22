@@ -688,12 +688,17 @@
 
         .page-header {
             display: flex;
-            align-items: flex-end;
+            align-items: flex-start;
             justify-content: space-between;
 
-            gap: 30px;
+            gap: 24px;
 
             margin-bottom: 30px;
+        }
+
+        .page-header > div:first-child {
+            min-width: 0;
+            flex: 1 1 auto;
         }
 
         .eyebrow {
@@ -751,8 +756,8 @@
         ============================================================ */
 
         .agent-control {
-            width: min(560px, 100%);
-            flex: 0 0 min(560px, 100%);
+            width: min(520px, 100%);
+            flex: 0 1 520px;
 
             padding: 14px 15px;
 
