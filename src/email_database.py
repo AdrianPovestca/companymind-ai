@@ -176,6 +176,8 @@ def init_email_db() -> None:
 
                 message_id TEXT UNIQUE,
 
+                account_id INTEGER,
+
                 thread_id TEXT,
 
                 sender TEXT,
@@ -224,6 +226,7 @@ def init_email_db() -> None:
 
         required_columns = {
             "message_id": "TEXT",
+            "account_id": "INTEGER",
             "thread_id": "TEXT",
             "sender": "TEXT",
             "recipient": "TEXT",
@@ -317,6 +320,7 @@ def init_email_db() -> None:
 def save_email(
     email: Email,
     status: str = "new",
+    account_id: Optional[int] = None,
 ) -> None:
     """
     Save an incoming Gmail email.
@@ -357,6 +361,7 @@ def save_email(
             """
             INSERT OR IGNORE INTO emails (
                 message_id,
+                account_id,
                 thread_id,
                 sender,
                 recipient,
@@ -371,6 +376,7 @@ def save_email(
             """,
             (
                 email.message_id,
+                account_id,
                 email.thread_id,
                 email.sender,
                 email.recipient,
