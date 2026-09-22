@@ -402,6 +402,18 @@ def save_email(
 
 
 # ================================================================
+# SCOPING HELPERS
+# ================================================================
+
+def _account_scope(account_ids: Optional[List[int]]) -> tuple[str, tuple[int, ...]]:
+    """Build a safe account_id filter for workspace-scoped queries."""
+    if not account_ids:
+        return "1 = 0", ()
+    ids = tuple(sorted({int(value) for value in account_ids}))
+    placeholders = ", ".join("?" for _ in ids)
+    return f"account_id IN ({placeholders})", ids
+
+# ================================================================
 # EMAIL LOOKUP
 # ================================================================
 
@@ -575,6 +587,7 @@ def update_human_review(
 
 def get_human_review_queue(
     limit: int = 100,
+    account_ids: Optional[List[int]] = None,
 ) -> List[Dict[str, Any]]:
     """
     Return emails currently waiting for human review.
@@ -585,11 +598,13 @@ def get_human_review_queue(
     conn = get_connection()
 
     try:
+        scope_sql, scope_params = _account_scope(account_ids)
         rows = conn.execute(
-            """
+            f"""
             SELECT *
             FROM emails
-            WHERE requires_human = 1
+            WHERE {scope_sql}
+              AND requires_human = 1
               AND (
                     human_review_status = 'pending'
                     OR human_review_status IS NULL
@@ -601,7 +616,7 @@ def get_human_review_queue(
                 ) DESC
             LIMIT ?
             """,
-            (
+            scope_params + (
                 max(
                     1,
                     int(limit),
@@ -625,6 +640,7 @@ def get_human_review_queue(
 def get_email_history(
     limit: int = 500,
     offset: int = 0,
+    account_ids: Optional[List[int]] = None,
 ) -> List[Dict[str, Any]]:
     """
     Return email history ordered newest first.
@@ -635,10 +651,12 @@ def get_email_history(
     conn = get_connection()
 
     try:
+        scope_sql, scope_params = _account_scope(account_ids)
         rows = conn.execute(
-            """
+            f"""
             SELECT *
             FROM emails
+            WHERE {scope_sql}
             ORDER BY
                 CASE
                     WHEN timestamp IS NULL
@@ -650,7 +668,7 @@ def get_email_history(
             LIMIT ?
             OFFSET ?
             """,
-            (
+            scope_params + (
                 max(
                     1,
                     int(limit),
@@ -677,6 +695,7 @@ def get_email_history(
 
 def get_processed_emails(
     limit: int = 100,
+    account_ids: Optional[List[int]] = None,
 ) -> List[Dict[str, Any]]:
     """
     Return processed emails for the dashboard.
@@ -687,11 +706,13 @@ def get_processed_emails(
     conn = get_connection()
 
     try:
+        scope_sql, scope_params = _account_scope(account_ids)
         rows = conn.execute(
-            """
+            f"""
             SELECT *
             FROM emails
-            WHERE status = 'processed'
+            WHERE {scope_sql}
+              AND status = 'processed'
             ORDER BY
                 COALESCE(
                     NULLIF(timestamp, ''),
@@ -700,7 +721,7 @@ def get_processed_emails(
                 id DESC
             LIMIT ?
             """,
-            (
+            scope_params + (
                 max(
                     1,
                     int(limit),
