@@ -600,6 +600,8 @@ agent_state = {
     "last_run": None,
     "last_error": None,
     "last_output": None,
+    "workspace_id": None,
+    "account_id": None,
     "processes": [],
 }
 
@@ -1209,11 +1211,16 @@ def campaigns():
 @app.route("/api/agent/status")
 def agent_status():
 
+    auth = current_auth()
+    same_workspace = (
+        agent_state["workspace_id"] is None
+        or agent_state["workspace_id"] == auth["workspace_id"]
+    )
     credentials_ok, token_ok = credentials_available()
 
     return jsonify(
         {
-            "running": agent_state["running"],
+            "running": bool(agent_state["running"] and same_workspace),
             "started_at": agent_state["started_at"],
             "last_run": agent_state["last_run"],
             "last_error": agent_state["last_error"],
@@ -1246,15 +1253,23 @@ def agent_status():
 @require_permission("automation.manage")
 def start_agent():
 
+    auth = current_auth()
+
     if agent_state["running"]:
+        if agent_state["workspace_id"] == auth["workspace_id"]:
+            return jsonify(
+                {
+                    "ok": False,
+                    "message": "Agent is already running for this workspace.",
+                }
+            )
         return jsonify(
             {
                 "ok": False,
-                "message": "Agent is already running.",
+                "message": "The email agent is currently running for another workspace.",
             }
-        )
+        ), 409
 
-    auth = current_auth()
     default_account = get_default_gmail_account(auth["workspace_id"])
     if not default_account:
         return jsonify(
@@ -1263,6 +1278,9 @@ def start_agent():
                 "error": "Connect a Gmail account in Email Accounts before starting the agent.",
             }
         ), 400
+
+    agent_state["workspace_id"] = auth["workspace_id"]
+    agent_state["account_id"] = default_account["id"]
 
     thread = threading.Thread(
         target=_pipeline,
@@ -1274,7 +1292,7 @@ def start_agent():
 
     record_audit(
         "agent_started",
-        actor="workspace_owner",
+        actor=auth["email"],
         entity_type="agent",
         entity_id="email-agent",
     )
@@ -1298,11 +1316,22 @@ def start_agent():
 @require_permission("automation.manage")
 def stop_agent():
 
+    auth = current_auth()
+    if not agent_state["running"]:
+        return jsonify({"ok": True, "message": "Agent is already stopped."})
+    if agent_state["workspace_id"] != auth["workspace_id"]:
+        return jsonify(
+            {
+                "ok": False,
+                "error": "The running email agent belongs to another workspace.",
+            }
+        ), 403
+
     agent_state["running"] = False
 
     record_audit(
         "agent_stop_requested",
-        actor="workspace_owner",
+        actor=auth["email"],
         entity_type="agent",
         entity_id="email-agent",
     )
