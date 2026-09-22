@@ -30,6 +30,7 @@ from src.gmail_accounts import (
     set_default_gmail_account,
     remove_gmail_account,
     upsert_gmail_account,
+    get_default_gmail_account,
 )
 from src.notifications import check_and_notify, send_event_notification
 from src.campaign_database import (
@@ -2498,12 +2499,13 @@ def create_campaign():
                 subject,
                 body,
                 sender_email,
+                account_id,
                 recipient_count,
                 speed_setting,
                 scheduled_at,
                 status
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 campaign_id,
@@ -2511,6 +2513,7 @@ def create_campaign():
                 subject,
                 body,
                 sender_email,
+                (get_default_gmail_account(current_auth()["workspace_id"]) or {}).get("id"),
                 len(normalized),
                 speed_setting,
                 scheduled_at,
