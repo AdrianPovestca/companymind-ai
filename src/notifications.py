@@ -201,6 +201,8 @@ def check_and_notify() -> int:
     """
 
     init_email_db()
+    raw_account_id = os.environ.get("PLATREMO_GMAIL_ACCOUNT_ID", "").strip()
+    account_id = int(raw_account_id) if raw_account_id.isdigit() else None
 
     # The current email database schema did not originally
     # include this tracking column. Create it automatically
@@ -222,9 +224,11 @@ def check_and_notify() -> int:
                 AND decision_action = 'human_review'
                 AND status = 'processed'
                 AND urgent_notified_at IS NULL
+                AND (? IS NULL OR account_id = ?)
             ORDER BY created_at DESC
             LIMIT 20
-            """
+            """,
+            (account_id, account_id),
         ).fetchall()
 
     finally:
