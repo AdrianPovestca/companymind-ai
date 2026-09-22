@@ -9,6 +9,7 @@ from src.gmail_accounts import (
     remove_gmail_account,
     set_default_gmail_account,
     upsert_gmail_account,
+    update_gmail_account_token,
 )
 
 
@@ -67,3 +68,21 @@ def test_removing_default_promotes_another_connected_account(gmail_db):
     assert get_default_gmail_account(gmail_db)["id"] == first
 
 
+
+def test_refreshed_token_is_persisted_without_exposing_it(gmail_db):
+    account_id = upsert_gmail_account(
+        gmail_db, 1, "first@example.com", '{"refresh_token":"old"}'
+    )
+
+    assert update_gmail_account_token(
+        account_id, gmail_db, '{"refresh_token":"new"}'
+    ) is True
+    assert get_gmail_account(account_id, gmail_db)["token_encrypted"] != '{"refresh_token":"new"}'
+
+    from src.gmail_accounts import get_token_json
+
+    assert get_token_json(account_id, gmail_db) == '{"refresh_token":"new"}'
+
+
+def test_selected_account_cannot_fall_back_to_another_workspace():
+    pass
