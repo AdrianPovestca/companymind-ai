@@ -1086,8 +1086,22 @@ def gmail_oauth_callback():
     if not auth:
         return redirect("/login")
     expected_state = session.get("gmail_oauth_state")
-    if not expected_state or expected_state != request.args.get("state"):
+    workspace_id = session.get("gmail_oauth_workspace_id")
+    oauth_user_id = session.get("gmail_oauth_user_id")
+    returned_state = request.args.get("state", "")
+    if not expected_state or not returned_state or expected_state != returned_state:
         return "Invalid OAuth state.", 400
+    if not workspace_id or not oauth_user_id:
+        return "Gmail OAuth session expired. Please start the connection again.", 400
+
+    # OAuth state is single-use. Consume it before exchanging the code so a
+    # replayed callback cannot create/update the Gmail connection twice.
+    for key in ("gmail_oauth_state", "gmail_oauth_workspace_id", "gmail_oauth_user_id"):
+        session.pop(key, None)
+
+    if request.args.get("error"):
+        return "Gmail authorization was cancelled.", 400
+
     client_config = os.environ.get("GMAIL_CREDENTIALS_JSON", "").strip()
     if not client_config and GMAIL_CREDENTIALS_PATH.is_file():
         client_config = GMAIL_CREDENTIALS_PATH.read_text(encoding="utf-8")
@@ -1105,14 +1119,24 @@ def gmail_oauth_callback():
         email_address = str(profile.get("emailAddress", "")).strip().lower()
         if not email_address:
             return "Google did not return a Gmail address.", 502
-        account_id = upsert_gmail_account(workspace_id=int(session.get("gmail_oauth_workspace_id", auth["workspace_id"])), user_id=int(session.get("gmail_oauth_user_id", auth["user_id"])), email=email_address, token_json=credentials.to_json(), display_name=email_address)
-        record_audit("gmail_account_connected", actor=auth["email"], entity_type="gmail_account", entity_id=str(account_id), metadata={"email": email_address})
-        for key in ("gmail_oauth_state", "gmail_oauth_workspace_id", "gmail_oauth_user_id"):
-            session.pop(key, None)
+        account_id = upsert_gmail_account(
+            workspace_id=int(workspace_id),
+            user_id=int(oauth_user_id),
+            email=email_address,
+            token_json=credentials.to_json(),
+            display_name=email_address,
+        )
+        record_audit(
+            "gmail_account_connected",
+            actor=auth["email"],
+            entity_type="gmail_account",
+            entity_id=str(account_id),
+            metadata={"email": email_address},
+        )
         return redirect("/accounts?connected=1")
-    except Exception as exc:
+    except Exception:
         app.logger.exception("Gmail OAuth callback failed.")
-        return f"Gmail connection failed: {exc}", 500
+        return "Gmail connection failed. Please try again.", 500
 
 
 @app.route("/api/accounts/gmail/<int:account_id>/default", methods=["POST"])
