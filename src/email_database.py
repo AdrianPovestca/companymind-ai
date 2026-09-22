@@ -588,6 +588,7 @@ def update_human_review(
     message_id: str,
     status: str,
     note: Optional[str] = None,
+    account_id: Optional[int] = None,
 ) -> None:
     """
     Update human-review status and note.
@@ -606,11 +607,14 @@ def update_human_review(
                 human_review_note = ?,
                 reviewed_at = CURRENT_TIMESTAMP
             WHERE message_id = ?
+              AND (? IS NULL OR account_id = ?)
             """,
             (
                 status,
                 note,
                 message_id,
+                account_id,
+                account_id,
             ),
         )
 
@@ -679,6 +683,7 @@ def review_email(
         message_id=message_id,
         status=review_status,
         note=note,
+        account_id=account_id,
     )
 
 
@@ -890,6 +895,7 @@ def get_history_stats(account_ids: Optional[List[int]] = None) -> Dict[str, int]
 def get_all_emails(
     limit: int = 500,
     offset: int = 0,
+    account_ids: Optional[List[int]] = None,
 ) -> List[Dict[str, Any]]:
     """
     Compatibility helper used by dashboard code.
@@ -898,6 +904,7 @@ def get_all_emails(
     return get_email_history(
         limit=limit,
         offset=offset,
+        account_ids=account_ids,
     )
 
 
