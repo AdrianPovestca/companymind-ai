@@ -27,6 +27,13 @@ from src.campaign_database import (
     init_campaign_db,
 )
 from src.campaign_sender import CampaignSender
+from src.app_notifications import (
+    create_notification,
+    init_notifications_db,
+    list_notifications,
+    mark_all_notifications_read,
+    mark_notification_read,
+)
 
 
 # ============================================================
@@ -118,6 +125,13 @@ def initialize_databases():
     except Exception:
         app.logger.exception(
             "Campaign database initialization failed."
+        )
+
+    try:
+        init_notifications_db()
+    except Exception:
+        app.logger.exception(
+            "Notification database initialization failed."
         )
 
 
@@ -409,6 +423,47 @@ def _pipeline():
         )
 
         print("✅ Pipeline finished.")
+
+
+# ============================================================
+# IN-APP NOTIFICATIONS
+# ============================================================
+
+@app.route("/api/notifications")
+def api_notifications():
+    try:
+        limit = request.args.get("limit", default=50, type=int)
+        unread_only = request.args.get("unread_only", "false").lower() == "true"
+        return jsonify(list_notifications(limit=limit, unread_only=unread_only))
+    except Exception as exc:
+        app.logger.exception("Notifications endpoint failed.")
+        return jsonify({
+            "notifications": [],
+            "unread_count": 0,
+            "error": str(exc),
+        }), 500
+
+
+@app.route("/api/notifications/<notification_id>/read", methods=["POST"])
+def read_notification(notification_id):
+    try:
+        ok = mark_notification_read(notification_id)
+        if not ok:
+            return jsonify({"ok": False, "error": "Notification not found."}), 404
+        return jsonify({"ok": True})
+    except Exception as exc:
+        app.logger.exception("Mark notification read failed.")
+        return jsonify({"ok": False, "error": str(exc)}), 500
+
+
+@app.route("/api/notifications/read-all", methods=["POST"])
+def read_all_notifications():
+    try:
+        count = mark_all_notifications_read()
+        return jsonify({"ok": True, "marked_read": count})
+    except Exception as exc:
+        app.logger.exception("Mark all notifications read failed.")
+        return jsonify({"ok": False, "error": str(exc)}), 500
 
 
 # ============================================================
@@ -2316,6 +2371,14 @@ def _run_campaign(campaign_id):
             result,
         )
 
+        create_notification(
+            "campaign_completed",
+            "Campaign finished",
+            f"Campaign {campaign_id} finished sending.",
+            "campaign",
+            campaign_id,
+        )
+
     except Exception as exc:
 
         app.logger.exception(
@@ -2369,6 +2432,14 @@ def _run_campaign(campaign_id):
 
             conn.commit()
             conn.close()
+
+            create_notification(
+                "campaign_failed",
+                "Campaign failed",
+                f"Campaign {campaign_id} failed: {exc}",
+                "campaign",
+                campaign_id,
+            )
 
         except Exception:
 
@@ -2557,6 +2628,14 @@ def _campaign_scheduler_loop():
                     check_conn.close()
 
                     if started:
+
+                        create_notification(
+                            "campaign_started",
+                            "Scheduled campaign is sending",
+                            f"Scheduled campaign {campaign_id} is now sending.",
+                            "campaign",
+                            campaign_id,
+                        )
 
                         print(
                             "⏰ Scheduled campaign "
