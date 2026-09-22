@@ -157,6 +157,15 @@ def get_default_gmail_account(workspace_id: Optional[int] = None) -> Optional[di
                 (workspace_id,),
             ).fetchone()
         else:
+            workspace_rows = conn.execute(
+                """
+                SELECT DISTINCT workspace_id
+                FROM gmail_accounts
+                WHERE status = 'connected'
+                """
+            ).fetchall()
+            if len(workspace_rows) != 1:
+                return None
             row = conn.execute(
                 """
                 SELECT *
