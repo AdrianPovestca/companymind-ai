@@ -362,7 +362,7 @@ a,
 <div class="row"><div class="row-copy"><div class="row-title">Automatic replies</div><div class="row-desc">Allow the agent to reply to messages classified as safe for automation.</div></div><div class="control"><button class="toggle" data-key="autoReply"></button></div></div>
 <div class="row"><div class="row-copy"><div class="row-title">Human review for uncertain messages</div><div class="row-desc">Route ambiguous or sensitive messages to Human Review.</div></div><div class="control"><button class="toggle on" data-key="humanReview"></button></div></div>
 </div>
-<div class="notice">These preferences are stored locally for now. The next backend step will make them workspace settings used directly by the agent.</div>
+<div class="notice">These preferences are stored at workspace level. The Email Agent reads them from PlatRemo settings as the automation layer is enabled.</div>
 </section>
 
 <section class="section" id="campaigns">
@@ -389,6 +389,7 @@ a,
 <div class="surface">
 <div class="row"><div class="row-copy"><div class="row-title">Connected email data</div><div class="row-desc">Manage Gmail connections and tokens from Email Accounts.</div></div><div class="control"><button class="btn" onclick="location.href='/accounts'">Email accounts</button></div></div>
 <div class="row"><div class="row-copy"><div class="row-title">Reset local preferences</div><div class="row-desc">Clear settings saved in this browser.</div></div><div class="control"><button class="btn" id="resetPrefs">Reset</button></div></div>
+<div class="row"><div class="row-copy"><div class="row-title">Audit log</div><div class="row-desc">Review important workspace automation and configuration events.</div></div><div class="control"><button class="btn" id="auditLogBtn">View audit log</button></div></div>
 </div>
 <div class="surface">
 <div class="surface-head"><strong>Danger zone</strong><span>Destructive actions should stay separate from everyday settings.</span></div>
@@ -455,6 +456,16 @@ theme.onchange=()=>{settings.theme=theme.value;save();applyTheme(theme.value);sh
 document.getElementById("themeBtn").onclick=()=>{theme.value=theme.value==="dark"?"light":"dark";settings.theme=theme.value;save();applyTheme(theme.value)};
 document.getElementById("resetPrefs").onclick=()=>{if(confirm("Reset local PlatRemo preferences?")){localStorage.removeItem(KEY);location.reload()}};
 document.getElementById("deleteWorkspace").onclick=()=>showToast("Workspace deletion is not enabled yet");
+document.getElementById("auditLogBtn").onclick=async()=>{
+ try{
+  const response=await fetch("/api/audit-log?limit=50",{cache:"no-store"});
+  const data=await response.json();
+  if(!response.ok||!data.ok)throw new Error();
+  const events=data.events||[];
+  showToast(events.length+" audit events available");
+  console.table(events);
+ }catch(_){showToast("Audit log is temporarily unavailable")}
+};
 async function loadRemoteSettings(){
  try{
   const response=await fetch("/api/settings",{cache:"no-store"});
