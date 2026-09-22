@@ -175,6 +175,25 @@ def send_telegram_notification(
         return False
 
 
+def send_event_notification(
+    title: str,
+    message: str,
+) -> bool:
+    """Send a non-urgent product event to the configured Telegram inbox."""
+    enabled = os.environ.get(
+        "TELEGRAM_EVENT_NOTIFICATIONS",
+        "true",
+    ).strip().lower()
+
+    if enabled in {"0", "false", "no", "off"}:
+        return False
+
+    return send_telegram_notification(
+        title,
+        message,
+    )
+
+
 def check_and_notify() -> int:
     """
     Find urgent emails waiting for human review
