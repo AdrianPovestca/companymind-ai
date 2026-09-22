@@ -131,11 +131,15 @@ class CampaignSender:
     def __init__(
         self,
         credentials_path: str = None,
+        account_id: int = None,
+        workspace_id: int = None,
     ):
-        """Initialize the campaign sender."""
+        """Initialize the campaign sender for one Gmail account."""
 
         self.gmail = GmailEmailConnector(
-            credentials_path=credentials_path
+            credentials_path=credentials_path,
+            account_id=account_id,
+            workspace_id=workspace_id,
         )
 
         self.credentials_path = (
