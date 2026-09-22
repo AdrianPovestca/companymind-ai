@@ -1171,6 +1171,127 @@ class GmailEmailConnector:
 
         return part
 
+    def send_reply(
+        self,
+        message_id: str,
+        reply_text: str,
+    ) -> Optional[str]:
+        """
+        Send a threaded Gmail reply to an existing message.
+
+        The original message is loaded for its thread ID and
+        reply headers so Gmail keeps the response in the correct
+        conversation.
+        """
+
+        if not message_id or not str(message_id).strip():
+            raise ValueError("message_id is required.")
+
+        original = (
+            self.service
+            .users()
+            .messages()
+            .get(
+                userId="me",
+                id=str(message_id).strip(),
+                format="metadata",
+                metadataHeaders=[
+                    "From",
+                    "Subject",
+                    "Message-ID",
+                    "References",
+                ],
+            )
+            .execute()
+        )
+
+        payload = original.get("payload") or {}
+        headers = payload.get("headers") or []
+
+        original_headers = {
+            str(header.get("name", "")).lower(): str(
+                header.get("value", "")
+            )
+            for header in headers
+        }
+
+        recipient = original_headers.get("from", "").strip()
+
+        if not recipient:
+            raise ValueError(
+                f"Could not determine the original sender for message {message_id}."
+            )
+
+        original_subject = (
+            original_headers.get("subject", "").strip()
+        )
+
+        if original_subject:
+            if original_subject.lower().startswith("re:"):
+                reply_subject = original_subject
+            else:
+                reply_subject = f"Re: {original_subject}"
+        else:
+            reply_subject = "Re:"
+
+        message = MIMEText(
+            reply_text or "",
+            "plain",
+            "utf-8",
+        )
+
+        message["To"] = recipient
+        message["Subject"] = reply_subject
+
+        original_message_id = (
+            original_headers.get("message-id", "").strip()
+        )
+
+        if original_message_id:
+            message["In-Reply-To"] = original_message_id
+
+            previous_references = (
+                original_headers.get("references", "").strip()
+            )
+
+            if previous_references:
+                message["References"] = (
+                    f"{previous_references} {original_message_id}"
+                )
+            else:
+                message["References"] = original_message_id
+
+        raw_message = (
+            base64.urlsafe_b64encode(
+                message.as_bytes()
+            )
+            .decode("utf-8")
+        )
+
+        send_body = {
+            "raw": raw_message,
+        }
+
+        thread_id = str(
+            original.get("threadId") or ""
+        ).strip()
+
+        if thread_id:
+            send_body["threadId"] = thread_id
+
+        result = (
+            self.service
+            .users()
+            .messages()
+            .send(
+                userId="me",
+                body=send_body,
+            )
+            .execute()
+        )
+
+        return result.get("id")
+
     def send_email(
         self,
         to_email: str,
