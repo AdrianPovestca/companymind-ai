@@ -1338,6 +1338,29 @@ def start_agent():
             }
         ), 400
 
+    previous_account_id = (
+        agent_state["account_id"]
+        if agent_state["workspace_id"] == auth["workspace_id"]
+        else None
+    )
+
+    if (
+        previous_account_id is not None
+        and previous_account_id != selected_account["id"]
+    ):
+        record_audit(
+            "agent_account_changed",
+            actor=auth["email"],
+            entity_type="agent",
+            entity_id="email-agent",
+            metadata={
+                "workspace_id": auth["workspace_id"],
+                "from_account_id": previous_account_id,
+                "to_account_id": selected_account["id"],
+                "to_account_email": selected_account["email"],
+            },
+        )
+
     agent_state["workspace_id"] = auth["workspace_id"]
     agent_state["account_id"] = selected_account["id"]
     agent_state["running"] = True
