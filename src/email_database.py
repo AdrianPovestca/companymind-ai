@@ -742,7 +742,7 @@ def get_processed_emails(
 # DASHBOARD STATS
 # ================================================================
 
-def get_email_stats() -> Dict[str, int]:
+def get_email_stats(account_ids: Optional[List[int]] = None) -> Dict[str, int]:
     """
     Return the main dashboard email statistics.
     """
@@ -760,45 +760,23 @@ def get_email_stats() -> Dict[str, int]:
         ).fetchone()[0]
 
         processed = conn.execute(
-            """
-            SELECT COUNT(*)
-            FROM emails
-            WHERE status = 'processed'
-            """
+            f"SELECT COUNT(*) FROM emails WHERE {scope_sql} AND status = 'processed'",
+            scope_params,
         ).fetchone()[0]
 
         sent = conn.execute(
-            """
-            SELECT COUNT(*)
-            FROM emails
-            WHERE status = 'sent'
-               OR message_type = 'reply'
-            """
+            f"SELECT COUNT(*) FROM emails WHERE {scope_sql} AND (status = 'sent' OR message_type = 'reply')",
+            scope_params,
         ).fetchone()[0]
 
         human_review = conn.execute(
-            """
-            SELECT COUNT(*)
-            FROM emails
-            WHERE requires_human = 1
-              AND (
-                    human_review_status = 'pending'
-                    OR human_review_status IS NULL
-              )
-            """
+            f"SELECT COUNT(*) FROM emails WHERE {scope_sql} AND requires_human = 1 AND (human_review_status = 'pending' OR human_review_status IS NULL)",
+            scope_params,
         ).fetchone()[0]
 
         urgent = conn.execute(
-            """
-            SELECT COUNT(*)
-            FROM emails
-            WHERE LOWER(
-                COALESCE(
-                    decision_urgency,
-                    ''
-                )
-            ) = 'high'
-            """
+            f"SELECT COUNT(*) FROM emails WHERE {scope_sql} AND LOWER(COALESCE(decision_urgency, '')) = 'high'",
+            scope_params,
         ).fetchone()[0]
 
         return {
@@ -821,7 +799,7 @@ def get_email_stats() -> Dict[str, int]:
 # HISTORY STATS
 # ================================================================
 
-def get_history_stats() -> Dict[str, int]:
+def get_history_stats(account_ids: Optional[List[int]] = None) -> Dict[str, int]:
     """
     Return category statistics for the complete local history.
     """
