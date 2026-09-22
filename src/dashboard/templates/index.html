@@ -393,8 +393,25 @@
             padding: 11px 10px;
 
             border-top: 1px solid var(--border);
+            border-left: 0;
+            border-right: 0;
+            border-bottom: 0;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
 
             min-width: 220px;
+            width: 100%;
+        }
+
+        .profile:hover {
+            background: rgba(45, 67, 84, .035);
+        }
+
+        html.dark .profile:hover {
+            background: rgba(254, 215, 165, .035);
         }
 
         .avatar {
@@ -2010,9 +2027,9 @@ html.dark table tbody tr:hover { background: rgba(254,215,165,.025); }
         .account-menu-dot { width:8px; height:8px; border-radius:50%; background:var(--navy,#2D4354); flex:0 0 auto; }
         .account-menu-link { width:100%; display:block; margin-top:6px; padding:9px; border-radius:10px; color:var(--dark,#20212B); background:transparent; font-size:9px; font-weight:750; text-align:left; }
         .account-menu-link:hover { background:var(--surface-2,#F1F1EC); }
-        body.dark .account-menu, body.dark .account-menu-current { background:#292A35; }
+        html.dark .account-menu, html.dark .account-menu-current { background:#292A35; }
         body.dark .account-menu-current { background:rgba(248,248,244,.07); }
-        body.dark .account-menu-current strong, body.dark .account-menu-link { color:#F8F8F4; }
+        html.dark .account-menu-current strong, html.dark .account-menu-link { color:#F8F8F4; }
 
 
 /* ============================================================
