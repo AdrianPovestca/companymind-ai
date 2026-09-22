@@ -2497,22 +2497,37 @@ a,
                 </span>
             </a>
 
-            <div class="profile">
+            <button class="profile" id="profileSwitcher" type="button" aria-haspopup="menu" aria-expanded="false">
 
-                <div class="avatar">
+                <div class="avatar account-switcher-avatar" id="profileAvatar">
                     AP
                 </div>
 
                 <div class="profile-copy">
-                    <div class="profile-name">
-                        Adrian Povestca
+                    <div class="profile-name" id="profileName">
+                        Workspace Owner
                     </div>
 
-                    <div class="profile-plan">
-                        Free Plan
+                    <div class="profile-plan" id="profileWorkspace">
+                        My Workspace
                     </div>
                 </div>
 
+            </button>
+
+            <div class="account-menu" id="accountMenu" role="menu">
+                <div class="account-menu-label">Signed in as</div>
+                <div class="account-menu-current">
+                    <div class="account-menu-dot"></div>
+                    <div>
+                        <strong id="menuUserName">Workspace Owner</strong>
+                        <span id="menuUserEmail">Loading…</span>
+                    </div>
+                </div>
+                <div class="account-menu-label">Workspace</div>
+                <div id="workspaceList"></div>
+                <button class="account-menu-link" type="button" id="settingsLink">Workspace settings</button>
+                <button class="account-menu-link" type="button" id="logoutButton">Sign out</button>
             </div>
 
         </div>
@@ -3470,6 +3485,110 @@ a,
             );
         }
     );
+
+    /* ================================================================
+       IDENTITY / WORKSPACE
+    ================================================================ */
+
+    const accountMenu = $("accountMenu");
+    const profileSwitcher = $("profileSwitcher");
+
+    function initials(name) {
+        return String(name || "User")
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(part => part[0])
+            .join("")
+            .toUpperCase() || "U";
+    }
+
+    function renderWorkspaceMenu(data) {
+        const workspaces = Array.isArray(data.workspaces)
+            ? data.workspaces
+            : [];
+
+        $("workspaceList").innerHTML = workspaces.map(workspace => {
+            const active = Number(workspace.workspace_id) === Number(data.workspace.id);
+            return `
+                <button
+                    class="account-menu-link"
+                    type="button"
+                    data-workspace-id="${workspace.workspace_id}"
+                    style="${active ? "background:var(--surface-2,#F1F1EC)" : ""}"
+                >
+                    ${workspace.workspace_name}
+                    <span style="float:right;color:var(--muted,#73766A);font-size:8px">
+                        ${workspace.role}
+                    </span>
+                </button>
+            `;
+        }).join("");
+
+        document.querySelectorAll("[data-workspace-id]").forEach(button => {
+            button.addEventListener("click", async () => {
+                const id = button.dataset.workspaceId;
+                try {
+                    await api(`/api/auth/workspaces/${id}/switch`, {
+                        method: "POST",
+                        headers: {"X-CSRF-Token": getCsrfToken()}
+                    });
+                    window.location.reload();
+                } catch (error) {
+                    showToast(error.message || "Could not switch workspace.");
+                }
+            });
+        });
+    }
+
+    function getCsrfToken() {
+        const match = document.cookie.match(/(?:^|; )platremo_csrf=([^;]+)/);
+        return match ? decodeURIComponent(match[1]) : "";
+    }
+
+    async function loadIdentity() {
+        try {
+            const data = await fetch("/api/auth/me").then(async response => {
+                const payload = await response.json();
+                if (!response.ok) throw new Error(payload.error || "Authentication required.");
+                return payload;
+            });
+
+            $("profileName").textContent = data.user.name;
+            $("profileWorkspace").textContent =
+                `${data.workspace.name} · ${data.workspace.role}`;
+            $("profileAvatar").textContent = initials(data.user.name);
+            $("menuUserName").textContent = data.user.name;
+            $("menuUserEmail").textContent = data.user.email;
+            renderWorkspaceMenu(data);
+
+            $("settingsLink").onclick = () => {
+                window.location.href = "/settings";
+            };
+
+            $("logoutButton").onclick = async () => {
+                window.location.href = "/logout";
+            };
+        } catch (error) {
+            if (window.location.pathname !== "/login") {
+                window.location.href = "/login";
+            }
+        }
+    }
+
+    profileSwitcher.addEventListener("click", () => {
+        const open = accountMenu.classList.toggle("open");
+        profileSwitcher.setAttribute("aria-expanded", String(open));
+    });
+
+    document.addEventListener("click", event => {
+        if (!accountMenu.contains(event.target) && !profileSwitcher.contains(event.target)) {
+            accountMenu.classList.remove("open");
+            profileSwitcher.setAttribute("aria-expanded", "false");
+        }
+    });
+
+    loadIdentity();
 
     /* ================================================================
        API
