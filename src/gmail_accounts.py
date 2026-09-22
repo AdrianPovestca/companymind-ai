@@ -78,6 +78,52 @@ def init_gmail_accounts_db() -> None:
         conn.execute(
             "CREATE INDEX IF NOT EXISTS idx_gmail_accounts_default ON gmail_accounts(workspace_id, is_default)"
         )
+
+        # Repair legacy rows before enforcing the one-default invariant.
+        workspace_rows = conn.execute(
+            "SELECT DISTINCT workspace_id FROM gmail_accounts"
+        ).fetchall()
+        for workspace_row in workspace_rows:
+            workspace_id = workspace_row["workspace_id"]
+            connected_defaults = conn.execute(
+                """
+                SELECT id
+                FROM gmail_accounts
+                WHERE workspace_id = ? AND status = 'connected' AND is_default = 1
+                ORDER BY id ASC
+                """,
+                (workspace_id,),
+            ).fetchall()
+            chosen_id = connected_defaults[0]["id"] if connected_defaults else None
+            conn.execute(
+                "UPDATE gmail_accounts SET is_default = 0 WHERE workspace_id = ?",
+                (workspace_id,),
+            )
+            if chosen_id is None:
+                first_connected = conn.execute(
+                    """
+                    SELECT id
+                    FROM gmail_accounts
+                    WHERE workspace_id = ? AND status = 'connected'
+                    ORDER BY id ASC
+                    LIMIT 1
+                    """,
+                    (workspace_id,),
+                ).fetchone()
+                chosen_id = first_connected["id"] if first_connected else None
+            if chosen_id is not None:
+                conn.execute(
+                    "UPDATE gmail_accounts SET is_default = 1 WHERE id = ?",
+                    (chosen_id,),
+                )
+
+        conn.execute(
+            """
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_gmail_accounts_one_default
+            ON gmail_accounts(workspace_id)
+            WHERE is_default = 1
+            """
+        )
         conn.commit()
     finally:
         conn.close()
