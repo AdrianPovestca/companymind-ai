@@ -3278,7 +3278,13 @@ def ready():
 # START SCHEDULER
 # ============================================================
 
-start_campaign_scheduler()
+scheduler_enabled = os.environ.get(
+    "PLATREMO_SCHEDULER_ENABLED",
+    "true",
+).strip().lower() not in {"0", "false", "no", "off"}
+
+if scheduler_enabled:
+    start_campaign_scheduler()
 
 
 # ============================================================
