@@ -10,6 +10,8 @@ This module:
 Telegram notifications are handled separately by src.notifications.
 """
 
+import os
+
 from src.email_database import (
     get_connection,
     init_email_db,
