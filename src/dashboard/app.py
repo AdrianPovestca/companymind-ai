@@ -1676,17 +1676,24 @@ def approve_email(email_id):
 
     try:
 
+        auth = current_auth()
+        account_ids = _workspace_gmail_account_ids(auth["workspace_id"])
+        if not account_ids:
+            return jsonify({"ok": False, "error": "Email not found"}), 404
+
         init_email_db()
 
         conn = get_connection()
+        placeholders = ", ".join("?" for _ in account_ids)
 
         row = conn.execute(
-            """
+            f"""
             SELECT message_id
             FROM emails
             WHERE message_id = ?
+              AND account_id IN ({placeholders})
             """,
-            (email_id,),
+            (email_id, *account_ids),
         ).fetchone()
 
         if not row:
@@ -1751,17 +1758,24 @@ def reject_email(email_id):
 
     try:
 
+        auth = current_auth()
+        account_ids = _workspace_gmail_account_ids(auth["workspace_id"])
+        if not account_ids:
+            return jsonify({"ok": False, "error": "Email not found"}), 404
+
         init_email_db()
 
         conn = get_connection()
+        placeholders = ", ".join("?" for _ in account_ids)
 
         row = conn.execute(
-            """
+            f"""
             SELECT message_id
             FROM emails
             WHERE message_id = ?
+              AND account_id IN ({placeholders})
             """,
-            (email_id,),
+            (email_id, *account_ids),
         ).fetchone()
 
         if not row:
