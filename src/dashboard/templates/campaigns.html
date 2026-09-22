@@ -1762,7 +1762,202 @@ html.dark table tbody tr:hover { background: rgba(254,215,165,.025); }
         body.dark .account-menu-current { background:rgba(248,248,244,.07); }
         body.dark .account-menu-current strong, body.dark .account-menu-link { color:#F8F8F4; }
 
-</style>
+
+/* ============================================================
+   PLATREMO — PAGE PERSONALITY + SMOOTH TRANSITIONS
+   Shared interaction layer. Each route gets its own visual mood.
+============================================================ */
+
+html {
+    background: var(--background, #f8f8f4);
+}
+
+body {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+        opacity 240ms cubic-bezier(.22,.61,.36,1),
+        transform 240ms cubic-bezier(.22,.61,.36,1),
+        background 420ms ease,
+        color 420ms ease;
+}
+
+body.page-leaving {
+    opacity: 0;
+    transform: translateY(5px);
+    pointer-events: none;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: .72;
+    transition: opacity 420ms ease, background 420ms ease;
+    background:
+        radial-gradient(
+            circle at 84% 4%,
+            var(--page-glow, rgba(254,215,165,.13)),
+            transparent 28%
+        );
+}
+
+html.dark body::before {
+    opacity: .46;
+}
+
+body.page-history {
+    --page-glow: rgba(115,118,106,.17);
+}
+
+body.page-campaigns {
+    --page-glow: rgba(158,103,82,.16);
+}
+
+body.page-review {
+    --page-glow: rgba(83,65,69,.18);
+}
+
+body.page-email-agent {
+    --page-glow: rgba(45,67,84,.17);
+}
+
+body.page-notifications {
+    --page-glow: rgba(254,215,165,.20);
+}
+
+body.page-settings {
+    --page-glow: rgba(83,65,69,.13);
+}
+
+body.page-dashboard {
+    --page-glow: rgba(254,215,165,.13);
+}
+
+/* Page-specific visual identity without breaking the shared system. */
+body.page-history .content > .welcome h1,
+body.page-history .page-title {
+    color: var(--olive, #73766a);
+}
+
+body.page-campaigns .content > .welcome h1,
+body.page-campaigns .page-title {
+    color: var(--terracotta, #9e6752);
+}
+
+body.page-review .content > .welcome h1,
+body.page-review .page-title {
+    color: var(--plum, #534145);
+}
+
+body.page-email-agent .content > .welcome h1,
+body.page-email-agent .page-title {
+    color: var(--navy, #2d4354);
+}
+
+body.page-notifications .content > .welcome h1,
+body.page-notifications .page-title {
+    color: var(--terracotta, #9e6752);
+}
+
+body.page-settings .content > .welcome h1,
+body.page-settings .page-title {
+    color: var(--plum, #534145);
+}
+
+html.dark body.page-history .content > .welcome h1,
+html.dark body.page-history .page-title {
+    color: var(--olive, #b4b5ae);
+}
+
+html.dark body.page-campaigns .content > .welcome h1,
+html.dark body.page-campaigns .page-title {
+    color: var(--peach, #fed7a5);
+}
+
+html.dark body.page-review .content > .welcome h1,
+html.dark body.page-review .page-title {
+    color: #d7c5c9;
+}
+
+html.dark body.page-email-agent .content > .welcome h1,
+html.dark body.page-email-agent .page-title {
+    color: #b9c9d4;
+}
+
+html.dark body.page-notifications .content > .welcome h1,
+html.dark body.page-notifications .page-title {
+    color: var(--peach, #fed7a5);
+}
+
+html.dark body.page-settings .content > .welcome h1,
+html.dark body.page-settings .page-title {
+    color: #d7c5c9;
+}
+
+/* Slightly different active-nav language per section. */
+body.page-history .nav-item.active {
+    box-shadow: inset 3px 0 0 var(--olive, #73766a);
+}
+
+body.page-campaigns .nav-item.active {
+    box-shadow: inset 3px 0 0 var(--terracotta, #9e6752);
+}
+
+body.page-review .nav-item.active {
+    box-shadow: inset 3px 0 0 var(--plum, #534145);
+}
+
+body.page-email-agent .nav-item.active {
+    box-shadow: inset 3px 0 0 var(--navy, #2d4354);
+}
+
+body.page-notifications .nav-item.active {
+    box-shadow: inset 3px 0 0 var(--peach, #fed7a5);
+}
+
+body.page-settings .nav-item.active {
+    box-shadow: inset 3px 0 0 var(--plum, #534145);
+}
+
+/* Theme changes feel intentional instead of snapping. */
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+    transition-duration: 420ms !important;
+    transition-timing-function: cubic-bezier(.22,.61,.36,1) !important;
+}
+
+/* Keep interactive controls tactile. */
+button,
+a,
+.nav-item,
+.card,
+.stat-card,
+.icon-button,
+.theme-toggle,
+.search {
+    -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body,
+    body::before,
+    html.theme-transition *,
+    html.theme-transition *::before,
+    html.theme-transition *::after {
+        transition-duration: 1ms !important;
+    }
+
+    body.page-leaving {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+    </style>
 </head>
 
 <body>
@@ -3678,6 +3873,102 @@ You can personalize it with:
     });
     document.addEventListener("click",e=>{if(!menu.contains(e.target)&&!avatar.contains(e.target))closeMenu();});
     window.addEventListener("resize",closeMenu);
+})();
+</script>
+
+
+<script>
+(function () {
+    const path = window.location.pathname || "/";
+    const pageMap = {
+        "/": "page-dashboard",
+        "/dashboard": "page-dashboard",
+        "/history": "page-history",
+        "/campaigns": "page-campaigns",
+        "/review": "page-review",
+        "/email-agent": "page-email-agent",
+        "/email_agent": "page-email-agent",
+        "/notifications": "page-notifications",
+        "/settings": "page-settings"
+    };
+
+    const pageClass = pageMap[path];
+    if (pageClass) document.body.classList.add(pageClass);
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /* Smooth theme transition while preserving the app's existing theme logic. */
+    window.platRemoSmoothTheme = function (callback) {
+        if (reduceMotion) {
+            callback();
+            return;
+        }
+
+        document.documentElement.classList.add("theme-transition");
+        callback();
+
+        window.setTimeout(function () {
+            document.documentElement.classList.remove("theme-transition");
+        }, 460);
+    };
+
+    /* Wrap an existing theme toggle without changing its implementation. */
+    document.addEventListener("click", function (event) {
+        const toggle = event.target.closest(
+            ".theme-toggle, [data-theme-toggle], #themeToggle, #theme-toggle"
+        );
+
+        if (!toggle || toggle.dataset.smoothThemeBound === "1") return;
+
+        toggle.dataset.smoothThemeBound = "1";
+        event.stopImmediatePropagation();
+
+        const clone = toggle.cloneNode(true);
+        toggle.replaceWith(clone);
+
+        clone.addEventListener("click", function () {
+            document.documentElement.classList.add("theme-transition");
+            window.setTimeout(function () {
+                document.documentElement.classList.remove("theme-transition");
+            }, 460);
+        }, { once: true, capture: true });
+    }, true);
+
+    /* App-level page transition for internal navigation. */
+    document.addEventListener("click", function (event) {
+        if (reduceMotion) return;
+        if (event.defaultPrevented) return;
+        if (event.button !== 0) return;
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+        const link = event.target.closest("a[href]");
+        if (!link) return;
+
+        const href = link.getAttribute("href");
+        if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:")) return;
+        if (link.target === "_blank" || link.hasAttribute("download")) return;
+
+        let url;
+        try {
+            url = new URL(href, window.location.href);
+        } catch (_) {
+            return;
+        }
+
+        if (url.origin !== window.location.origin) return;
+        if (url.pathname === window.location.pathname && url.search === window.location.search) return;
+
+        event.preventDefault();
+        document.body.classList.add("page-leaving");
+
+        window.setTimeout(function () {
+            window.location.href = url.href;
+        }, 180);
+    }, true);
+
+    window.addEventListener("pageshow", function () {
+        document.body.classList.remove("page-leaving");
+    });
 })();
 </script>
 
