@@ -34,6 +34,7 @@ from src.app_notifications import (
     mark_all_notifications_read,
     mark_notification_read,
 )
+from src.settings_store import get_settings, init_settings_db, save_settings
 
 
 # ============================================================
@@ -132,6 +133,13 @@ def initialize_databases():
     except Exception:
         app.logger.exception(
             "Notification database initialization failed."
+        )
+
+    try:
+        init_settings_db()
+    except Exception:
+        app.logger.exception(
+            "Settings database initialization failed."
         )
 
 
@@ -463,6 +471,33 @@ def read_all_notifications():
         return jsonify({"ok": True, "marked_read": count})
     except Exception as exc:
         app.logger.exception("Mark all notifications read failed.")
+        return jsonify({"ok": False, "error": str(exc)}), 500
+
+
+# ============================================================
+# SETTINGS API
+# ============================================================
+
+@app.route("/api/settings", methods=["GET"])
+def api_get_settings():
+    try:
+        return jsonify({"ok": True, "settings": get_settings()})
+    except Exception as exc:
+        app.logger.exception("Get settings failed.")
+        return jsonify({"ok": False, "error": str(exc), "settings": {}}), 500
+
+
+@app.route("/api/settings", methods=["POST"])
+def api_save_settings():
+    try:
+        data = request.get_json(silent=True) or {}
+        settings = data.get("settings", data)
+        if not isinstance(settings, dict):
+            return jsonify({"ok": False, "error": "Settings must be an object."}), 400
+        saved = save_settings(settings)
+        return jsonify({"ok": True, "settings": saved})
+    except Exception as exc:
+        app.logger.exception("Save settings failed.")
         return jsonify({"ok": False, "error": str(exc)}), 500
 
 
