@@ -417,7 +417,10 @@ const KEY="platremo-settings";
 const settings=JSON.parse(localStorage.getItem(KEY)||"{}");
 const toast=document.getElementById("toast");
 function showToast(message){toast.textContent=message;toast.classList.add("show");clearTimeout(window.__toast);window.__toast=setTimeout(()=>toast.classList.remove("show"),1900)}
-function save(){localStorage.setItem(KEY,JSON.stringify(settings))}
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(settings));
+ fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({settings})}).catch(()=>{});
+}
 function applyTheme(value){
  const dark=value==="dark"||(value==="system"&&!window.matchMedia("(prefers-color-scheme:light)").matches);
  document.documentElement.style.setProperty("--bg",dark?"#20212B":"#F8F8F4");
@@ -452,6 +455,30 @@ theme.onchange=()=>{settings.theme=theme.value;save();applyTheme(theme.value);sh
 document.getElementById("themeBtn").onclick=()=>{theme.value=theme.value==="dark"?"light":"dark";settings.theme=theme.value;save();applyTheme(theme.value)};
 document.getElementById("resetPrefs").onclick=()=>{if(confirm("Reset local PlatRemo preferences?")){localStorage.removeItem(KEY);location.reload()}};
 document.getElementById("deleteWorkspace").onclick=()=>showToast("Workspace deletion is not enabled yet");
+async function loadRemoteSettings(){
+ try{
+  const response=await fetch("/api/settings",{cache:"no-store"});
+  if(!response.ok)return;
+  const data=await response.json();
+  if(!data.ok||!data.settings)return;
+  Object.assign(settings,data.settings);
+  localStorage.setItem(KEY,JSON.stringify(settings));
+
+  if(settings.displayName)displayName.value=settings.displayName;
+  if(settings.workspaceName)workspaceName.value=settings.workspaceName;
+  if(settings.timezone)timezone.value=settings.timezone;
+  if(settings.dateFormat)dateFormat.value=settings.dateFormat;
+  if(settings.campaignSpeed)campaignSpeed.value=settings.campaignSpeed;
+  if(settings.theme){theme.value=settings.theme;applyTheme(theme.value);}
+
+  document.querySelectorAll(".toggle").forEach(toggle=>{
+   const key=toggle.dataset.key;
+   if(settings[key]!==undefined)toggle.classList.toggle("on",!!settings[key]);
+  });
+ }catch(_){}
+}
+loadRemoteSettings();
+
 const hash=location.hash.slice(1);if(hash&&document.querySelector('.settings-tab[data-target="'+hash+'"]'))document.querySelector('.settings-tab[data-target="'+hash+'"]').click();
 </script>
 
