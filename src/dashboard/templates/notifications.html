@@ -3215,393 +3215,93 @@ a,
 
     async function loadNotifications() {
 
-        const list =
-            document.getElementById(
-                "notificationList"
-            );
+        const list = document.getElementById("notificationList");
 
         try {
+            const responses = await Promise.all([
+                fetch("/api/notifications?limit=50", { cache: "no-store" }),
+                fetch("/api/pending-emails", { cache: "no-store" })
+            ]);
 
-            const response =
-                await fetch(
-                    "/api/pending-emails",
-                    {
-                        cache: "no-store"
-                    }
-                );
+            if (!responses[0].ok || !responses[1].ok) throw new Error("Could not load notifications.");
 
-            if (!response.ok) {
-                throw new Error();
-            }
+            const eventsData = await responses[0].json();
+            const emailsData = await responses[1].json();
+            const events = Array.isArray(eventsData.notifications) ? eventsData.notifications : [];
+            const emails = Array.isArray(emailsData.emails) ? emailsData.emails : [];
 
-            const data =
-                await response.json();
+            const urgentEmails = emails.filter(email => {
+                const urgency = String(email.decision_urgency || "").toLowerCase();
+                return Boolean(email.requires_human) || urgency === "high" || urgency === "urgent";
+            });
 
-            const emails =
-                Array.isArray(data.emails)
-                    ? data.emails
-                    : [];
+            const items = events.map(event => ({
+                id: event.id,
+                type: event.event_type || "system",
+                title: event.title || "PlatRemo update",
+                message: event.message || "",
+                time: event.created_at,
+                unread: !event.read_at
+            }));
 
-            const important =
-                emails.filter(email => {
-
-                    const urgency =
-                        String(
-                            email.decision_urgency || ""
-                        ).toLowerCase();
-
-                    const human =
-                        Boolean(
-                            email.requires_human
-                        );
-
-                    return (
-                        human ||
-                        urgency === "high" ||
-                        urgency === "urgent"
-                    );
-
+            urgentEmails.forEach(email => {
+                const urgency = String(email.decision_urgency || "").toLowerCase();
+                const urgent = urgency === "high" || urgency === "urgent";
+                items.push({
+                    id: "",
+                    type: urgent ? "urgent_email" : "human_review",
+                    title: urgent ? "Urgent email detected" : "Human review required",
+                    message: (email.sender || "Unknown sender") + " · " + (email.subject || "No subject") +
+                        (email.decision_reason ? " — " + email.decision_reason : ""),
+                    time: email.timestamp || email.created_at,
+                    unread: true
                 });
+            });
 
-            if (!important.length) {
+            items.sort((a, b) => new Date(b.time || 0).getTime() - new Date(a.time || 0).getTime());
 
-                list.innerHTML = `
-                    <div class="empty-state">
-                        No important notifications right now.<br>
-                        Your notification center is clear.
-                    </div>
-                `;
+            const iconFor = type => {
+                if (type === "campaign_scheduled") return "◷";
+                if (type === "campaign_started") return "➜";
+                if (type === "campaign_completed") return "✓";
+                if (type === "campaign_failed") return "!";
+                if (type === "urgent_email") return "!";
+                if (type === "human_review") return "⌁";
+                return "•";
+            };
 
-                return;
-            }
-
-            list.innerHTML =
-                important
-                    .slice(0, 8)
-                    .map(email => {
-
-                        const urgent =
-                            String(
-                                email.decision_urgency || ""
-                            ).toLowerCase() === "high" ||
-                            String(
-                                email.decision_urgency || ""
-                            ).toLowerCase() === "urgent";
-
-                        const title =
-                            urgent
-                                ? "Urgent email detected"
-                                : "Human review required";
-
-                        const sender =
-                            email.sender ||
-                            "Unknown sender";
-
-                        const subject =
-                            email.subject ||
-                            "No subject";
-
-                        const message =
-                            email.decision_reason ||
-                            "The agent flagged this message for attention.";
-
-                        return `
-                            <div
-                                class="notification-item"
-                                data-search="
-                                    ${escapeHtml(sender)}
-                                    ${escapeHtml(subject)}
-                                    ${escapeHtml(message)}
-                                "
-                            >
-
-                                <div class="
-                                    notification-marker
-                                    ${urgent ? "urgent" : ""}
-                                ">
-
-                                    <svg
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                    >
-                                        ${
-                                            urgent
-                                                ? `
-                                                    <path
-                                                        d="M12 3 21 20H3L12 3Z"
-                                                        stroke="currentColor"
-                                                        stroke-width="1.7"
-                                                        stroke-linejoin="round"
-                                                    />
-                                                    <path
-                                                        d="M12 9v5"
-                                                        stroke="currentColor"
-                                                        stroke-width="1.7"
-                                                        stroke-linecap="round"
-                                                    />
-                                                `
-                                                : `
-                                                    <path
-                                                        d="m5 12 4 4L19 6"
-                                                        stroke="currentColor"
-                                                        stroke-width="1.8"
-                                                        stroke-linecap="round"
-                                                        stroke-linejoin="round"
-                                                    />
-                                                `
-                                        }
-                                    </svg>
-
-                                </div>
-
-
-                                <div class="notification-copy">
-
-                                    <div class="notification-title">
-                                        ${escapeHtml(title)}
-                                    </div>
-
-                                    <div class="notification-message">
-                                        <strong>
-                                            ${escapeHtml(sender)}
-                                        </strong>
-                                        ·
-                                        ${escapeHtml(subject)}
-                                        <br>
-                                        ${escapeHtml(message)}
-                                    </div>
-
-                                </div>
-
-
-                                <div class="notification-time">
-                                    ${escapeHtml(
-                                        formatTime(
-                                            email.timestamp ||
-                                            email.created_at
-                                        )
-                                    )}
-                                </div>
-
-                            </div>
-                        `;
-                    })
-                    .join("");
-
-        } catch (error) {
-
-            list.innerHTML = `
-                <div class="empty-state">
-                    Notifications will appear here when
-                    the agent flags an important message.
-                </div>
-            `;
-        }
-    }
-
-
-    /* ================================================================
-       SYSTEM STATUS
-    ================================================================ */
-
-    async function loadStatus() {
-
-        const status =
-            document.getElementById(
-                "systemStatus"
-            );
-
-        const dot =
-            document.getElementById(
-                "systemStatusDot"
-            );
-
-        try {
-
-            const response =
-                await fetch(
-                    "/api/agent/status",
-                    {
-                        cache: "no-store"
-                    }
-                );
-
-            if (!response.ok) {
-                throw new Error();
-            }
-
-            const data =
-                await response.json();
-
-            const running =
-                Boolean(
-                    data.running ??
-                    data.active ??
-                    data.is_running
-                );
-
-            if (running) {
-
-                status.textContent =
-                    "Active";
-
-                dot.classList.add("active");
-
+            if (!items.length) {
+                list.innerHTML = '<div class="empty-state">No new notifications right now.<br>PlatRemo will keep this space updated.</div>';
             } else {
-
-                status.textContent =
-                    "Standby";
-
-                dot.classList.remove("active");
+                list.innerHTML = items.slice(0, 30).map(item => {
+                    const unreadDot = item.unread ? '<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-left:6px;vertical-align:middle"></span>' : "";
+                    const urgentClass = item.type === "urgent_email" || item.type === "campaign_failed" ? "urgent" : "";
+                    return '<div class="notification-item ' + (item.unread ? "is-unread" : "") + '" data-notification-id="' + escapeHtml(item.id) + '" data-search="' + escapeHtml(item.title + " " + item.message) + '">' +
+                        '<div class="notification-marker ' + urgentClass + '"><span style="font-size:13px;font-weight:800">' + iconFor(item.type) + '</span></div>' +
+                        '<div class="notification-copy"><div class="notification-title">' + escapeHtml(item.title) + unreadDot + '</div>' +
+                        '<div class="notification-message">' + escapeHtml(item.message) + '</div></div>' +
+                        '<div class="notification-time">' + escapeHtml(formatTime(item.time)) + '</div></div>';
+                }).join("");
             }
+
+            document.getElementById("notificationBadge").textContent =
+                Number(eventsData.unread_count || 0) + urgentEmails.length;
+
+            list.querySelectorAll("[data-notification-id]").forEach(item => {
+                item.addEventListener("click", async () => {
+                    const id = item.dataset.notificationId;
+                    if (!id) return;
+                    try {
+                        await fetch("/api/notifications/" + encodeURIComponent(id) + "/read", { method: "POST" });
+                        await loadNotifications();
+                    } catch (_) {}
+                });
+            });
 
         } catch (error) {
-
-            status.textContent =
-                "Standby";
-
-            dot.classList.remove("active");
+            list.innerHTML = '<div class="empty-state">Notifications are temporarily unavailable.</div>';
         }
     }
-
-
-    /* ================================================================
-       CHANNEL TOGGLES
-    ================================================================ */
-
-    document
-        .querySelectorAll(".channel-toggle")
-        .forEach(toggle => {
-
-            toggle.addEventListener(
-                "click",
-                () => {
-
-                    toggle.classList.toggle(
-                        "active"
-                    );
-
-                    const channel =
-                        toggle.dataset.channel;
-
-                    const enabled =
-                        toggle.classList.contains(
-                            "active"
-                        );
-
-                    localStorage.setItem(
-                        `platremo-notification-${channel}`,
-                        enabled
-                            ? "enabled"
-                            : "disabled"
-                    );
-
-                    showToast(
-                        `${channel.charAt(0).toUpperCase() + channel.slice(1)}
-                        notifications ${enabled ? "enabled" : "disabled"}.`
-                    );
-                }
-            );
-
-        });
-
-
-    /* ================================================================
-       RESTORE CHANNEL STATES
-    ================================================================ */
-
-    document
-        .querySelectorAll(".channel-toggle")
-        .forEach(toggle => {
-
-            const channel =
-                toggle.dataset.channel;
-
-            const saved =
-                localStorage.getItem(
-                    `platremo-notification-${channel}`
-                );
-
-            if (saved === "enabled") {
-                toggle.classList.add("active");
-            }
-
-            if (saved === "disabled") {
-                toggle.classList.remove("active");
-            }
-        });
-
-
-    /* ================================================================
-       PREFERENCES
-    ================================================================ */
-
-    document
-        .querySelectorAll(".select")
-        .forEach(select => {
-
-            const saved =
-                localStorage.getItem(
-                    `platremo-${select.id}`
-                );
-
-            if (saved) {
-                select.value = saved;
-            }
-
-            select.addEventListener(
-                "change",
-                () => {
-
-                    localStorage.setItem(
-                        `platremo-${select.id}`,
-                        select.value
-                    );
-
-                    showToast(
-                        "Notification preference updated."
-                    );
-                }
-            );
-        });
-
-
-    /* ================================================================
-       SEARCH
-    ================================================================ */
-
-    document
-        .getElementById("searchInput")
-        .addEventListener(
-            "input",
-            event => {
-
-                const query =
-                    event.target.value
-                        .trim()
-                        .toLowerCase();
-
-                document
-                    .querySelectorAll(
-                        ".notification-item"
-                    )
-                    .forEach(item => {
-
-                        const content =
-                            (
-                                item.dataset.search ||
-                                ""
-                            ).toLowerCase();
-
-                        item.style.display =
-                            !query ||
-                            content.includes(query)
-                                ? ""
-                                : "none";
-                    });
-            }
-        );
-
 
     /* ================================================================
        REFRESH
@@ -3632,6 +3332,19 @@ a,
         "click",
         refreshPage
     );
+
+    const markAllButton = document.getElementById("markAllRead");
+    if (markAllButton) {
+        markAllButton.addEventListener("click", async () => {
+            try {
+                await fetch("/api/notifications/read-all", { method: "POST" });
+                showToast("All notifications marked as read.");
+                await loadNotifications();
+            } catch (_) {
+                showToast("Could not update notifications.");
+            }
+        });
+    }
 
 
     /* ================================================================
