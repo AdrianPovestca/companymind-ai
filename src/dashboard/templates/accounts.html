@@ -1,244 +1,69 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PlatRemo · Email Accounts</title>
-    <style>
-        :root{
-            --navy:#2D4354;
-            --sage:#73766A;
-            --cream:#FED7A5;
-            --terracotta:#9E6752;
-            --plum:#534145;
-            --dark:#20212B;
-            --surface:#F8F8F4;
-            --surface2:#F1F1EC;
-            --white:#FBFBF8;
-            --border:rgba(45,67,84,.10);
-            --borderStrong:rgba(45,67,84,.17);
-        }
-        *{box-sizing:border-box;margin:0;padding:0}
-        body{
-            min-height:100vh;
-            font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-            background:var(--surface);
-            color:var(--dark);
-        }
-        body.dark{
-            --surface:#20212B;
-            --surface2:#292A35;
-            --white:#292A35;
-            --border:rgba(248,248,244,.09);
-            --borderStrong:rgba(248,248,244,.15);
-            color:#F8F8F4;
-        }
-        button{font:inherit;border:0;cursor:pointer}
-        a{text-decoration:none;color:inherit}
-        .app{display:flex;min-height:100vh}
-        .sidebar{
-            width:246px;flex-shrink:0;padding:22px 16px;
-            border-right:1px solid var(--border);
-            background:var(--surface);display:flex;flex-direction:column;
-        }
-        .brand{display:flex;align-items:center;gap:11px;padding:4px 10px 26px}
-        .brand-mark{
-            width:34px;height:34px;border-radius:11px;background:var(--navy);
-            color:#fff;display:grid;place-items:center;font-weight:800
-        }
-        .brand-name{font-size:17px;font-weight:750}
-        .nav-label{
-            padding:0 11px;margin:4px 0 9px;color:var(--sage);
-            font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1.2px
-        }
-        .nav-item{
-            min-height:43px;padding:0 11px;border-radius:12px;
-            display:flex;align-items:center;gap:11px;color:var(--sage);
-            font-size:13px;font-weight:650;margin-bottom:3px;transition:.18s ease
-        }
-        .nav-item:hover{background:var(--surface2);color:var(--dark)}
-        body.dark .nav-item:hover{color:#F8F8F4}
-        .nav-item.active{background:rgba(45,67,84,.10);color:var(--navy)}
-        body.dark .nav-item.active{background:rgba(248,248,244,.09);color:#F8F8F4}
-        .nav-icon{width:18px;display:grid;place-items:center}
-        .nav-badge{margin-left:auto;min-width:21px;height:21px;padding:0 6px;border-radius:999px;background:rgba(158,103,82,.13);color:var(--terracotta);display:grid;place-items:center;font-size:10px}
-        .sidebar-spacer{flex:1}
-        .profile{padding:13px 10px 4px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px}
-        .avatar{width:33px;height:33px;border-radius:50%;background:var(--cream);color:var(--plum);display:grid;place-items:center;font-weight:800;font-size:11px}
-        .profile-name{font-size:12px;font-weight:750}.profile-role{font-size:10px;color:var(--sage);margin-top:2px}
-        .main{flex:1;min-width:0;padding:25px 34px 50px}
-        .topbar{height:44px;display:flex;justify-content:flex-end;align-items:center;margin-bottom:34px}
-        .icon-btn{width:38px;height:38px;border-radius:11px;background:var(--white);border:1px solid var(--border);color:var(--sage);display:grid;place-items:center}
-        .page-head{margin-bottom:28px}
-        .eyebrow{color:var(--terracotta);font-size:11px;font-weight:850;text-transform:uppercase;letter-spacing:1.4px;margin-bottom:8px}
-        h1{font-size:42px;line-height:1;letter-spacing:-1.8px;font-weight:780}
-        .subtitle{margin-top:11px;max-width:680px;color:var(--sage);font-size:13px;line-height:1.6}
-        .account-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-        .account-card{
-            background:var(--white);border:1px solid var(--border);border-radius:18px;
-            padding:20px;box-shadow:0 12px 35px rgba(32,33,43,.05);
-            min-height:205px;display:flex;flex-direction:column
-        }
-        .provider-top{display:flex;align-items:center;gap:11px}
-        .provider-icon{width:42px;height:42px;border-radius:13px;background:var(--surface2);display:grid;place-items:center;font-size:17px;font-weight:850}
-        .provider-name{font-size:15px;font-weight:780}
-        .provider-type{font-size:10px;color:var(--sage);margin-top:3px}
-        .account-status{margin-top:22px;padding:10px 11px;border-radius:11px;background:var(--surface2);font-size:10px;color:var(--sage);line-height:1.5}
-        .status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#73766A;margin-right:6px}
-        .status-dot.connected{background:#2D4354}
-        .card-actions{margin-top:auto;padding-top:16px}
-        .connect-btn{
-            width:100%;height:39px;border-radius:10px;background:var(--navy);color:#fff;font-size:10px;font-weight:800
-        }
-        .connect-btn.secondary{background:var(--surface2);color:var(--dark)}
-        body.dark .connect-btn.secondary{color:#F8F8F4}
-        .section{margin-top:25px;background:var(--white);border:1px solid var(--border);border-radius:18px;padding:20px}
-        .section-title{font-size:13px;font-weight:800;margin-bottom:6px}
-        .section-copy{font-size:10px;color:var(--sage);line-height:1.6}
-        .toast{
-            position:fixed;right:25px;bottom:25px;padding:12px 15px;border-radius:11px;
-            background:var(--dark);color:#fff;font-size:10px;font-weight:700;
-            opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s ease
-        }
-        .toast.show{opacity:1;transform:translateY(0)}
-        @media(max-width:900px){.sidebar{width:205px}.main{padding:22px}.account-grid{grid-template-columns:1fr}}
-        @media(max-width:650px){.sidebar{display:none}.main{padding:20px 16px}h1{font-size:34px}}
-    </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PlatRemo · Email Accounts</title>
+<style>
+:root{--navy:#2D4354;--sage:#73766A;--cream:#FED7A5;--terr:#9E6752;--plum:#534145;--dark:#20212B;--surface:#F8F8F4;--surface2:#F1F1EC;--white:#FBFBF8;--border:rgba(45,67,84,.10)}
+*{box-sizing:border-box;margin:0;padding:0}body{min-height:100vh;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--surface);color:var(--dark)}body.dark{--surface:#20212B;--surface2:#292A35;--white:#292A35;--border:rgba(248,248,244,.09);color:#F8F8F4}button{font:inherit;border:0;cursor:pointer}a{text-decoration:none;color:inherit}.app{display:flex;min-height:100vh}.sidebar{width:246px;flex-shrink:0;padding:22px 16px;border-right:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column}.brand{display:flex;align-items:center;gap:11px;padding:4px 10px 26px}.brand-mark{width:34px;height:34px;border-radius:11px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800}.brand-name{font-size:17px;font-weight:750}.nav-label{padding:0 11px;margin:4px 0 9px;color:var(--sage);font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1.2px}.nav-item{min-height:43px;padding:0 11px;border-radius:12px;display:flex;align-items:center;gap:11px;color:var(--sage);font-size:13px;font-weight:650;margin-bottom:3px}.nav-item:hover{background:var(--surface2)}.nav-item.active{background:rgba(45,67,84,.10);color:var(--navy)}body.dark .nav-item.active{background:rgba(248,248,244,.09);color:#F8F8F4}.nav-icon{width:18px;display:grid;place-items:center}.sidebar-spacer{flex:1}.profile{padding:13px 10px 4px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px}.avatar{width:33px;height:33px;border-radius:50%;background:var(--cream);color:var(--plum);display:grid;place-items:center;font-weight:800;font-size:11px}.profile-name{font-size:12px;font-weight:750}.profile-role{font-size:10px;color:var(--sage);margin-top:2px}.main{flex:1;min-width:0;padding:25px 34px 50px}.topbar{height:44px;display:flex;justify-content:flex-end;align-items:center;margin-bottom:34px}.icon-btn{width:38px;height:38px;border-radius:11px;background:var(--white);border:1px solid var(--border);color:var(--sage);display:grid;place-items:center}.page-head{margin-bottom:28px}.eyebrow{color:var(--terr);font-size:11px;font-weight:850;text-transform:uppercase;letter-spacing:1.4px;margin-bottom:8px}h1{font-size:42px;line-height:1;letter-spacing:-1.8px;font-weight:780}.subtitle{margin-top:11px;max-width:680px;color:var(--sage);font-size:13px;line-height:1.6}.account-list{display:grid;gap:12px}.account-card{background:var(--white);border:1px solid var(--border);border-radius:17px;padding:18px 20px;display:flex;align-items:center;gap:15px}.account-icon{width:43px;height:43px;border-radius:13px;background:var(--surface2);display:grid;place-items:center;font-weight:850}.account-copy{flex:1;min-width:0}.account-email{font-size:14px;font-weight:780}.account-meta{font-size:10px;color:var(--sage);margin-top:4px}.badge{display:inline-flex;padding:5px 8px;border-radius:999px;background:rgba(45,67,84,.10);color:var(--navy);font-size:8px;font-weight:850;letter-spacing:.8px;text-transform:uppercase;margin-left:7px}.actions{display:flex;gap:7px}.btn{height:36px;padding:0 12px;border-radius:9px;background:var(--surface2);color:inherit;font-size:10px;font-weight:750;border:1px solid var(--border)}.btn.primary{background:var(--navy);color:#fff;border-color:transparent}.btn.danger{color:var(--terr)}.connect-card{margin-top:16px;background:var(--white);border:1px solid var(--border);border-radius:17px;padding:20px;display:flex;align-items:center;justify-content:space-between;gap:18px}.connect-title{font-size:12px;font-weight:800}.connect-copy{font-size:10px;color:var(--sage);margin-top:5px;line-height:1.5}.notice{margin-top:16px;padding:13px 15px;border:1px solid var(--border);border-radius:12px;color:var(--sage);font-size:10px;line-height:1.5}.toast{position:fixed;right:25px;bottom:25px;padding:12px 15px;border-radius:11px;background:var(--dark);color:#fff;font-size:10px;font-weight:700;opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translateY(0)}@media(max-width:700px){.sidebar{display:none}.main{padding:20px 16px}.account-card,.connect-card{align-items:flex-start;flex-direction:column}.actions{width:100%}.actions .btn{flex:1}h1{font-size:34px}}
+</style>
 </head>
 <body>
 <div class="app">
-    <aside class="sidebar">
-        <a href="/dashboard" class="brand">
-            <div class="brand-mark">P</div>
-            <div class="brand-name">PlatRemo</div>
-        </a>
-
-        <div class="nav-label">Workspace</div>
-        <a href="/dashboard" class="nav-item"><span class="nav-icon">⌂</span><span>Overview</span></a>
-        <a href="/history" class="nav-item"><span class="nav-icon">◷</span><span>History</span></a>
-        <a href="/campaigns" class="nav-item"><span class="nav-icon">✦</span><span>Campaigns</span></a>
-        <a href="/review" class="nav-item"><span class="nav-icon">✓</span><span>Human Review</span></a>
-        <a href="/accounts" class="nav-item active"><span class="nav-icon">◎</span><span>Email Accounts</span></a>
-
-        <div style="margin-top:25px" class="nav-label">AI Agents</div>
-        <a href="/email-agent" class="nav-item"><span class="nav-icon">✉</span><span>Email Agent</span></a>
-        <a href="/notifications" class="nav-item"><span class="nav-icon">⌁</span><span>Notifications</span></a>
-
-        <div class="sidebar-spacer"></div>
-        <div class="profile">
-            <div class="avatar">A</div>
-            <div><div class="profile-name">Adrian</div><div class="profile-role">Workspace owner</div></div>
-        </div>
-    </aside>
-
-    <main class="main">
-        <div class="topbar">
-            <button class="icon-btn" id="themeToggle" title="Toggle theme">◐</button>
-        </div>
-
-        <section class="page-head">
-            <div class="eyebrow">Connections</div>
-            <h1>Email Accounts.</h1>
-            <p class="subtitle">
-                Connect the inboxes you want PlatRemo to monitor, reply from and use for campaigns.
-                Multiple accounts will live under the same workspace.
-            </p>
-        </section>
-
-        <section class="account-grid">
-            <article class="account-card">
-                <div class="provider-top">
-                    <div class="provider-icon">G</div>
-                    <div><div class="provider-name">Gmail</div><div class="provider-type">Google OAuth</div></div>
-                </div>
-                <div class="account-status" id="gmailStatus"><span class="status-dot"></span>Checking connection...</div>
-                <div class="card-actions">
-                    <button class="connect-btn" data-provider="gmail">Connect Gmail</button>
-                </div>
-            </article>
-
-            <article class="account-card">
-                <div class="provider-top">
-                    <div class="provider-icon">O</div>
-                    <div><div class="provider-name">Outlook</div><div class="provider-type">Microsoft Graph</div></div>
-                </div>
-                <div class="account-status"><span class="status-dot"></span>Ready for Microsoft OAuth connection.</div>
-                <div class="card-actions">
-                    <button class="connect-btn secondary" data-provider="outlook">Connect Outlook</button>
-                </div>
-            </article>
-
-            <article class="account-card">
-                <div class="provider-top">
-                    <div class="provider-icon">Y</div>
-                    <div><div class="provider-name">Yahoo</div><div class="provider-type">IMAP / SMTP</div></div>
-                </div>
-                <div class="account-status"><span class="status-dot"></span>Connect with a Yahoo app password.</div>
-                <div class="card-actions">
-                    <button class="connect-btn secondary" data-provider="yahoo">Connect Yahoo</button>
-                </div>
-            </article>
-        </section>
-
-        <section class="section">
-            <div class="section-title">How accounts will work</div>
-            <div class="section-copy">
-                Each connected mailbox will have its own credentials and provider. You will be able to choose the
-                sending account for campaigns and the mailbox used by the Email Agent, without mixing accounts.
-            </div>
-        </section>
-    </main>
-</div>
-
-<div class="toast" id="toast"></div>
-
+<aside class="sidebar">
+<a href="/dashboard" class="brand"><div class="brand-mark">P</div><div class="brand-name">PlatRemo</div></a>
+<div class="nav-label">Workspace</div>
+<a href="/dashboard" class="nav-item"><span class="nav-icon">⌂</span><span>Overview</span></a>
+<a href="/history" class="nav-item"><span class="nav-icon">◷</span><span>History</span></a>
+<a href="/campaigns" class="nav-item"><span class="nav-icon">✦</span><span>Campaigns</span></a>
+<a href="/review" class="nav-item"><span class="nav-icon">✓</span><span>Human Review</span></a>
+<a href="/accounts" class="nav-item active"><span class="nav-icon">◎</span><span>Email Accounts</span></a>
+<div style="margin-top:25px" class="nav-label">AI Agents</div>
+<a href="/email-agent" class="nav-item"><span class="nav-icon">✉</span><span>Email Agent</span></a>
+<a href="/notifications" class="nav-item"><span class="nav-icon">⌁</span><span>Notifications</span></a>
+<div class="sidebar-spacer"></div><div class="profile"><div class="avatar">A</div><div><div class="profile-name">Adrian</div><div class="profile-role">Workspace</div></div></div>
+</aside>
+<main class="main">
+<div class="topbar"><button class="icon-btn" id="themeToggle">◐</button></div>
+<section class="page-head"><div class="eyebrow">Connections</div><h1>Email Accounts.</h1><p class="subtitle">Connect multiple Gmail inboxes to the same workspace. Each account keeps its own OAuth credentials and can be selected as the default sending mailbox.</p></section>
+<div id="accountList" class="account-list"><div class="notice">Loading connected accounts…</div></div>
+<div class="connect-card"><div><div class="connect-title">Connect another Gmail account</div><div class="connect-copy">Google OAuth opens in a separate step. PlatRemo stores the OAuth token encrypted and never exposes it to the browser.</div></div><button class="btn primary" id="connectGmail">Connect Gmail</button></div>
+<div class="notice">The existing Gmail environment token remains supported as a fallback. Once an account is connected here, the workspace account registry becomes the source for multi-account operations.</div>
+</main></div><div class="toast" id="toast"></div>
 <script>
-    function showToast(message){
-        const toast=document.getElementById("toast");
-        toast.textContent=message;
-        toast.classList.add("show");
-        clearTimeout(window.__toast);
-        window.__toast=setTimeout(()=>toast.classList.remove("show"),2800);
-    }
-
-    async function loadAccounts(){
-        try{
-            const response=await fetch("/api/accounts");
-            const data=await response.json();
-            const gmail=document.getElementById("gmailStatus");
-
-            if(data.gmail && data.gmail.connected){
-                gmail.innerHTML='<span class="status-dot connected"></span>Gmail is connected and available to the agent.';
-            }else{
-                gmail.innerHTML='<span class="status-dot"></span>No Gmail account connected yet.';
-            }
-        }catch(error){
-            document.getElementById("gmailStatus").innerHTML='<span class="status-dot"></span>Connection status unavailable.';
-        }
-    }
-
-    document.querySelectorAll("[data-provider]").forEach(button=>{
-        button.addEventListener("click",()=>{
-            const provider=button.dataset.provider;
-            showToast(
-                provider==="gmail"
-                    ? "Gmail multi-account OAuth is the next connection step."
-                    : provider==="outlook"
-                        ? "Outlook OAuth connection is next."
-                        : "Yahoo app-password connection is next."
-            );
-        });
-    });
-
-    const savedTheme=localStorage.getItem("platremo-theme");
-    if(savedTheme==="dark") document.body.classList.add("dark");
-
-    document.getElementById("themeToggle").addEventListener("click",()=>{
-        document.body.classList.toggle("dark");
-        localStorage.setItem("platremo-theme",document.body.classList.contains("dark")?"dark":"light");
-    });
-
-    loadAccounts();
+function showToast(message){const t=document.getElementById("toast");t.textContent=message;t.classList.add("show");clearTimeout(window.__toast);window.__toast=setTimeout(()=>t.classList.remove("show"),2800)}
+function csrf(){const m=document.cookie.match(/(?:^|; )platremo_csrf=([^;]+)/);return m?decodeURIComponent(m[1]):""}
+async function loadAccounts(){
+ const box=document.getElementById("accountList");
+ try{
+  const res=await fetch("/api/accounts",{cache:"no-store"}); const data=await res.json();
+  if(!res.ok||!data.ok) throw new Error(data.error||"Could not load accounts.");
+  const accounts=(data.gmail&&data.gmail.accounts)||[];
+  if(!accounts.length){
+   box.innerHTML='<div class="notice">No Gmail account is registered for this workspace yet.</div>'; return;
+  }
+  box.innerHTML=accounts.map(a=>`
+   <article class="account-card">
+    <div class="account-icon">G</div>
+    <div class="account-copy"><div class="account-email">${escapeHtml(a.email)} ${a.is_default?'<span class="badge">Default</span>':''}</div><div class="account-meta">Gmail · ${a.status} · added ${formatDate(a.created_at)}</div></div>
+    <div class="actions">
+     ${a.is_default?'':'<button class="btn set-default" data-id="'+a.id+'">Set default</button>'}
+     <button class="btn danger remove-account" data-id="${a.id}">Remove</button>
+    </div>
+   </article>`).join("");
+  box.querySelectorAll(".set-default").forEach(b=>b.onclick=async()=>mutate("/api/accounts/gmail/"+b.dataset.id+"/default","POST"));
+  box.querySelectorAll(".remove-account").forEach(b=>b.onclick=async()=>{if(confirm("Remove this Gmail account from the workspace?")) await mutate("/api/accounts/gmail/"+b.dataset.id,"DELETE")});
+ }catch(e){box.innerHTML='<div class="notice">Could not load accounts: '+escapeHtml(e.message)+'</div>'}
+}
+async function mutate(url,method){
+ try{const res=await fetch(url,{method,headers:{"X-CSRF-Token":csrf()}});const data=await res.json();if(!res.ok||!data.ok)throw new Error(data.error||"Request failed");showToast("Account settings updated.");loadAccounts()}catch(e){showToast(e.message)}
+}
+function escapeHtml(v){return String(v||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+function formatDate(v){if(!v)return "recently";const d=new Date(v);return isNaN(d)?"recently":d.toLocaleDateString()}
+document.getElementById("connectGmail").onclick=()=>location.href="/api/accounts/gmail/connect";
+const saved=localStorage.getItem("platremo-theme");if(saved==="dark")document.body.classList.add("dark");
+document.getElementById("themeToggle").onclick=()=>{document.body.classList.toggle("dark");localStorage.setItem("platremo-theme",document.body.classList.contains("dark")?"dark":"light")};
+const params=new URLSearchParams(location.search);if(params.get("connected")==="1")showToast("Gmail account connected.");
+loadAccounts();
 </script>
-</body>
-</html>
+</body></html>
