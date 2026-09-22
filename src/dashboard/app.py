@@ -772,7 +772,7 @@ commands = [
 ]
 
 
-def _run_command(command):
+def _run_command(command, workspace_id=None, account_id=None):
     """
     Run one pipeline command.
     """
@@ -787,12 +787,19 @@ def _run_command(command):
         GMAIL_TOKEN_PATH
     )
 
-    workspace_id = os.environ.get("PLATREMO_WORKSPACE_ID", "").strip()
-    if workspace_id.isdigit():
-        env["PLATREMO_WORKSPACE_ID"] = workspace_id
-        default_account = get_default_gmail_account(int(workspace_id))
-        if default_account:
-            env["PLATREMO_GMAIL_ACCOUNT_ID"] = str(default_account["id"])
+    selected_workspace_id = (
+        str(workspace_id).strip()
+        if workspace_id is not None
+        else os.environ.get("PLATREMO_WORKSPACE_ID", "").strip()
+    )
+    if selected_workspace_id.isdigit():
+        env["PLATREMO_WORKSPACE_ID"] = selected_workspace_id
+        if account_id is not None:
+            env["PLATREMO_GMAIL_ACCOUNT_ID"] = str(account_id)
+        else:
+            default_account = get_default_gmail_account(int(selected_workspace_id))
+            if default_account:
+                env["PLATREMO_GMAIL_ACCOUNT_ID"] = str(default_account["id"])
 
     env["PYTHONPATH"] = str(BASE_DIR)
 
@@ -823,7 +830,7 @@ def _run_command(command):
         return 1, str(exc)
 
 
-def _pipeline():
+def _pipeline(workspace_id, account_id):
     """
     Run the complete email automation pipeline.
     """
@@ -845,7 +852,9 @@ def _pipeline():
             )
 
             return_code, output = _run_command(
-                command
+                command,
+                workspace_id=workspace_id,
+                account_id=account_id,
             )
 
             agent_state["last_output"] = output
@@ -1245,30 +1254,19 @@ def start_agent():
             }
         )
 
-    credentials_ok, token_ok = credentials_available()
-
-    if not credentials_ok:
+    auth = current_auth()
+    default_account = get_default_gmail_account(auth["workspace_id"])
+    if not default_account:
         return jsonify(
             {
                 "ok": False,
-                "error": (
-                    "Gmail credentials are not available."
-                ),
-            }
-        ), 400
-
-    if not token_ok:
-        return jsonify(
-            {
-                "ok": False,
-                "error": (
-                    "Gmail token is not available."
-                ),
+                "error": "Connect a Gmail account in Email Accounts before starting the agent.",
             }
         ), 400
 
     thread = threading.Thread(
         target=_pipeline,
+        args=(auth["workspace_id"], default_account["id"]),
         daemon=True,
     )
 
