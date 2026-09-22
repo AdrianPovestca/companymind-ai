@@ -549,6 +549,37 @@ def save_decision_metadata(
         conn.close()
 
 
+def get_decision_metadata(
+    message_id: str,
+    account_id: Optional[int] = None,
+) -> Optional[Dict[str, Any]]:
+    """Return decision metadata for a workspace-scoped email."""
+    init_email_db()
+    conn = get_connection()
+    try:
+        row = conn.execute(
+            """
+            SELECT
+                decision_action,
+                decision_reason,
+                decision_intent,
+                decision_urgency,
+                requires_human,
+                human_review_status,
+                human_review_note,
+                reviewed_at
+            FROM emails
+            WHERE message_id = ?
+              AND (? IS NULL OR account_id = ?)
+            LIMIT 1
+            """,
+            (message_id, account_id, account_id),
+        ).fetchone()
+        return dict(row) if row else None
+    finally:
+        conn.close()
+
+
 # ================================================================
 # HUMAN REVIEW
 # ================================================================
@@ -635,6 +666,20 @@ def get_human_review_queue(
 
     finally:
         conn.close()
+
+
+def review_email(
+    message_id: str,
+    review_status: str,
+    note: Optional[str] = None,
+    account_id: Optional[int] = None,
+) -> None:
+    """Compatibility wrapper for resolving human review."""
+    update_human_review(
+        message_id=message_id,
+        status=review_status,
+        note=note,
+    )
 
 
 # ================================================================
