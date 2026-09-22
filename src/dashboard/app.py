@@ -1093,6 +1093,8 @@ def gmail_oauth_callback():
         return "Invalid OAuth state.", 400
     if not workspace_id or not oauth_user_id:
         return "Gmail OAuth session expired. Please start the connection again.", 400
+    if int(workspace_id) != int(auth["workspace_id"]) or int(oauth_user_id) != int(auth["user_id"]):
+        return "Gmail OAuth session no longer matches the active workspace. Please start the connection again.", 403
 
     # OAuth state is single-use. Consume it before exchanging the code so a
     # replayed callback cannot create/update the Gmail connection twice.
