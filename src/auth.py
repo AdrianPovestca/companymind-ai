@@ -455,6 +455,220 @@ def has_permission(role, permission):
     return permission in ROLE_PERMISSIONS.get(role, set())
 
 
+def list_workspace_members(workspace_id):
+    conn = _connect()
+    rows = conn.execute(
+        """
+        SELECT
+            u.id AS user_id,
+            u.email,
+            u.name,
+            u.is_active,
+            wm.role,
+            wm.created_at AS joined_at
+        FROM workspace_memberships wm
+        JOIN users u ON u.id = wm.user_id
+        WHERE wm.workspace_id = ?
+        ORDER BY
+            CASE wm.role
+                WHEN 'owner' THEN 0
+                WHEN 'admin' THEN 1
+                WHEN 'manager' THEN 2
+                ELSE 3
+            END,
+            u.name COLLATE NOCASE
+        """,
+        (workspace_id,),
+    ).fetchall()
+    conn.close()
+    return [dict(row) for row in rows]
+
+
+def get_membership(workspace_id, user_id):
+    conn = _connect()
+    row = conn.execute(
+        """
+        SELECT workspace_id, user_id, role, created_at
+        FROM workspace_memberships
+        WHERE workspace_id = ? AND user_id = ?
+        """,
+        (workspace_id, user_id),
+    ).fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
+def create_workspace(workspace_name, owner_user_id):
+    name = str(workspace_name or "").strip()
+    if not name:
+        raise ValueError("Workspace name is required.")
+
+    base = "".join(
+        char.lower() if char.isalnum() else "-"
+        for char in name
+    ).strip("-") or "workspace"
+
+    conn = _connect()
+    slug = base
+    suffix = 2
+    while conn.execute(
+        "SELECT 1 FROM workspaces WHERE slug = ?",
+        (slug,),
+    ).fetchone():
+        slug = f"{base}-{suffix}"
+        suffix += 1
+
+    now = _iso(_utc_now())
+    cursor = conn.execute(
+        """
+        INSERT INTO workspaces(name, slug, created_at, updated_at)
+        VALUES (?, ?, ?, ?)
+        """,
+        (name, slug, now, now),
+    )
+    workspace_id = cursor.lastrowid
+    conn.execute(
+        """
+        INSERT INTO workspace_memberships(workspace_id, user_id, role)
+        VALUES (?, ?, 'owner')
+        """,
+        (workspace_id, owner_user_id),
+    )
+    conn.commit()
+    conn.close()
+    return workspace_id
+
+
+def update_membership_role(workspace_id, user_id, role):
+    role = str(role or "").strip().lower()
+    if role not in {"admin", "manager", "member"}:
+        raise ValueError("Role must be admin, manager or member.")
+
+    conn = _connect()
+    row = conn.execute(
+        """
+        SELECT role FROM workspace_memberships
+        WHERE workspace_id = ? AND user_id = ?
+        """,
+        (workspace_id, user_id),
+    ).fetchone()
+    if not row:
+        conn.close()
+        return False
+
+    if row["role"] == "owner":
+        conn.close()
+        raise ValueError("The workspace owner role cannot be changed here.")
+
+    conn.execute(
+        """
+        UPDATE workspace_memberships
+        SET role = ?
+        WHERE workspace_id = ? AND user_id = ?
+        """,
+        (role, workspace_id, user_id),
+    )
+    conn.commit()
+    conn.close()
+    return True
+
+
+def remove_workspace_member(workspace_id, user_id):
+    conn = _connect()
+    row = conn.execute(
+        """
+        SELECT role FROM workspace_memberships
+        WHERE workspace_id = ? AND user_id = ?
+        """,
+        (workspace_id, user_id),
+    ).fetchone()
+    if not row:
+        conn.close()
+        return False
+
+    if row["role"] == "owner":
+        conn.close()
+        raise ValueError("The workspace owner cannot be removed.")
+
+    conn.execute(
+        """
+        DELETE FROM workspace_memberships
+        WHERE workspace_id = ? AND user_id = ?
+        """,
+        (workspace_id, user_id),
+    )
+    conn.commit()
+    conn.close()
+    return True
+
+
+def invite_workspace_member(workspace_id, email, name, role):
+    email = str(email or "").strip().lower()
+    name = str(name or "").strip() or email.split("@")[0]
+    role = str(role or "member").strip().lower()
+
+    if not email or "@" not in email:
+        raise ValueError("A valid email address is required.")
+    if role not in {"admin", "manager", "member"}:
+        raise ValueError("Role must be admin, manager or member.")
+
+    conn = _connect()
+    existing_user = conn.execute(
+        "SELECT id FROM users WHERE lower(email) = ?",
+        (email,),
+    ).fetchone()
+
+    if existing_user:
+        user_id = existing_user["id"]
+        membership = conn.execute(
+            """
+            SELECT 1 FROM workspace_memberships
+            WHERE workspace_id = ? AND user_id = ?
+            """,
+            (workspace_id, user_id),
+        ).fetchone()
+        if membership:
+            conn.close()
+            raise ValueError("This user is already a workspace member.")
+
+        conn.execute(
+            """
+            INSERT INTO workspace_memberships(workspace_id, user_id, role)
+            VALUES (?, ?, ?)
+            """,
+            (workspace_id, user_id, role),
+        )
+        conn.commit()
+        conn.close()
+        return {"user_id": user_id, "status": "added"}
+
+    temp_password = secrets.token_urlsafe(18)
+    now = _iso(_utc_now())
+    cursor = conn.execute(
+        """
+        INSERT INTO users(email, name, password_hash, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?)
+        """,
+        (email, name, generate_password_hash(temp_password), now, now),
+    )
+    user_id = cursor.lastrowid
+    conn.execute(
+        """
+        INSERT INTO workspace_memberships(workspace_id, user_id, role)
+        VALUES (?, ?, ?)
+        """,
+        (workspace_id, user_id, role),
+    )
+    conn.commit()
+    conn.close()
+
+    return {
+        "user_id": user_id,
+        "status": "invited",
+        "temporary_password": temp_password,
+    }
+
+
 def current_auth():
     token = session.get("auth_token")
     return get_session(token)
