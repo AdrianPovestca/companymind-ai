@@ -1,2077 +1,263 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Settings · PlatRemo</title>
-
-    <style>
-        :root {
-            --navy: #2D4354;
-            --sage: #73766A;
-            --cream: #FED7A5;
-            --terracotta: #9E6752;
-            --plum: #534145;
-            --dark: #20212B;
-            --white: #F8F8F4;
-            --black: #1A1A1A;
-
-            --bg: #F8F8F4;
-            --surface: rgba(255,255,255,.72);
-            --surface-solid: #ffffff;
-            --border: rgba(45,67,84,.10);
-            --text: #20212B;
-            --muted: #73766A;
-            --sidebar: #20212B;
-            --sidebar-text: #F8F8F4;
-            --shadow: 0 18px 50px rgba(32,33,43,.07);
-            --radius: 22px;
-        }
-
-        html.dark {
-            --bg: #17181F;
-            --surface: rgba(32,33,43,.82);
-            --surface-solid: #20212B;
-            --border: rgba(248,248,244,.09);
-            --text: #F8F8F4;
-            --muted: #A8AAA0;
-            --sidebar: #111217;
-            --sidebar-text: #F8F8F4;
-            --shadow: 0 20px 55px rgba(0,0,0,.25);
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            background:
-                radial-gradient(circle at 85% 5%, rgba(254,215,165,.20), transparent 24%),
-                radial-gradient(circle at 45% 100%, rgba(158,103,82,.08), transparent 25%),
-                var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-            transition: background .3s ease, color .3s ease;
-        }
-
-        button,
-        input,
-        select {
-            font: inherit;
-        }
-
-        button {
-            border: 0;
-            cursor: pointer;
-        }
-
-        a {
-            color: inherit;
-            text-decoration: none;
-        }
-
-        .app {
-            min-height: 100vh;
-            display: flex;
-        }
-
-        /* SIDEBAR */
-
-        .sidebar {
-            width: 248px;
-            min-height: 100vh;
-            background: var(--sidebar);
-            color: var(--sidebar-text);
-            padding: 24px 16px;
-            position: fixed;
-            left: 0;
-            top: 0;
-            bottom: 0;
-            z-index: 50;
-            display: flex;
-            flex-direction: column;
-            transition: transform .3s ease, background .3s ease;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            padding: 6px 10px 28px;
-        }
-
-        .brand-mark {
-            width: 36px;
-            height: 36px;
-            border-radius: 12px;
-            background: var(--cream);
-            color: var(--plum);
-            display: grid;
-            place-items: center;
-            font-size: 16px;
-            font-weight: 800;
-            box-shadow: 0 8px 20px rgba(254,215,165,.14);
-        }
-
-        .brand-name {
-            font-size: 17px;
-            font-weight: 700;
-            letter-spacing: -.02em;
-        }
-
-        .nav-section {
-            margin-bottom: 26px;
-        }
-
-        .nav-label {
-            padding: 0 12px 9px;
-            color: rgba(248,248,244,.38);
-            font-size: 10px;
-            text-transform: uppercase;
-            letter-spacing: .13em;
-            font-weight: 700;
-        }
-
-        .nav-link {
-            height: 43px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 0 12px;
-            border-radius: 13px;
-            color: rgba(248,248,244,.65);
-            font-size: 13px;
-            font-weight: 500;
-            margin-bottom: 3px;
-            transition: all .2s ease;
-        }
-
-        .nav-link:hover {
-            background: rgba(248,248,244,.07);
-            color: #fff;
-            transform: translateX(2px);
-        }
-
-        .nav-link.active {
-            background: rgba(248,248,244,.11);
-            color: #fff;
-        }
-
-        .nav-icon {
-            width: 18px;
-            height: 18px;
-            display: grid;
-            place-items: center;
-            flex-shrink: 0;
-            opacity: .9;
-        }
-
-        .nav-icon svg {
-            width: 17px;
-            height: 17px;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 1.7;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-
-        .nav-badge {
-            margin-left: auto;
-            min-width: 21px;
-            height: 21px;
-            padding: 0 6px;
-            border-radius: 999px;
-            background: var(--terracotta);
-            color: #fff;
-            font-size: 10px;
-            font-weight: 700;
-            display: grid;
-            place-items: center;
-        }
-
-        .sidebar-bottom {
-            margin-top: auto;
-        }
-
-        .user-mini {
-            padding: 13px 10px;
-            border-top: 1px solid rgba(248,248,244,.08);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .avatar {
-            width: 34px;
-            height: 34px;
-            border-radius: 11px;
-            background: linear-gradient(135deg, var(--cream), #e8b68f);
-            color: var(--plum);
-            display: grid;
-            place-items: center;
-            font-size: 12px;
-            font-weight: 800;
-        }
-
-        .user-info {
-            min-width: 0;
-        }
-
-        .user-name {
-            font-size: 12px;
-            font-weight: 650;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .user-role {
-            color: rgba(248,248,244,.4);
-            font-size: 10px;
-            margin-top: 2px;
-        }
-
-        /* MAIN */
-
-        .main {
-            margin-left: 248px;
-            width: calc(100% - 248px);
-            min-height: 100vh;
-        }
-
-        .topbar {
-            height: 76px;
-            padding: 0 36px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border-bottom: 1px solid var(--border);
-            background: rgba(248,248,244,.58);
-            backdrop-filter: blur(18px);
-            position: sticky;
-            top: 0;
-            z-index: 30;
-        }
-
-        html.dark .topbar {
-            background: rgba(23,24,31,.70);
-        }
-
-        .breadcrumb {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            color: var(--muted);
-            font-size: 12px;
-        }
-
-        .breadcrumb-current {
-            color: var(--text);
-            font-weight: 600;
-        }
-
-        .top-actions {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .search {
-            width: 210px;
-            height: 38px;
-            border: 1px solid var(--border);
-            background: var(--surface);
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 0 11px;
-            color: var(--muted);
-        }
-
-        .search svg {
-            width: 15px;
-            height: 15px;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 1.8;
-        }
-
-        .search input {
-            width: 100%;
-            border: 0;
-            outline: 0;
-            background: transparent;
-            color: var(--text);
-            font-size: 12px;
-        }
-
-        .search input::placeholder {
-            color: var(--muted);
-        }
-
-        .icon-btn {
-            width: 38px;
-            height: 38px;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            background: var(--surface);
-            color: var(--text);
-            display: grid;
-            place-items: center;
-            transition: all .2s ease;
-        }
-
-        .icon-btn:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 7px 20px rgba(32,33,43,.08);
-        }
-
-        .icon-btn svg {
-            width: 16px;
-            height: 16px;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 1.7;
-            stroke-linecap: round;
-        }
-
-        .content {
-            max-width: 1240px;
-            margin: 0 auto;
-            padding: 44px 36px 70px;
-        }
-
-        .page-header {
-            margin-bottom: 30px;
-            animation: fadeUp .45s ease both;
-        }
-
-        .eyebrow {
-            color: var(--terracotta);
-            font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: .14em;
-            font-weight: 750;
-            margin-bottom: 9px;
-        }
-
-        h1 {
-            font-size: clamp(30px, 4vw, 42px);
-            line-height: 1;
-            letter-spacing: -.045em;
-            font-weight: 720;
-        }
-
-        .page-subtitle {
-            color: var(--muted);
-            margin-top: 12px;
-            font-size: 14px;
-            max-width: 620px;
-            line-height: 1.65;
-        }
-
-        /* SETTINGS LAYOUT */
-
-        .settings-layout {
-            display: grid;
-            grid-template-columns: 210px minmax(0, 1fr);
-            gap: 28px;
-            align-items: start;
-        }
-
-        .settings-nav {
-            position: sticky;
-            top: 102px;
-            animation: fadeUp .5s .04s ease both;
-        }
-
-        .settings-nav-title {
-            color: var(--muted);
-            font-size: 10px;
-            text-transform: uppercase;
-            letter-spacing: .12em;
-            font-weight: 750;
-            padding: 0 10px 10px;
-        }
-
-        .settings-tab {
-            width: 100%;
-            text-align: left;
-            background: transparent;
-            color: var(--muted);
-            padding: 10px 11px;
-            border-radius: 11px;
-            font-size: 12px;
-            margin-bottom: 3px;
-            transition: all .2s ease;
-        }
-
-        .settings-tab:hover {
-            background: rgba(45,67,84,.05);
-            color: var(--text);
-        }
-
-        .settings-tab.active {
-            background: rgba(45,67,84,.08);
-            color: var(--navy);
-            font-weight: 650;
-        }
-
-        html.dark .settings-tab.active {
-            color: var(--cream);
-            background: rgba(254,215,165,.08);
-        }
-
-        .settings-main {
-            min-width: 0;
-        }
-
-        .section {
-            scroll-margin-top: 100px;
-            margin-bottom: 22px;
-            animation: fadeUp .5s ease both;
-        }
-
-        .section:nth-child(2) {
-            animation-delay: .04s;
-        }
-
-        .section:nth-child(3) {
-            animation-delay: .08s;
-        }
-
-        .section:nth-child(4) {
-            animation-delay: .12s;
-        }
-
-        .section:nth-child(5) {
-            animation-delay: .16s;
-        }
-
-        .section-heading {
-            margin-bottom: 11px;
-        }
-
-        .section-heading h2 {
-            font-size: 16px;
-            letter-spacing: -.02em;
-            font-weight: 700;
-        }
-
-        .section-heading p {
-            color: var(--muted);
-            font-size: 11px;
-            margin-top: 4px;
-        }
-
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            backdrop-filter: blur(16px);
-            overflow: hidden;
-        }
-
-        .profile-card {
-            padding: 22px;
-            display: flex;
-            align-items: center;
-            gap: 17px;
-        }
-
-        .profile-avatar {
-            width: 62px;
-            height: 62px;
-            border-radius: 19px;
-            background: linear-gradient(135deg, var(--cream), #e3b79b);
-            color: var(--plum);
-            display: grid;
-            place-items: center;
-            font-size: 19px;
-            font-weight: 800;
-            flex-shrink: 0;
-        }
-
-        .profile-details {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .profile-details h3 {
-            font-size: 15px;
-            font-weight: 700;
-        }
-
-        .profile-details p {
-            color: var(--muted);
-            font-size: 11px;
-            margin-top: 4px;
-        }
-
-        .profile-actions {
-            display: flex;
-            gap: 8px;
-        }
-
-        .btn {
-            height: 37px;
-            padding: 0 14px;
-            border-radius: 11px;
-            font-size: 11px;
-            font-weight: 650;
-            transition: all .2s ease;
-        }
-
-        .btn-primary {
-            background: var(--navy);
-            color: #fff;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 8px 20px rgba(45,67,84,.20);
-        }
-
-        .btn-secondary {
-            background: rgba(45,67,84,.06);
-            color: var(--text);
-            border: 1px solid var(--border);
-        }
-
-        .btn-secondary:hover {
-            background: rgba(45,67,84,.10);
-        }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-        }
-
-        .form-field {
-            padding: 18px 20px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .form-field:nth-child(odd) {
-            border-right: 1px solid var(--border);
-        }
-
-        .form-field:nth-last-child(-n+2) {
-            border-bottom: 0;
-        }
-
-        .field-label {
-            display: block;
-            font-size: 11px;
-            font-weight: 650;
-            margin-bottom: 7px;
-        }
-
-        .field-input {
-            width: 100%;
-            height: 39px;
-            padding: 0 11px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            outline: none;
-            background: var(--surface-solid);
-            color: var(--text);
-            font-size: 12px;
-            transition: border .2s ease, box-shadow .2s ease;
-        }
-
-        .field-input:focus {
-            border-color: rgba(45,67,84,.32);
-            box-shadow: 0 0 0 3px rgba(45,67,84,.06);
-        }
-
-        .field-note {
-            color: var(--muted);
-            font-size: 10px;
-            margin-top: 6px;
-        }
-
-        /* ROW SETTINGS */
-
-        .setting-row {
-            min-height: 72px;
-            padding: 15px 19px;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .setting-row:last-child {
-            border-bottom: 0;
-        }
-
-        .setting-icon {
-            width: 36px;
-            height: 36px;
-            border-radius: 11px;
-            background: rgba(45,67,84,.07);
-            color: var(--navy);
-            display: grid;
-            place-items: center;
-            flex-shrink: 0;
-        }
-
-        html.dark .setting-icon {
-            color: var(--cream);
-            background: rgba(254,215,165,.07);
-        }
-
-        .setting-icon svg {
-            width: 17px;
-            height: 17px;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 1.6;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-
-        .setting-copy {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .setting-title {
-            font-size: 12px;
-            font-weight: 650;
-        }
-
-        .setting-description {
-            color: var(--muted);
-            font-size: 10px;
-            line-height: 1.5;
-            margin-top: 3px;
-        }
-
-        .setting-control {
-            flex-shrink: 0;
-        }
-
-        /* TOGGLE */
-
-        .toggle {
-            width: 42px;
-            height: 24px;
-            padding: 3px;
-            border-radius: 999px;
-            background: #c9cbc5;
-            transition: background .2s ease;
-        }
-
-        .toggle::after {
-            content: "";
-            display: block;
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            background: #fff;
-            box-shadow: 0 2px 5px rgba(0,0,0,.12);
-            transition: transform .2s ease;
-        }
-
-        .toggle.on {
-            background: var(--navy);
-        }
-
-        .toggle.on::after {
-            transform: translateX(18px);
-        }
-
-        html.dark .toggle.on {
-            background: var(--terracotta);
-        }
-
-        .select-control {
-            min-width: 125px;
-            height: 34px;
-            border-radius: 9px;
-            border: 1px solid var(--border);
-            background: var(--surface-solid);
-            color: var(--text);
-            padding: 0 9px;
-            outline: none;
-            font-size: 10px;
-        }
-
-        /* SECURITY */
-
-        .security-item {
-            padding: 17px 19px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .security-item:last-child {
-            border-bottom: 0;
-        }
-
-        .security-left h3 {
-            font-size: 12px;
-            font-weight: 650;
-        }
-
-        .security-left p {
-            color: var(--muted);
-            font-size: 10px;
-            margin-top: 4px;
-        }
-
-        .status-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 9px;
-            border-radius: 999px;
-            background: rgba(115,118,106,.10);
-            color: var(--sage);
-            font-size: 10px;
-            font-weight: 650;
-        }
-
-        .status-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--sage);
-        }
-
-        /* DANGER */
-
-        .danger-card {
-            border-color: rgba(158,103,82,.22);
-        }
-
-        .danger-card .setting-icon {
-            color: var(--terracotta);
-            background: rgba(158,103,82,.09);
-        }
-
-        .danger-button {
-            color: var(--terracotta);
-            background: rgba(158,103,82,.08);
-            border: 1px solid rgba(158,103,82,.15);
-        }
-
-        .danger-button:hover {
-            background: rgba(158,103,82,.13);
-        }
-
-        /* TOAST */
-
-        .toast {
-            position: fixed;
-            right: 25px;
-            bottom: 25px;
-            z-index: 100;
-            background: var(--dark);
-            color: var(--white);
-            padding: 12px 16px;
-            border-radius: 12px;
-            font-size: 11px;
-            box-shadow: 0 14px 35px rgba(0,0,0,.18);
-            transform: translateY(20px);
-            opacity: 0;
-            pointer-events: none;
-            transition: all .25s ease;
-        }
-
-        .toast.show {
-            transform: translateY(0);
-            opacity: 1;
-        }
-
-        /* MOBILE */
-
-        .mobile-menu {
-            display: none;
-        }
-
-        .sidebar-overlay {
-            display: none;
-        }
-
-        @keyframes fadeUp {
-            from {
-                opacity: 0;
-                transform: translateY(9px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @media (max-width: 1000px) {
-            .sidebar {
-                transform: translateX(-100%);
-            }
-
-            .sidebar.open {
-                transform: translateX(0);
-            }
-
-            .sidebar-overlay {
-                position: fixed;
-                inset: 0;
-                background: rgba(0,0,0,.30);
-                z-index: 40;
-            }
-
-            .sidebar-overlay.show {
-                display: block;
-            }
-
-            .main {
-                margin-left: 0;
-                width: 100%;
-            }
-
-            .mobile-menu {
-                display: grid;
-            }
-
-            .topbar {
-                padding: 0 20px;
-            }
-
-            .search {
-                width: 180px;
-            }
-
-            .content {
-                padding: 35px 22px 55px;
-            }
-        }
-
-        @media (max-width: 760px) {
-            .topbar {
-                height: 66px;
-            }
-
-            .breadcrumb {
-                display: none;
-            }
-
-            .search {
-                display: none;
-            }
-
-            .content {
-                padding: 30px 16px 45px;
-            }
-
-            .settings-layout {
-                grid-template-columns: 1fr;
-                gap: 15px;
-            }
-
-            .settings-nav {
-                position: static;
-                display: flex;
-                gap: 5px;
-                overflow-x: auto;
-                padding-bottom: 4px;
-            }
-
-            .settings-nav-title {
-                display: none;
-            }
-
-            .settings-tab {
-                width: auto;
-                white-space: nowrap;
-                padding: 9px 11px;
-                margin: 0;
-            }
-
-            .profile-card {
-                align-items: flex-start;
-                flex-wrap: wrap;
-            }
-
-            .profile-details {
-                width: calc(100% - 80px);
-            }
-
-            .profile-actions {
-                width: 100%;
-                margin-top: 3px;
-            }
-
-            .profile-actions .btn {
-                flex: 1;
-            }
-
-            .form-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .form-field,
-            .form-field:nth-child(odd) {
-                border-right: 0;
-                border-bottom: 1px solid var(--border);
-            }
-
-            .form-field:last-child {
-                border-bottom: 0;
-            }
-
-            .setting-row {
-                padding: 14px 15px;
-            }
-
-            .setting-description {
-                max-width: 90%;
-            }
-
-            .security-item {
-                gap: 12px;
-            }
-        }
-
-        @media (max-width: 480px) {
-            h1 {
-                font-size: 31px;
-            }
-
-            .page-subtitle {
-                font-size: 12px;
-            }
-
-            .profile-avatar {
-                width: 54px;
-                height: 54px;
-            }
-
-            .setting-icon {
-                width: 33px;
-                height: 33px;
-            }
-
-            .select-control {
-                min-width: 105px;
-            }
-
-            .security-item {
-                align-items: flex-start;
-                flex-direction: column;
-            }
-        }
-    
-        .setting-actions {
-            display:flex;
-            justify-content:flex-end;
-            padding-top:18px;
-            margin-top:4px;
-            border-top:1px solid var(--border);
-        }
-        .plan-card {
-            display:flex;
-            align-items:center;
-            justify-content:space-between;
-            gap:20px;
-            padding:18px;
-            border:1px solid var(--border);
-            border-radius:14px;
-            background:var(--surface-2);
-            margin-bottom:14px;
-        }
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Settings · PlatRemo</title>
+<style>
+:root{
+ --bg:#20212B;--panel:#262731;--panel2:#2B2C37;--text:#F8F8F4;--muted:#92948B;
+ --line:rgba(248,248,244,.09);--navy:#2D4354;--cream:#FED7A5;--terr:#9E6752;
+ --plum:#534145;--success:#73766A;--danger:#B16F5A;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:13px}
+button,input,select{font:inherit}
+a{color:inherit;text-decoration:none}
+.app{min-height:100vh;display:flex}
+.sidebar{width:296px;flex:0 0 296px;border-right:1px solid var(--line);padding:24px 18px 18px;display:flex;flex-direction:column;background:#1E1F28}
+.brand{display:flex;align-items:center;gap:12px;padding:3px 11px 30px}
+.logo{width:39px;height:39px;border-radius:12px;background:#314B60;display:grid;place-items:center;font-weight:800;font-size:17px}
+.brand-name{font-family:Georgia,serif;font-size:20px;font-weight:700;letter-spacing:-.3px}
+.brand-sub{display:block;font-size:8px;letter-spacing:1.5px;color:#777970;margin-top:2px}
+.nav-label{padding:0 12px 8px;color:#70726A;font-size:9px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase}
+.nav{margin-bottom:24px}
+.nav-link{height:42px;display:flex;align-items:center;gap:12px;padding:0 12px;border-radius:12px;color:#A8A9A1;font-weight:650;font-size:12px;margin:2px 0}
+.nav-link:hover{background:rgba(248,248,244,.055);color:var(--text)}
+.nav-link.active{background:#33343F;color:var(--cream)}
+.nav-icon{width:18px;text-align:center;font-size:14px}
+.nav-spacer{flex:1}
+.profile{border-top:1px solid var(--line);padding:16px 10px 2px;display:flex;align-items:center;gap:10px}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--cream);color:var(--plum);display:grid;place-items:center;font-weight:850;font-size:11px}
+.profile-name{font-size:11px;font-weight:750}.profile-plan{font-size:9px;color:#74766E;margin-top:2px}
+.main{flex:1;min-width:0}
+.topbar{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 42px}
+.search{width:360px;height:39px;border:1px solid var(--line);background:rgba(248,248,244,.035);border-radius:11px;color:var(--muted);display:flex;align-items:center;padding:0 13px;font-size:11px}
+.search span{opacity:.65;margin-right:9px}
+.top-actions{display:flex;gap:8px}.icon-btn{width:39px;height:39px;border:1px solid var(--line);background:rgba(248,248,244,.035);border-radius:11px;color:#A5A69E;cursor:pointer}
+.page{max-width:1120px;padding:42px 52px 80px}
+.eyebrow{color:var(--terr);font-size:9px;font-weight:850;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px}
+h1{font-family:Georgia,serif;font-size:42px;letter-spacing:-1.5px;margin:0}
+.subtitle{color:var(--muted);font-size:12px;margin:9px 0 34px}
+.settings-layout{display:grid;grid-template-columns:190px minmax(0,720px);gap:48px;align-items:start}
+.settings-nav{position:sticky;top:28px}
+.settings-group{margin:0 0 22px}
+.settings-group-title{font-size:8px;color:#6F716A;font-weight:850;letter-spacing:1.2px;text-transform:uppercase;padding:0 11px 7px}
+.settings-tab{width:100%;border:0;background:transparent;color:#969890;text-align:left;padding:9px 11px;border-radius:8px;font-size:11px;font-weight:650;cursor:pointer}
+.settings-tab:hover{color:var(--text);background:rgba(248,248,244,.04)}
+.settings-tab.active{color:var(--text);background:#30313B}
+.section{display:none}.section.active{display:block}
+.section-title{font-family:Georgia,serif;font-size:23px;letter-spacing:-.5px;margin:0 0 5px}
+.section-desc{font-size:11px;color:var(--muted);margin:0 0 20px}
+.surface{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden;margin-bottom:16px}
+.surface-head{padding:17px 19px;border-bottom:1px solid var(--line)}
+.surface-head strong{font-size:11px}.surface-head span{display:block;font-size:9px;color:var(--muted);margin-top:4px}
+.row{min-height:68px;padding:14px 19px;display:flex;align-items:center;gap:20px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row-copy{flex:1;min-width:0}.row-title{font-size:11px;font-weight:720}.row-desc{font-size:9px;color:var(--muted);line-height:1.45;margin-top:4px;max-width:520px}
+.control{flex:0 0 auto}.select,.input{height:36px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);padding:0 10px;font-size:10px;outline:0}.input{width:210px}.select:focus,.input:focus{border-color:#536B7B}
+.btn{height:35px;padding:0 13px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:10px;font-weight:720;cursor:pointer}.btn:hover{border-color:rgba(248,248,244,.2);background:#31323E}
+.btn.primary{background:var(--navy);border-color:transparent}.btn.primary:hover{background:#35556C}
+.btn.danger{color:#D28A75}
+.toggle{width:38px;height:22px;border:0;border-radius:99px;background:#55565E;position:relative;cursor:pointer;padding:0}.toggle:after{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;border-radius:50%;background:#F8F8F4;transition:.18s}.toggle.on{background:var(--navy)}.toggle.on:after{transform:translateX(16px)}
+.account{display:flex;align-items:center;gap:13px}.account-avatar{width:38px;height:38px;border-radius:50%;background:var(--cream);color:var(--plum);display:grid;place-items:center;font-weight:850;font-size:11px}.account-email{font-size:10px;color:var(--muted);margin-top:3px}
+.badge{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:99px;background:rgba(254,215,165,.12);color:var(--cream);font-size:8px;font-weight:850;letter-spacing:.5px}
+.savebar{display:flex;justify-content:flex-end;gap:8px;padding:16px 0 0}
+.notice{padding:12px 14px;border:1px solid rgba(254,215,165,.14);background:rgba(254,215,165,.045);border-radius:10px;color:#B9B9B0;font-size:9px;line-height:1.5;margin-bottom:16px}
+.toast{position:fixed;right:25px;bottom:25px;padding:11px 14px;background:#F8F8F4;color:#20212B;border-radius:10px;font-size:10px;font-weight:750;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:none}
+.mobile-menu{display:none}
+@media(max-width:900px){.sidebar{width:225px;flex-basis:225px}.topbar{padding:0 24px}.page{padding:34px 28px}.settings-layout{grid-template-columns:170px 1fr;gap:28px}}
+@media(max-width:700px){.sidebar{display:none}.topbar{height:64px;padding:0 16px}.search{width:220px}.page{padding:28px 16px}.settings-layout{display:block}.settings-nav{position:static;display:flex;overflow:auto;gap:4px;margin-bottom:25px;padding-bottom:3px}.settings-group{display:contents}.settings-group-title{display:none}.settings-tab{white-space:nowrap;width:auto}.row{align-items:flex-start;flex-wrap:wrap}.control{margin-left:32px}.input{width:100%}h1{font-size:35px}}
 </style>
 </head>
-
 <body>
-
 <div class="app">
-
-    <!-- SIDEBAR -->
-    <aside class="sidebar" id="sidebar">
-
-        <div class="brand">
-            <div class="brand-mark">P</div>
-            <div class="brand-name">PlatRemo</div>
-        </div>
-
-        <div class="nav-section">
-            <div class="nav-label">Workspace</div>
-
-            <a href="/dashboard" class="nav-link">
-                <span class="nav-icon">
-                    <svg viewBox="0 0 24 24">
-                        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-                        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-                        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-                        <rect x="14" y="14" width="7" height="7" rx="1"></rect>
-                    </svg>
-                </span>
-                Dashboard
-            </a>
-
-            <a href="/history" class="nav-link">
-                <span class="nav-icon">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M3 12a9 9 0 1 0 3-6.7"></path>
-                        <path d="M3 4v5h5"></path>
-                        <path d="M12 7v5l3 2"></path>
-                    </svg>
-                </span>
-                History
-                <span class="nav-badge" id="historyBadge">0</span>
-            </a>
-
-            <a href="/campaigns" class="nav-link">
-                <span class="nav-icon">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M4 4h16v16H4z"></path>
-                        <path d="M8 8h8M8 12h8M8 16h5"></path>
-                    </svg>
-                </span>
-                Campaigns
-            </a>
-
-            <a href="/review" class="nav-link">
-                <span class="nav-icon">
-                    <svg viewBox="0 0 24 24">
-                        <circle cx="12" cy="12" r="8"></circle>
-                        <path d="M12 8v4l2.5 2"></path>
-                    </svg>
-                </span>
-                Human Review
-                <span class="nav-badge" id="reviewBadge">0</span>
-            </a>
-        </div>
-
-        <div class="nav-section">
-            <div class="nav-label">AI Agents</div>
-
-            <a href="/email-agent" class="nav-link">
-                <span class="nav-icon">
-                    <svg viewBox="0 0 24 24">
-                        <rect x="3" y="5" width="18" height="14" rx="2"></rect>
-                        <path d="m4 7 8 6 8-6"></path>
-                    </svg>
-                </span>
-                Email Agent
-            </a>
-
-            <a href="/notifications" class="nav-link">
-                <span class="nav-icon">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
-                        <path d="M10 21h4"></path>
-                    </svg>
-                </span>
-                Notifications
-                <span class="nav-badge" id="notificationBadge">0</span>
-            </a>
-        </div>
-
-        <div class="sidebar-bottom">
-            <a href="/settings" class="nav-link active">
-                <span class="nav-icon">
-                    <svg viewBox="0 0 24 24">
-                        <circle cx="12" cy="12" r="3"></circle>
-                        <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.5 1.5-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.2h-2.1v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1-1.5-1.5.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H7v-2.1h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1 1.5-1.5.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V5h2.1v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.5 1.5-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2v2.1h-.2a1.7 1.7 0 0 0-1.5 1Z"></path>
-                    </svg>
-                </span>
-                Settings
-            </a>
-
-            <div class="user-mini">
-                <div class="avatar">AP</div>
-                <div class="user-info">
-                    <div class="user-name">Adrian</div>
-                    <div class="user-role">Workspace owner</div>
-                </div>
-            </div>
-        </div>
-
-    </aside>
-
-    <div class="sidebar-overlay" id="sidebarOverlay"></div>
-
-    <!-- MAIN -->
-    <main class="main">
-
-        <header class="topbar">
-
-            <div class="breadcrumb">
-                <span>Workspace</span>
-                <span>›</span>
-                <span class="breadcrumb-current">Settings</span>
-            </div>
-
-            <div class="top-actions">
-
-                <div class="search">
-                    <svg viewBox="0 0 24 24">
-                        <circle cx="11" cy="11" r="7"></circle>
-                        <path d="m20 20-4-4"></path>
-                    </svg>
-                    <input type="text" placeholder="Search settings..." id="settingsSearch">
-                </div>
-
-                <button class="icon-btn mobile-menu" id="menuButton" aria-label="Open menu">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M4 6h16M4 12h16M4 18h16"></path>
-                    </svg>
-                </button>
-
-                <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">
-                    <svg id="themeIcon" viewBox="0 0 24 24">
-                        <path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"></path>
-                        <circle cx="12" cy="12" r="4"></circle>
-                    </svg>
-                </button>
-
-            </div>
-
-        </header>
-
-        <div class="content">
-
-            <div class="page-header">
-                <div class="eyebrow">Workspace</div>
-                <h1>Settings.</h1>
-                <p class="page-subtitle">
-                    Manage your profile, workspace preferences, agents, notifications and security.
-                </p>
-            </div>
-
-            <div class="settings-layout">
-
-                <!-- SETTINGS NAV -->
-                <nav class="settings-nav">
-
-                    <div class="settings-nav-title">Settings</div>
-
-                    <button class="settings-tab active" data-target="profile">
-                        Profile
-                    </button>
-
-                    <button class="settings-tab" data-target="appearance">
-                        Appearance
-                    </button>
-                    <button class="settings-tab" data-target="workspace">
-                        Workspace
-                    </button>
-
-                    <button class="settings-tab" data-target="email-accounts-settings">
-                        Email Accounts
-                    </button>
-
-                    <button class="settings-tab" data-target="campaign-settings">
-                        Campaigns
-                    </button>
-
-                    <button class="settings-tab" data-target="plan-settings">
-                        Plan & Usage
-                    </button>
-
-
-                    <button class="settings-tab" data-target="email-agent-settings">
-                        Email Agent
-                    </button>
-
-                    <button class="settings-tab" data-target="notification-settings">
-                        Notifications
-                    </button>
-
-                    <button class="settings-tab" data-target="security">
-                        Security
-                    </button>
-
-                </nav>
-
-                <!-- SETTINGS CONTENT -->
-                <div class="settings-main">
-
-                    <!-- PROFILE -->
-                    <section class="section" id="profile">
-
-                        <div class="section-heading">
-                            <h2>Profile</h2>
-                            <p>Your personal workspace information.</p>
-                        </div>
-
-                        <div class="card">
-
-                            <div class="profile-card">
-
-                                <div class="profile-avatar">AP</div>
-
-                                <div class="profile-details">
-                                    <h3>Adrian</h3>
-                                    <p>Workspace owner · PlatRemo</p>
-                                </div>
-
-                                <div class="profile-actions">
-                                    <button class="btn btn-secondary" onclick="showToast('Avatar settings coming soon.')">
-                                        Change avatar
-                                    </button>
-
-                                    <button class="btn btn-primary" onclick="showToast('Profile changes are ready to connect.')">
-                                        Save changes
-                                    </button>
-                                </div>
-
-                            </div>
-
-                            <div class="form-grid">
-
-                                <div class="form-field">
-                                    <label class="field-label">Full name</label>
-                                    <input class="field-input" value="Adrian" id="fullName">
-                                </div>
-
-                                <div class="form-field">
-                                    <label class="field-label">Email address</label>
-                                    <input class="field-input" value="Gmail connected" disabled>
-                                    <div class="field-note">Connected through your Gmail account.</div>
-                                </div>
-
-                                <div class="form-field">
-                                    <label class="field-label">Workspace name</label>
-                                    <input class="field-input" value="PlatRemo">
-                                </div>
-
-                                <div class="form-field">
-                                    <label class="field-label">Role</label>
-                                    <input class="field-input" value="Workspace owner" disabled>
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </section>
-
-                    <!-- APPEARANCE -->
-                    <section class="section" id="appearance">
-
-                        <div class="section-heading">
-                            <h2>Appearance</h2>
-                            <p>Customize how PlatRemo looks and feels.</p>
-                        </div>
-
-                        <div class="card">
-
-                            <div class="setting-row">
-
-                                <div class="setting-icon">
-                                    <svg viewBox="0 0 24 24">
-                                        <circle cx="12" cy="12" r="4"></circle>
-                                        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
-                                    </svg>
-                                </div>
-
-                                <div class="setting-copy">
-                                    <div class="setting-title">Dark mode</div>
-                                    <div class="setting-description">
-                                        Switch between the light and dark interface.
-                                    </div>
-                                </div>
-
-                                <div class="setting-control">
-                                    <button class="toggle" id="darkModeToggle" aria-label="Toggle dark mode"></button>
-                                </div>
-
-                            </div>
-
-                            <div class="setting-row">
-
-                                <div class="setting-icon">
-                                    <svg viewBox="0 0 24 24">
-                                        <path d="M4 5h16v14H4z"></path>
-                                        <path d="M8 9h8M8 13h5"></path>
-                                    </svg>
-                                </div>
-
-                                <div class="setting-copy">
-                                    <div class="setting-title">Interface density</div>
-                                    <div class="setting-description">
-                                        Choose how much information is displayed in the workspace.
-                                    </div>
-                                </div>
-
-                                <div class="setting-control">
-                                    <select class="select-control">
-                                        <option>Comfortable</option>
-                                        <option>Compact</option>
-                                    </select>
-                                </div>
-
-                            </div>
-
-                            <div class="setting-row">
-
-                                <div class="setting-icon">
-                                    <svg viewBox="0 0 24 24">
-                                        <path d="M4 5h16v14H4z"></path>
-                                        <path d="M8 9h8M8 13h6"></path>
-                                    </svg>
-                                </div>
-
-                                <div class="setting-copy">
-                                    <div class="setting-title">Animations</div>
-                                    <div class="setting-description">
-                                        Use subtle transitions and motion throughout the dashboard.
-                                    </div>
-                                </div>
-
-                                <div class="setting-control">
-                                    <button class="toggle on" onclick="toggleSetting(this)" aria-label="Toggle animations"></button>
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </section>
-
-                    <!-- EMAIL AGENT -->
-                    <section class="section" id="email-agent-settings">
-
-                        <div class="section-heading">
-                            <h2>Email Agent</h2>
-                            <p>Control how your AI email agent behaves.</p>
-                        </div>
-
-                        <div class="card">
-
-                            <div class="setting-row">
-
-                                <div class="setting-icon">
-                                    <svg viewBox="0 0 24 24">
-                                        <rect x="3" y="5" width="18" height="14" rx="2"></rect>
-                                        <path d="m4 7 8 6 8-6"></path>
-                                    </svg>
-                                </div>
-
-                                <div class="setting-copy">
-                                    <div class="setting-title">Automatic email processing</div>
-                                    <div class="setting-description">
-                                        Allow the agent to analyze new inbox messages automatically.
-                                    </div>
-                                </div>
-
-                                <div class="setting-control">
-                                    <button class="toggle on" onclick="toggleSetting(this)" aria-label="Toggle automatic processing"></button>
-                                </div>
-
-                            </div>
-
-                            <div class="setting-row">
-
-                                <div class="setting-icon">
-                                    <svg viewBox="0 0 24 24">
-                                        <path d="M4 5h16v14H4z"></path>
-                                        <path d="M8 9h8M8 13h5"></path>
-                                    </svg>
-                                </div>
-
-                                <div class="setting-copy">
-                                    <div class="setting-title">Auto-reply</div>
-                                    <div class="setting-description">
-                                        Let the agent respond automatically when a message matches your rules.
-                                    </div>
-                                </div>
-
-                                <div class="setting-control">
-                                    <button class="toggle on" onclick="toggleSetting(this)" aria-label="Toggle auto reply"></button>
-                                </div>
-
-                            </div>
-
-                            <div class="setting-row">
-
-                                <div class="setting-icon">
-                                    <svg viewBox="0 0 24 24">
-                                        <circle cx="12" cy="12" r="8"></circle>
-                                        <path d="M12 8v4l2.5 2"></path>
-                                    </svg>
-                                </div>
-
-                                <div class="setting-copy">
-                                    <div class="setting-title">Human review</div>
-                                    <div class="setting-description">
-                                        Send uncertain or sensitive messages to the review queue instead of replying.
-                                    </div>
-                                </div>
-
-                                <div class="setting-control">
-                                    <button class="toggle on" onclick="toggleSetting(this)" aria-label="Toggle human review"></button>
-                                </div>
-
-                            </div>
-
-                            <div class="setting-row">
-
-                                <div class="setting-icon">
-                                    <svg viewBox="0 0 24 24">
-                                        <path d="M12 3 5 6v5c0 4.5 2.9 7.8 7 10 4.1-2.2 7-5.5 7-10V6l-7-3Z"></path>
-                                        <path d="M12 8v4M12 15h.01"></path>
-                                    </svg>
-                                </div>
-
-                                <div class="setting-copy">
-                                    <div class="setting-title">Urgency threshold</div>
-                                    <div class="setting-description">
-                                        Decide which messages should trigger an urgent notification.
-                                    </div>
-                                </div>
-
-                                <div class="setting-control">
-                                    <select class="select-control">
-                                        <option>High only</option>
-                                        <option>Medium + High</option>
-                                        <option>All urgent signals</option>
-                                    </select>
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </section>
-
-                    <!-- NOTIFICATIONS -->
-                    <section class="section" id="notification-settings">
-
-                        <div class="section-heading">
-                            <h2>Notifications</h2>
-                            <p>Choose how PlatRemo keeps you informed.</p>
-                        </div>
-
-                        <div class="card">
-
-                            <div class="setting-row">
-
-                                <div class="setting-icon">
-                                    <svg viewBox="0 0 24 24">
-                                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
-                                        <path d="M10 21h4"></path>
-                                    </svg>
-                                </div>
-
-                                <div class="setting-copy">
-                                    <div class="setting-title">Urgent email alerts</div>
-                                    <div class="setting-description">
-                                        Get notified when the agent identifies an urgent message.
-                                    </div>
-                                </div>
-
-                                <div class="setting-control">
-                                    <button class="toggle on" onclick="toggleSetting(this)" aria-label="Toggle urgent alerts"></button>
-                                </div>
-
-                            </div>
-
-                            <div class="setting-row">
-
-                                <div class="setting-icon">
-                                    <svg viewBox="0 0 24 24">
-                                        <path d="M4 4h16v16H4z"></path>
-                                        <path d="M7 8h10M7 12h7M7 16h5"></path>
-                                    </svg>
-                                </div>
-
-                                <div class="setting-copy">
-                                    <div class="setting-title">Human review alerts</div>
-                                    <div class="setting-description">
-                                        Receive a notification when an email requires your decision.
-                                    </div>
-                                </div>
-
-                                <div class="setting-control">
-                                    <button class="toggle on" onclick="toggleSetting(this)" aria-label="Toggle review alerts"></button>
-                                </div>
-
-                            </div>
-
-                            <div class="setting-row">
-
-                                <div class="setting-icon">
-                                    <svg viewBox="0 0 24 24">
-                                        <path d="M4 5h16v14H4z"></path>
-                                        <path d="m4 7 8 6 8-6"></path>
-                                    </svg>
-                                </div>
-
-                                <div class="setting-copy">
-                                    <div class="setting-title">Email notifications</div>
-                                    <div class="setting-description">
-                                        Receive important workspace notifications by email.
-                                    </div>
-                                </div>
-
-                                <div class="setting-control">
-                                    <button class="toggle" onclick="toggleSetting(this)" aria-label="Toggle email notifications"></button>
-                                </div>
-
-                            </div>
-
-                            <div class="setting-row">
-
-                                <div class="setting-icon">
-                                    <svg viewBox="0 0 24 24">
-                                        <path d="M5 7h14M5 12h14M5 17h9"></path>
-                                    </svg>
-                                </div>
-
-                                <div class="setting-copy">
-                                    <div class="setting-title">Notification frequency</div>
-                                    <div class="setting-description">
-                                        Control how often non-urgent notifications are grouped.
-                                    </div>
-                                </div>
-
-                                <div class="setting-control">
-                                    <select class="select-control">
-                                        <option>Instant</option>
-                                        <option>Every hour</option>
-                                        <option>Daily summary</option>
-                                    </select>
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </section>
-
-
-                    <!-- WORKSPACE -->
-                    <section class="section" id="workspace">
-
-                        <div class="section-heading">
-                            <h2>Workspace</h2>
-                            <p>Configure regional and workspace-wide defaults.</p>
-                        </div>
-
-                        <div class="card">
-
-                            <div class="setting-row">
-                                <div class="setting-icon">⌁</div>
-                                <div class="setting-copy">
-                                    <div class="setting-title">Workspace timezone</div>
-                                    <div class="setting-description">Used for schedules, campaign times and time-aware dashboard messages.</div>
-                                </div>
-                                <div class="setting-control">
-                                    <select class="select-control" id="workspaceTimezone">
-                                        <option value="browser">Browser timezone</option>
-                                        <option value="Europe/Bucharest">Europe/Bucharest</option>
-                                        <option value="Asia/Bangkok">Asia/Bangkok</option>
-                                        <option value="Asia/Singapore">Asia/Singapore</option>
-                                        <option value="Europe/Copenhagen">Europe/Copenhagen</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="setting-row">
-                                <div class="setting-icon">◷</div>
-                                <div class="setting-copy">
-                                    <div class="setting-title">Date format</div>
-                                    <div class="setting-description">Choose how dates and times are displayed throughout the workspace.</div>
-                                </div>
-                                <div class="setting-control">
-                                    <select class="select-control" id="dateFormat">
-                                        <option>MMM DD, YYYY</option>
-                                        <option>DD.MM.YYYY</option>
-                                        <option>YYYY-MM-DD</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="setting-row">
-                                <div class="setting-icon">P</div>
-                                <div class="setting-copy">
-                                    <div class="setting-title">Workspace name</div>
-                                    <div class="setting-description">The name shown across your PlatRemo workspace.</div>
-                                </div>
-                                <div class="setting-control">
-                                    <input class="field-input" id="workspaceName" value="PlatRemo" style="width:180px">
-                                </div>
-                            </div>
-
-                            <div class="setting-actions">
-                                <button class="btn btn-primary" id="saveWorkspace">Save workspace</button>
-                            </div>
-
-                        </div>
-                    </section>
-
-                    <!-- EMAIL ACCOUNTS -->
-                    <section class="section" id="email-accounts-settings">
-
-                        <div class="section-heading">
-                            <h2>Email Accounts</h2>
-                            <p>Manage the inboxes PlatRemo can work with.</p>
-                        </div>
-
-                        <div class="card">
-
-                            <div class="setting-row">
-                                <div class="setting-icon">G</div>
-                                <div class="setting-copy">
-                                    <div class="setting-title">Gmail</div>
-                                    <div class="setting-description">Connect Gmail accounts for inbox processing, replies and campaigns.</div>
-                                </div>
-                                <div class="setting-control">
-                                    <button class="btn btn-secondary" onclick="location.href='/accounts'">Manage</button>
-                                </div>
-                            </div>
-
-                            <div class="setting-row">
-                                <div class="setting-icon">O</div>
-                                <div class="setting-copy">
-                                    <div class="setting-title">Outlook / Microsoft</div>
-                                    <div class="setting-description">Add Microsoft mailboxes when Outlook OAuth is enabled.</div>
-                                </div>
-                                <div class="setting-control">
-                                    <button class="btn btn-secondary" onclick="location.href='/accounts'">Manage</button>
-                                </div>
-                            </div>
-
-                            <div class="setting-row">
-                                <div class="setting-icon">Y</div>
-                                <div class="setting-copy">
-                                    <div class="setting-title">Yahoo / IMAP</div>
-                                    <div class="setting-description">Connect compatible mailboxes through the Email Accounts area.</div>
-                                </div>
-                                <div class="setting-control">
-                                    <button class="btn btn-secondary" onclick="location.href='/accounts'">Manage</button>
-                                </div>
-                            </div>
-
-                        </div>
-                    </section>
-
-                    <!-- CAMPAIGN SETTINGS -->
-                    <section class="section" id="campaign-settings">
-
-                        <div class="section-heading">
-                            <h2>Campaigns</h2>
-                            <p>Set defaults for new outreach campaigns.</p>
-                        </div>
-
-                        <div class="card">
-
-                            <div class="setting-row">
-                                <div class="setting-icon">↗</div>
-                                <div class="setting-copy">
-                                    <div class="setting-title">Default sending speed</div>
-                                    <div class="setting-description">The speed preselected when you create a campaign.</div>
-                                </div>
-                                <div class="setting-control">
-                                    <select class="select-control" id="campaignSpeed">
-                                        <option value="normal">Normal</option>
-                                        <option value="slow">Slow</option>
-                                        <option value="fast">Fast</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="setting-row">
-                                <div class="setting-icon">✓</div>
-                                <div class="setting-copy">
-                                    <div class="setting-title">Personalize recipient names</div>
-                                    <div class="setting-description">Use the recipient's name when it is available.</div>
-                                </div>
-                                <div class="setting-control">
-                                    <button class="toggle on" data-persist="campaignPersonalization" aria-label="Toggle personalization"></button>
-                                </div>
-                            </div>
-
-                            <div class="setting-row">
-                                <div class="setting-icon">!</div>
-                                <div class="setting-copy">
-                                    <div class="setting-title">Confirm before sending</div>
-                                    <div class="setting-description">Require an explicit confirmation before an immediate campaign send.</div>
-                                </div>
-                                <div class="setting-control">
-                                    <button class="toggle on" data-persist="confirmCampaignSend" aria-label="Toggle send confirmation"></button>
-                                </div>
-                            </div>
-
-                            <div class="setting-actions">
-                                <button class="btn btn-primary" id="saveCampaignSettings">Save campaign defaults</button>
-                            </div>
-
-                        </div>
-                    </section>
-
-                    <!-- PLAN -->
-                    <section class="section" id="plan-settings">
-
-                        <div class="section-heading">
-                            <h2>Plan & Usage</h2>
-                            <p>See your current workspace plan and connected features.</p>
-                        </div>
-
-                        <div class="card">
-
-                            <div class="plan-card">
-                                <div>
-                                    <div class="setting-title">Free Plan</div>
-                                    <div class="setting-description">Current PlatRemo workspace plan.</div>
-                                </div>
-                                <span class="status-pill"><span class="status-dot"></span>Active</span>
-                            </div>
-
-                            <div class="setting-row">
-                                <div class="setting-copy">
-                                    <div class="setting-title">Email Agent</div>
-                                    <div class="setting-description">AI email processing and Human Review.</div>
-                                </div>
-                                <button class="btn btn-secondary" onclick="location.href='/email-agent'">Open</button>
-                            </div>
-
-                            <div class="setting-row">
-                                <div class="setting-copy">
-                                    <div class="setting-title">Campaigns</div>
-                                    <div class="setting-description">Create, schedule and monitor outbound campaigns.</div>
-                                </div>
-                                <button class="btn btn-secondary" onclick="location.href='/campaigns'">Open</button>
-                            </div>
-
-                            <div class="setting-row">
-                                <div class="setting-copy">
-                                    <div class="setting-title">Email accounts</div>
-                                    <div class="setting-description">Manage connected inboxes and sending accounts.</div>
-                                </div>
-                                <button class="btn btn-secondary" onclick="location.href='/accounts'">Manage</button>
-                            </div>
-
-                        </div>
-                    </section>
-
-                    <!-- SECURITY -->
-                    <section class="section" id="security">
-
-                        <div class="section-heading">
-                            <h2>Security</h2>
-                            <p>Review the security state of your workspace.</p>
-                        </div>
-
-                        <div class="card">
-
-                            <div class="security-item">
-
-                                <div class="security-left">
-                                    <h3>Gmail connection</h3>
-                                    <p>Your Gmail integration is connected to the email agent.</p>
-                                </div>
-
-                                <span class="status-pill">
-                                    <span class="status-dot"></span>
-                                    Connected
-                                </span>
-
-                            </div>
-
-                            <div class="security-item">
-
-                                <div class="security-left">
-                                    <h3>Agent credentials</h3>
-                                    <p>Authentication credentials are managed by the workspace.</p>
-                                </div>
-
-                                <span class="status-pill">
-                                    <span class="status-dot"></span>
-                                    Protected
-                                </span>
-
-                            </div>
-
-                            <div class="security-item">
-
-                                <div class="security-left">
-                                    <h3>Session security</h3>
-                                    <p>Your current dashboard session is active.</p>
-                                </div>
-
-                                <button class="btn btn-secondary" onclick="showToast('Session management is ready to connect.')">
-                                    Manage
-                                </button>
-
-                            </div>
-
-                        </div>
-
-                    </section>
-
-                    <!-- DANGER ZONE -->
-                    <section class="section">
-
-                        <div class="section-heading">
-                            <h2>Danger zone</h2>
-                            <p>Actions that can affect your workspace data.</p>
-                        </div>
-
-                        <div class="card danger-card">
-
-                            <div class="setting-row">
-
-                                <div class="setting-icon">
-                                    <svg viewBox="0 0 24 24">
-                                        <path d="M4 7h16"></path>
-                                        <path d="M10 11v6M14 11v6"></path>
-                                        <path d="M6 7l1 13h10l1-13"></path>
-                                        <path d="M9 7V4h6v3"></path>
-                                    </svg>
-                                </div>
-
-                                <div class="setting-copy">
-                                    <div class="setting-title">Delete workspace data</div>
-                                    <div class="setting-description">
-                                        Permanently remove workspace data. This action will require confirmation.
-                                    </div>
-                                </div>
-
-                                <button class="btn danger-button" onclick="showToast('This action is not connected yet.')">
-                                    Delete data
-                                </button>
-
-                            </div>
-
-                        </div>
-
-                    </section>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </main>
+<aside class="sidebar">
+<a class="brand" href="/dashboard"><div class="logo">P</div><div><div class="brand-name">PlatRemo</div><span class="brand-sub">AI EMAIL PLATFORM</span></div></a>
+<div class="nav-label">Workspace</div>
+<nav class="nav">
+<a class="nav-link" href="/dashboard"><span class="nav-icon">⌂</span>Overview</a>
+<a class="nav-link" href="/history"><span class="nav-icon">◷</span>History</a>
+<a class="nav-link" href="/campaigns"><span class="nav-icon">✦</span>Campaigns</a>
+<a class="nav-link" href="/review"><span class="nav-icon">✓</span>Human Review</a>
+</nav>
+<div class="nav-label">AI Agents</div>
+<nav class="nav">
+<a class="nav-link" href="/email-agent"><span class="nav-icon">✉</span>Email Agent</a>
+<a class="nav-link" href="/notifications"><span class="nav-icon">⌁</span>Notifications</a>
+</nav>
+<div class="nav-spacer"></div>
+<nav class="nav"><a class="nav-link active" href="/settings"><span class="nav-icon">⚙</span>Settings</a></nav>
+<div class="profile"><div class="avatar">AP</div><div><div class="profile-name">Adrian Povestca</div><div class="profile-plan">Free Plan</div></div></div>
+</aside>
+
+<main class="main">
+<header class="topbar"><div class="search"><span>⌕</span>Search settings</div><div class="top-actions"><button class="icon-btn" id="themeBtn" title="Toggle theme">◐</button></div></header>
+<div class="page">
+<div class="eyebrow">Workspace configuration</div>
+<h1>Settings.</h1>
+<p class="subtitle">Manage your account and how PlatRemo works.</p>
+
+<div class="settings-layout">
+<nav class="settings-nav">
+<div class="settings-group"><div class="settings-group-title">Account</div>
+<button class="settings-tab active" data-target="account">Account</button>
+<button class="settings-tab" data-target="email-accounts">Email Accounts</button>
+</div>
+<div class="settings-group"><div class="settings-group-title">Workspace</div>
+<button class="settings-tab" data-target="general">General</button>
+<button class="settings-tab" data-target="appearance">Appearance</button>
+</div>
+<div class="settings-group"><div class="settings-group-title">Automation</div>
+<button class="settings-tab" data-target="agent">Email Agent</button>
+<button class="settings-tab" data-target="campaigns">Campaigns</button>
+<button class="settings-tab" data-target="notifications">Notifications</button>
+</div>
+<div class="settings-group"><div class="settings-group-title">Account</div>
+<button class="settings-tab" data-target="security">Security & Data</button>
+<button class="settings-tab" data-target="plan">Plan & Usage</button>
+</div>
+</nav>
+
+<div class="settings-content">
+
+<section class="section active" id="account">
+<h2 class="section-title">Account</h2><p class="section-desc">Your PlatRemo account and workspace identity.</p>
+<div class="surface">
+<div class="row"><div class="account"><div class="account-avatar">AP</div><div class="row-copy"><div class="row-title">Adrian Povestca</div><div class="account-email">Workspace owner</div></div></div><div class="control"><span class="badge">OWNER</span></div></div>
+<div class="row"><div class="row-copy"><div class="row-title">Display name</div><div class="row-desc">The name used in greetings and workspace activity.</div></div><div class="control"><input class="input" id="displayName" value="Adrian Povestca"></div></div>
+<div class="row"><div class="row-copy"><div class="row-title">Connected account</div><div class="row-desc">Your primary account used for email operations.</div></div><div class="control"><button class="btn" onclick="location.href='/accounts'">Manage accounts</button></div></div>
+</div>
+<div class="savebar"><button class="btn primary" id="saveAccount">Save changes</button></div>
+</section>
+
+<section class="section" id="email-accounts">
+<h2 class="section-title">Email Accounts</h2><p class="section-desc">Choose which mailboxes PlatRemo can read, reply from and send campaigns with.</p>
+<div class="surface">
+<div class="surface-head"><strong>Connected accounts</strong><span>Account management stays separate from general preferences.</span></div>
+<div class="row"><div class="account"><div class="account-avatar">G</div><div class="row-copy"><div class="row-title">Gmail</div><div class="account-email">Manage connected Gmail accounts</div></div></div><div class="control"><button class="btn primary" onclick="location.href='/accounts'">Manage</button></div></div>
+<div class="row"><div class="row-copy"><div class="row-title">Default sending account</div><div class="row-desc">The mailbox selected automatically when you create a campaign.</div></div><div class="control"><button class="btn" onclick="location.href='/accounts'">Choose account</button></div></div>
+</div>
+<div class="notice">Additional providers can appear here as their connection flows are enabled. The settings page should stay provider-agnostic rather than pretending every provider is already connected.</div>
+</section>
+
+<section class="section" id="general">
+<h2 class="section-title">General</h2><p class="section-desc">Workspace defaults used across scheduling and the dashboard.</p>
+<div class="surface">
+<div class="row"><div class="row-copy"><div class="row-title">Workspace name</div><div class="row-desc">The name shown in your workspace.</div></div><div class="control"><input class="input" id="workspaceName" value="PlatRemo"></div></div>
+<div class="row"><div class="row-copy"><div class="row-title">Timezone</div><div class="row-desc">Used for campaign schedules and time-aware greetings.</div></div><div class="control"><select class="select" id="timezone"><option value="browser">Browser timezone</option><option>Europe/Bucharest</option><option>Asia/Bangkok</option><option>Asia/Singapore</option><option>Europe/Copenhagen</option></select></div></div>
+<div class="row"><div class="row-copy"><div class="row-title">Date format</div><div class="row-desc">How dates are displayed across the platform.</div></div><div class="control"><select class="select" id="dateFormat"><option>MMM DD, YYYY</option><option>DD.MM.YYYY</option><option>YYYY-MM-DD</option></select></div></div>
+</div>
+<div class="savebar"><button class="btn primary" id="saveGeneral">Save changes</button></div>
+</section>
+
+<section class="section" id="appearance">
+<h2 class="section-title">Appearance</h2><p class="section-desc">Keep the interface comfortable and focused.</p>
+<div class="surface">
+<div class="row"><div class="row-copy"><div class="row-title">Theme</div><div class="row-desc">Choose dark, light or follow your system preference.</div></div><div class="control"><select class="select" id="theme"><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></div></div>
+<div class="row"><div class="row-copy"><div class="row-title">Compact interface</div><div class="row-desc">Reduce spacing in tables and lists.</div></div><div class="control"><button class="toggle" data-key="compact"></button></div></div>
+</div>
+</section>
+
+<section class="section" id="agent">
+<h2 class="section-title">Email Agent</h2><p class="section-desc">Control how the AI agent behaves when it is running.</p>
+<div class="surface">
+<div class="row"><div class="row-copy"><div class="row-title">Automatic processing</div><div class="row-desc">Process new messages when the agent is active.</div></div><div class="control"><button class="toggle on" data-key="autoProcessing"></button></div></div>
+<div class="row"><div class="row-copy"><div class="row-title">Automatic replies</div><div class="row-desc">Allow the agent to reply to messages classified as safe for automation.</div></div><div class="control"><button class="toggle" data-key="autoReply"></button></div></div>
+<div class="row"><div class="row-copy"><div class="row-title">Human review for uncertain messages</div><div class="row-desc">Route ambiguous or sensitive messages to Human Review.</div></div><div class="control"><button class="toggle on" data-key="humanReview"></button></div></div>
+</div>
+<div class="notice">These preferences are stored locally for now. The next backend step will make them workspace settings used directly by the agent.</div>
+</section>
+
+<section class="section" id="campaigns">
+<h2 class="section-title">Campaigns</h2><p class="section-desc">Set sensible defaults for new campaigns without changing each campaign manually.</p>
+<div class="surface">
+<div class="row"><div class="row-copy"><div class="row-title">Default sending speed</div><div class="row-desc">Preselected speed for new campaigns.</div></div><div class="control"><select class="select" id="campaignSpeed"><option value="normal">Normal</option><option value="slow">Slow</option><option value="fast">Fast</option></select></div></div>
+<div class="row"><div class="row-copy"><div class="row-title">Personalize recipient names</div><div class="row-desc">Use a recipient's name when it is available.</div></div><div class="control"><button class="toggle on" data-key="personalize"></button></div></div>
+<div class="row"><div class="row-copy"><div class="row-title">Confirm before sending</div><div class="row-desc">Require an explicit confirmation before an immediate campaign send.</div></div><div class="control"><button class="toggle on" data-key="confirmSend"></button></div></div>
+</div>
+<div class="savebar"><button class="btn primary" id="saveCampaigns">Save defaults</button></div>
+</section>
+
+<section class="section" id="notifications">
+<h2 class="section-title">Notifications</h2><p class="section-desc">Only surface events that need your attention.</p>
+<div class="surface">
+<div class="row"><div class="row-copy"><div class="row-title">Urgent email alerts</div><div class="row-desc">Notify when an urgent message is detected.</div></div><div class="control"><button class="toggle on" data-key="urgentAlerts"></button></div></div>
+<div class="row"><div class="row-copy"><div class="row-title">Human Review alerts</div><div class="row-desc">Notify when a message needs your decision.</div></div><div class="control"><button class="toggle on" data-key="reviewAlerts"></button></div></div>
+<div class="row"><div class="row-copy"><div class="row-title">Campaign completion alerts</div><div class="row-desc">Notify when a campaign finishes.</div></div><div class="control"><button class="toggle on" data-key="campaignAlerts"></button></div></div>
+</div>
+</section>
+
+<section class="section" id="security">
+<h2 class="section-title">Security & Data</h2><p class="section-desc">Manage connected data and sensitive account actions.</p>
+<div class="surface">
+<div class="row"><div class="row-copy"><div class="row-title">Connected email data</div><div class="row-desc">Manage Gmail connections and tokens from Email Accounts.</div></div><div class="control"><button class="btn" onclick="location.href='/accounts'">Email accounts</button></div></div>
+<div class="row"><div class="row-copy"><div class="row-title">Reset local preferences</div><div class="row-desc">Clear settings saved in this browser.</div></div><div class="control"><button class="btn" id="resetPrefs">Reset</button></div></div>
+</div>
+<div class="surface">
+<div class="surface-head"><strong>Danger zone</strong><span>Destructive actions should stay separate from everyday settings.</span></div>
+<div class="row"><div class="row-copy"><div class="row-title">Delete workspace</div><div class="row-desc">This control is intentionally not enabled yet.</div></div><div class="control"><button class="btn danger" id="deleteWorkspace">Delete workspace</button></div></div>
+</div>
+</section>
+
+<section class="section" id="plan">
+<h2 class="section-title">Plan & Usage</h2><p class="section-desc">Your current workspace plan and product areas.</p>
+<div class="surface">
+<div class="row"><div class="row-copy"><div class="row-title">Current plan</div><div class="row-desc">PlatRemo Free Plan.</div></div><div class="control"><span class="badge">FREE PLAN</span></div></div>
+<div class="row"><div class="row-copy"><div class="row-title">Email Agent</div><div class="row-desc">AI email processing and Human Review.</div></div><div class="control"><button class="btn" onclick="location.href='/email-agent'">Open</button></div></div>
+<div class="row"><div class="row-copy"><div class="row-title">Campaigns</div><div class="row-desc">Create, schedule and monitor outbound campaigns.</div></div><div class="control"><button class="btn" onclick="location.href='/campaigns'">Open</button></div></div>
+</div>
+</section>
 
 </div>
-
+</div>
+</div>
+</main>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
-    const html = document.documentElement;
-    const themeToggle = document.getElementById("themeToggle");
-    const darkModeToggle = document.getElementById("darkModeToggle");
-    const menuButton = document.getElementById("menuButton");
-    const sidebar = document.getElementById("sidebar");
-    const sidebarOverlay = document.getElementById("sidebarOverlay");
-
-    function applyTheme(theme) {
-        if (theme === "dark") {
-            html.classList.add("dark");
-            darkModeToggle.classList.add("on");
-        } else {
-            html.classList.remove("dark");
-            darkModeToggle.classList.remove("on");
-        }
-
-        localStorage.setItem("platremo-theme", theme);
-    }
-
-    const savedTheme = localStorage.getItem("platremo-theme");
-
-    if (savedTheme) {
-        applyTheme(savedTheme);
-    } else {
-        applyTheme("light");
-    }
-
-    function toggleTheme() {
-        const isDark = html.classList.contains("dark");
-        applyTheme(isDark ? "light" : "dark");
-    }
-
-    themeToggle.addEventListener("click", toggleTheme);
-    darkModeToggle.addEventListener("click", toggleTheme);
-
-    function toggleSetting(button) {
-        button.classList.toggle("on");
-    }
-
-    function showToast(message) {
-        const toast = document.getElementById("toast");
-
-        toast.textContent = message;
-        toast.classList.add("show");
-
-        clearTimeout(window.toastTimer);
-
-        window.toastTimer = setTimeout(() => {
-            toast.classList.remove("show");
-        }, 2400);
-    }
-
-
-    /* PERSISTENT SETTINGS */
-    const SETTINGS_KEY = "platremo-settings";
-    const savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
-
-    function persistSettings() {
-        localStorage.setItem(SETTINGS_KEY, JSON.stringify(savedSettings));
-    }
-
-    document.querySelectorAll("[data-persist]").forEach(button => {
-        const key = button.dataset.persist;
-        if (savedSettings[key] === false) button.classList.remove("on");
-        if (savedSettings[key] === true) button.classList.add("on");
-
-        button.addEventListener("click", () => {
-            const enabled = button.classList.toggle("on");
-            savedSettings[key] = enabled;
-            persistSettings();
-            showToast("Setting saved.");
-        });
-    });
-
-    const workspaceTimezone = document.getElementById("workspaceTimezone");
-    const dateFormat = document.getElementById("dateFormat");
-    const workspaceName = document.getElementById("workspaceName");
-    const campaignSpeed = document.getElementById("campaignSpeed");
-
-    if (workspaceTimezone && savedSettings.workspaceTimezone) workspaceTimezone.value = savedSettings.workspaceTimezone;
-    if (dateFormat && savedSettings.dateFormat) dateFormat.value = savedSettings.dateFormat;
-    if (workspaceName && savedSettings.workspaceName) workspaceName.value = savedSettings.workspaceName;
-    if (campaignSpeed && savedSettings.campaignSpeed) campaignSpeed.value = savedSettings.campaignSpeed;
-
-    document.getElementById("saveWorkspace")?.addEventListener("click", () => {
-        savedSettings.workspaceTimezone = workspaceTimezone.value;
-        savedSettings.dateFormat = dateFormat.value;
-        savedSettings.workspaceName = workspaceName.value.trim() || "PlatRemo";
-        persistSettings();
-        showToast("Workspace settings saved.");
-    });
-
-    document.getElementById("saveCampaignSettings")?.addEventListener("click", () => {
-        savedSettings.campaignSpeed = campaignSpeed.value;
-        persistSettings();
-        showToast("Campaign defaults saved.");
-    });
-
-    /* SETTINGS NAVIGATION */
-
-    document.querySelectorAll(".settings-tab").forEach(tab => {
-
-        tab.addEventListener("click", () => {
-
-            document.querySelectorAll(".settings-tab").forEach(item => {
-                item.classList.remove("active");
-            });
-
-            tab.classList.add("active");
-
-            const target = document.getElementById(tab.dataset.target);
-
-            if (target) {
-                target.scrollIntoView({
-                    behavior: "smooth",
-                    block: "start"
-                });
-            }
-        });
-
-    });
-
-    /* SEARCH */
-
-    const settingsSearch = document.getElementById("settingsSearch");
-
-    settingsSearch.addEventListener("input", () => {
-
-        const query = settingsSearch.value.toLowerCase().trim();
-
-        document.querySelectorAll(".section").forEach(section => {
-
-            if (!query) {
-                section.style.display = "";
-                return;
-            }
-
-            const text = section.innerText.toLowerCase();
-
-            section.style.display = text.includes(query) ? "" : "none";
-        });
-
-    });
-
-    /* MOBILE SIDEBAR */
-
-    menuButton.addEventListener("click", () => {
-        sidebar.classList.add("open");
-        sidebarOverlay.classList.add("show");
-    });
-
-    sidebarOverlay.addEventListener("click", () => {
-        sidebar.classList.remove("open");
-        sidebarOverlay.classList.remove("show");
-    });
-
-    document.querySelectorAll(".sidebar .nav-link").forEach(link => {
-
-        link.addEventListener("click", () => {
-            sidebar.classList.remove("open");
-            sidebarOverlay.classList.remove("show");
-        });
-
-    });
-
-    /* LIVE DASHBOARD COUNTS */
-
-    async function loadStats() {
-
-        try {
-
-            const response = await fetch("/api/stats");
-
-            if (!response.ok) {
-                return;
-            }
-
-            const data = await response.json();
-
-            const historyBadge = document.getElementById("historyBadge");
-            const reviewBadge = document.getElementById("reviewBadge");
-            const notificationBadge = document.getElementById("notificationBadge");
-
-            if (historyBadge) {
-                historyBadge.textContent = data.processed || 0;
-            }
-
-            if (reviewBadge) {
-                reviewBadge.textContent = data.human_review || 0;
-            }
-
-            if (notificationBadge) {
-                notificationBadge.textContent = data.urgent || 0;
-            }
-
-        } catch (error) {
-            console.log("Stats unavailable.");
-        }
-    }
-
-    loadStats();
+const KEY="platremo-settings";
+const settings=JSON.parse(localStorage.getItem(KEY)||"{}");
+const toast=document.getElementById("toast");
+function showToast(message){toast.textContent=message;toast.classList.add("show");clearTimeout(window.__toast);window.__toast=setTimeout(()=>toast.classList.remove("show"),1900)}
+function save(){localStorage.setItem(KEY,JSON.stringify(settings))}
+function applyTheme(value){
+ const dark=value==="dark"||(value==="system"&&!window.matchMedia("(prefers-color-scheme:light)").matches);
+ document.documentElement.style.setProperty("--bg",dark?"#20212B":"#F8F8F4");
+ document.documentElement.style.setProperty("--panel",dark?"#262731":"#FFFFFF");
+ document.documentElement.style.setProperty("--panel2",dark?"#2B2C37":"#F1F1EC");
+ document.documentElement.style.setProperty("--text",dark?"#F8F8F4":"#20212B");
+ document.documentElement.style.setProperty("--muted",dark?"#92948B":"#73766A");
+ document.documentElement.style.setProperty("--line",dark?"rgba(248,248,244,.09)":"rgba(45,67,84,.11)");
+ document.body.style.background=dark?"#20212B":"#F8F8F4";
+}
+document.querySelectorAll(".settings-tab").forEach(tab=>tab.addEventListener("click",()=>{
+ document.querySelectorAll(".settings-tab").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+ tab.classList.add("active");document.getElementById(tab.dataset.target).classList.add("active");
+ history.replaceState(null,"","#"+tab.dataset.target);
+}));
+document.querySelectorAll(".toggle").forEach(toggle=>{
+ const key=toggle.dataset.key;
+ if(settings[key]!==undefined)toggle.classList.toggle("on",!!settings[key]);
+ toggle.addEventListener("click",()=>{toggle.classList.toggle("on");settings[key]=toggle.classList.contains("on");save();showToast("Setting saved")});
+});
+const displayName=document.getElementById("displayName");
+if(settings.displayName)displayName.value=settings.displayName;
+document.getElementById("saveAccount").onclick=()=>{settings.displayName=displayName.value.trim()||"Adrian Povestca";save();showToast("Account saved")};
+const workspaceName=document.getElementById("workspaceName"),timezone=document.getElementById("timezone"),dateFormat=document.getElementById("dateFormat");
+if(settings.workspaceName)workspaceName.value=settings.workspaceName;if(settings.timezone)timezone.value=settings.timezone;if(settings.dateFormat)dateFormat.value=settings.dateFormat;
+document.getElementById("saveGeneral").onclick=()=>{settings.workspaceName=workspaceName.value.trim()||"PlatRemo";settings.timezone=timezone.value;settings.dateFormat=dateFormat.value;save();showToast("Workspace settings saved")};
+const campaignSpeed=document.getElementById("campaignSpeed");if(settings.campaignSpeed)campaignSpeed.value=settings.campaignSpeed;
+document.getElementById("saveCampaigns").onclick=()=>{settings.campaignSpeed=campaignSpeed.value;save();showToast("Campaign defaults saved")};
+const theme=document.getElementById("theme");theme.value=settings.theme||"dark";applyTheme(theme.value);
+theme.onchange=()=>{settings.theme=theme.value;save();applyTheme(theme.value);showToast("Theme saved")};
+document.getElementById("themeBtn").onclick=()=>{theme.value=theme.value==="dark"?"light":"dark";settings.theme=theme.value;save();applyTheme(theme.value)};
+document.getElementById("resetPrefs").onclick=()=>{if(confirm("Reset local PlatRemo preferences?")){localStorage.removeItem(KEY);location.reload()}};
+document.getElementById("deleteWorkspace").onclick=()=>showToast("Workspace deletion is not enabled yet");
+const hash=location.hash.slice(1);if(hash&&document.querySelector('.settings-tab[data-target="'+hash+'"]'))document.querySelector('.settings-tab[data-target="'+hash+'"]').click();
 </script>
-
 </body>
 </html>
