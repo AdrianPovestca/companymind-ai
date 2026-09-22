@@ -703,6 +703,14 @@ def require_permission(permission):
                         "error": "You do not have permission for this action.",
                     }
                 ), 403
+            if request.method not in {"GET", "HEAD", "OPTIONS"} and not csrf_valid(auth):
+                return jsonify(
+                    {
+                        "ok": False,
+                        "error": "Invalid CSRF token.",
+                        "code": "CSRF_INVALID",
+                    }
+                ), 403
             return view(*args, **kwargs)
 
         return wrapped
