@@ -1538,17 +1538,24 @@ def resolve_email(email_id):
 
     try:
 
+        auth = current_auth()
+        account_ids = _workspace_gmail_account_ids(auth["workspace_id"])
+        if not account_ids:
+            return jsonify({"ok": False, "error": "Email not found"}), 404
+
         init_email_db()
 
         conn = get_connection()
+        placeholders = ", ".join("?" for _ in account_ids)
 
         row = conn.execute(
-            """
+            f"""
             SELECT message_id
             FROM emails
             WHERE message_id = ?
+              AND account_id IN ({placeholders})
             """,
-            (email_id,),
+            (email_id, *account_ids),
         ).fetchone()
 
         if not row:
@@ -1571,8 +1578,9 @@ def resolve_email(email_id):
                 reviewed_at = CURRENT_TIMESTAMP,
                 requires_human = 0
             WHERE message_id = ?
+              AND account_id IN ({placeholders})
             """,
-            (email_id,),
+            (email_id, *account_ids),
         )
 
         conn.commit()
@@ -1609,17 +1617,24 @@ def email_details(email_id):
 
     try:
 
+        auth = current_auth()
+        account_ids = _workspace_gmail_account_ids(auth["workspace_id"])
+        if not account_ids:
+            return jsonify({"error": "Email not found"}), 404
+
         init_email_db()
 
         conn = get_connection()
+        placeholders = ", ".join("?" for _ in account_ids)
 
         row = conn.execute(
-            """
+            f"""
             SELECT *
             FROM emails
             WHERE message_id = ?
+              AND account_id IN ({placeholders})
             """,
-            (email_id,),
+            (email_id, *account_ids),
         ).fetchone()
 
         conn.close()
