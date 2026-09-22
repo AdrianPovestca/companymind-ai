@@ -1221,10 +1221,10 @@ def agent_status():
     return jsonify(
         {
             "running": bool(agent_state["running"] and same_workspace),
-            "started_at": agent_state["started_at"],
-            "last_run": agent_state["last_run"],
-            "last_error": agent_state["last_error"],
-            "last_output": agent_state["last_output"],
+            "started_at": agent_state["started_at"] if same_workspace else None,
+            "last_run": agent_state["last_run"] if same_workspace else None,
+            "last_error": agent_state["last_error"] if same_workspace else None,
+            "last_output": agent_state["last_output"] if same_workspace else None,
             "credentials_available": credentials_ok,
             "token_available": token_ok,
             "credentials_path": str(
