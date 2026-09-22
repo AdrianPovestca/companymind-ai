@@ -104,7 +104,15 @@ The design takes inspiration from established SaaS interaction patterns without 
 - APScheduler
 - Gunicorn is included for production deployment
 
-The current campaign scheduler runs inside the web process. That is acceptable for an early single-instance deployment, but a production-grade multi-instance architecture should move scheduling/work execution to a durable worker/queue system.
+The repository now includes a dedicated scheduler worker entrypoint (`src.campaign_worker`) and a production Gunicorn configuration.
+
+For a production deployment, the recommended topology is:
+- web service: Gunicorn serving Flask with `PLATREMO_SCHEDULER_ENABLED=false`
+- scheduler/worker service: `python -m src.campaign_worker`
+- persistent DB volume or managed database
+- shared Gmail credentials/token storage
+
+This keeps scheduled work independent from web traffic and allows the web service to scale without starting duplicate schedulers. The current worker uses the same SQLite-backed campaign state; moving to a managed relational database is the next scaling step for multi-instance production.
 
 ## Testing
 
@@ -119,6 +127,11 @@ Before treating a deployment as production-ready, verify:
 5. AI reply sending
 6. Telegram credentials if external notifications are enabled
 7. Gunicorn/production process configuration
+8. `PLATREMO_SECRET_KEY` is configured with a strong secret
+9. `PLATREMO_CORS_ORIGINS` is restricted to trusted frontend origins when cross-origin access is required
+10. `/health` and `/ready` return healthy status
+11. audit events are persisted and reviewable
+12. web and scheduler services use the same persistent database
 
 ## Repository
 
