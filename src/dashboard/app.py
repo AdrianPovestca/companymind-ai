@@ -1570,7 +1570,7 @@ def resolve_email(email_id):
             ), 404
 
         conn.execute(
-            """
+            f"""
             UPDATE emails
             SET
                 human_review_status = 'resolved',
