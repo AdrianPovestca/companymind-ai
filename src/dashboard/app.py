@@ -13,6 +13,7 @@ from flask import Flask, jsonify, redirect, render_template, request, session
 from flask_cors import CORS
 from google_auth_oauthlib.flow import Flow
 from googleapiclient.discovery import build
+from google.oauth2.credentials import Credentials
 
 from src.email_database import (
     get_connection,
@@ -999,6 +1000,42 @@ def api_accounts():
     auth = current_auth()
     credentials_ok, token_ok = credentials_available()
     accounts = list_gmail_accounts(auth["workspace_id"])
+
+    # One-time migration for the existing single-account Railway setup.
+    # This lets the current GMAIL_TOKEN_JSON become a managed account
+    # without requiring the user to reconnect the same mailbox.
+    if not accounts and token_ok:
+        try:
+            raw_token = os.environ.get("GMAIL_TOKEN_JSON", "").strip()
+            if raw_token:
+                credentials = Credentials.from_authorized_user_info(
+                    json.loads(raw_token),
+                    ["https://www.googleapis.com/auth/gmail.modify"],
+                )
+                service = build(
+                    "gmail",
+                    "v1",
+                    credentials=credentials,
+                    cache_discovery=False,
+                )
+                profile = service.users().getProfile(userId="me").execute()
+                email_address = str(
+                    profile.get("emailAddress", "")
+                ).strip().lower()
+                if email_address:
+                    upsert_gmail_account(
+                        workspace_id=auth["workspace_id"],
+                        user_id=auth["user_id"],
+                        email=email_address,
+                        token_json=raw_token,
+                        display_name=email_address,
+                    )
+                    accounts = list_gmail_accounts(auth["workspace_id"])
+        except Exception:
+            app.logger.exception(
+                "Could not migrate the existing Gmail token into the account registry."
+            )
+
     return jsonify({
         "ok": True,
         "gmail": {
