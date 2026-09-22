@@ -751,9 +751,10 @@
         ============================================================ */
 
         .agent-control {
-            min-width: 270px;
+            width: min(560px, 100%);
+            flex: 0 0 min(560px, 100%);
 
-            padding: 18px;
+            padding: 14px 15px;
 
             border: 1px solid var(--border);
             border-radius: 18px;
@@ -762,17 +763,51 @@
 
             box-shadow: var(--shadow);
 
-            display: flex;
+            display: grid;
+            grid-template-columns: minmax(0, 1.55fr) minmax(92px, .7fr) auto;
             align-items: center;
-            justify-content: space-between;
-
-            gap: 18px;
+            gap: 14px;
         }
 
         .status-copy {
+            min-width: 0;
             display: flex;
             flex-direction: column;
             gap: 5px;
+        }
+
+        .agent-account-select {
+            width: 100%;
+            height: 38px;
+            min-width: 0;
+            padding: 0 12px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            background: var(--surface-solid);
+            color: var(--text);
+            font-size: 11px;
+            font-weight: 600;
+            outline: 0;
+            cursor: pointer;
+        }
+
+        .agent-account-select:disabled {
+            cursor: not-allowed;
+            opacity: .72;
+        }
+
+        .agent-account-status {
+            min-height: 14px;
+            overflow: hidden;
+            color: var(--text-muted);
+            font-size: 9px;
+            line-height: 1.4;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        .agent-status-copy {
+            min-width: 82px;
         }
 
         .status-label {
@@ -1518,6 +1553,8 @@
 
             .agent-control {
                 width: 100%;
+                flex: 0 1 auto;
+                grid-template-columns: minmax(0, 1.45fr) minmax(110px, .7fr) auto;
             }
         }
 
@@ -1572,8 +1609,14 @@
             }
 
             .agent-control {
-                flex-direction: column;
+                width: 100%;
+                flex: 0 1 auto;
+                grid-template-columns: 1fr;
                 align-items: stretch;
+            }
+
+            .agent-account-status {
+                white-space: normal;
             }
 
             .control-buttons {
@@ -2401,21 +2444,23 @@ a,
 
                         <select
                             id="agentAccountSelect"
-                            style="height:38px;max-width:230px;padding:0 12px;border:1px solid var(--border);border-radius:11px;background:var(--surface-solid);color:var(--text);outline:0;"
+                            class="agent-account-select"
+                            aria-label="Gmail account for Email Agent"
                         >
                             <option value="">Default Gmail account</option>
                         </select>
 
                         <div
                             id="agentAccountStatus"
-                            style="color:var(--text-muted);font-size:10px;"
+                            class="agent-account-status"
+                            aria-live="polite"
                         >
                             Loading accounts...
                         </div>
 
                     </div>
 
-                    <div class="status-copy">
+                    <div class="status-copy agent-status-copy">
 
 
 
@@ -3678,9 +3723,19 @@ a,
 
         try {
 
+            const authResponse =
+                await fetch("/api/auth/me", {
+                    cache: "no-store"
+                });
+
+            const authData = await authResponse.json();
+
             const response =
                 await fetch("/api/agent/stop", {
-                    method: "POST"
+                    method: "POST",
+                    headers: {
+                        "X-CSRF-Token": authData.csrf_token || ""
+                    }
                 });
 
             if (!response.ok) {
