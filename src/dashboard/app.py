@@ -21,7 +21,7 @@ from src.email_database import (
     get_human_review_queue,
 )
 from src.gmail_reply_sender import send_replies
-from src.notifications import check_and_notify
+from src.notifications import check_and_notify, send_event_notification
 from src.campaign_database import (
     get_campaign_analytics,
     init_campaign_db,
@@ -2378,6 +2378,10 @@ def _run_campaign(campaign_id):
             "campaign",
             campaign_id,
         )
+        send_event_notification(
+            "✅ CAMPAIGN FINISHED",
+            f"Campaign {campaign_id} finished sending.",
+        )
 
     except Exception as exc:
 
@@ -2439,6 +2443,10 @@ def _run_campaign(campaign_id):
                 f"Campaign {campaign_id} failed: {exc}",
                 "campaign",
                 campaign_id,
+            )
+            send_event_notification(
+                "⚠️ CAMPAIGN FAILED",
+                f"Campaign {campaign_id} failed.\n{exc}",
             )
 
         except Exception:
@@ -2635,6 +2643,10 @@ def _campaign_scheduler_loop():
                             f"Scheduled campaign {campaign_id} is now sending.",
                             "campaign",
                             campaign_id,
+                        )
+                        send_event_notification(
+                            "📤 SCHEDULED CAMPAIGN SENDING",
+                            f"Campaign {campaign_id} is now sending.",
                         )
 
                         print(
