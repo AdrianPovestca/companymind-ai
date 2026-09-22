@@ -1,1 +1,1 @@
-web: gunicorn --bind 0.0.0.0:$PORT run_dashboard:app
+web: gunicorn -c gunicorn.conf.py src.dashboard.app:app
