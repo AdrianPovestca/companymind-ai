@@ -282,6 +282,36 @@ def upsert_gmail_account(
             )
             account_id = int(conn.execute("SELECT last_insert_rowid()").fetchone()[0])
 
+        # Keep exactly one usable default when a legacy workspace has none.
+        default_row = conn.execute(
+            """
+            SELECT id
+            FROM gmail_accounts
+            WHERE workspace_id = ?
+              AND status = 'connected'
+              AND is_default = 1
+            LIMIT 1
+            """,
+            (workspace_id,),
+        ).fetchone()
+        if not default_row:
+            conn.execute(
+                """
+                UPDATE gmail_accounts
+                SET is_default = 0
+                WHERE workspace_id = ?
+                """,
+                (workspace_id,),
+            )
+            conn.execute(
+                """
+                UPDATE gmail_accounts
+                SET is_default = 1
+                WHERE id = ? AND workspace_id = ?
+                """,
+                (account_id, workspace_id),
+            )
+
         conn.commit()
         return account_id
     finally:
