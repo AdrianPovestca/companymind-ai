@@ -178,6 +178,8 @@ def init_email_db() -> None:
 
                 account_id INTEGER,
 
+                workspace_id INTEGER,
+
                 thread_id TEXT,
 
                 sender TEXT,
@@ -227,6 +229,7 @@ def init_email_db() -> None:
         required_columns = {
             "message_id": "TEXT",
             "account_id": "INTEGER",
+            "workspace_id": "INTEGER",
             "thread_id": "TEXT",
             "sender": "TEXT",
             "recipient": "TEXT",
@@ -321,6 +324,7 @@ def save_email(
     email: Email,
     status: str = "new",
     account_id: Optional[int] = None,
+    workspace_id: Optional[int] = None,
 ) -> None:
     """
     Save an incoming Gmail email.
@@ -362,6 +366,7 @@ def save_email(
             INSERT OR IGNORE INTO emails (
                 message_id,
                 account_id,
+                workspace_id,
                 thread_id,
                 sender,
                 recipient,
@@ -372,11 +377,12 @@ def save_email(
                 status,
                 message_type
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 email.message_id,
                 account_id,
+                workspace_id,
                 email.thread_id,
                 email.sender,
                 email.recipient,
@@ -401,6 +407,7 @@ def save_email(
 
 def get_email(
     message_id: str,
+    account_id: Optional[int] = None,
 ) -> Optional[Dict[str, Any]]:
     """
     Return one email by Gmail message ID.
@@ -416,9 +423,10 @@ def get_email(
             SELECT *
             FROM emails
             WHERE message_id = ?
+              AND (? IS NULL OR account_id = ?)
             LIMIT 1
             """,
-            (message_id,),
+            (message_id, account_id, account_id),
         ).fetchone()
 
         if row is None:
@@ -437,6 +445,7 @@ def get_email(
 def update_email_status(
     message_id: str,
     status: str,
+    account_id: Optional[int] = None,
 ) -> None:
     """
     Update processing status.
@@ -452,10 +461,13 @@ def update_email_status(
             UPDATE emails
             SET status = ?
             WHERE message_id = ?
+              AND (? IS NULL OR account_id = ?)
             """,
             (
                 status,
                 message_id,
+                account_id,
+                account_id,
             ),
         )
 
