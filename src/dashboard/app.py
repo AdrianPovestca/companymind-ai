@@ -86,11 +86,9 @@ app = Flask(
 )
 secret_key = os.environ.get("PLATREMO_SECRET_KEY", "").strip()
 if not secret_key:
-    app.logger.warning(
-        "PLATREMO_SECRET_KEY is not configured. "
-        "Set a long random secret in production."
+    raise RuntimeError(
+        "PLATREMO_SECRET_KEY must be configured before starting PlatRemo."
     )
-    secret_key = "development-only-change-me"
 app.config["SECRET_KEY"] = secret_key
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
