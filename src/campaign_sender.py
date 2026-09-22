@@ -1382,15 +1382,21 @@ class CampaignSender:
             # COMPLETE
             # ----------------------------------------------------------
 
+            final_status = (
+                "failed"
+                if stats["failed"] > 0 and stats["sent"] == 0
+                else "completed"
+            )
+
             update_campaign_status(
                 campaign_id,
-                "completed",
+                final_status,
             )
 
             add_campaign_log(
                 str(uuid.uuid4()),
                 campaign_id,
-                "complete",
+                "complete" if final_status == "completed" else "failed",
                 (
                     "Campaign completed: "
                     f"{stats['sent']} sent, "
