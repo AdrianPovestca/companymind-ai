@@ -63,12 +63,13 @@ logging.basicConfig(
 def _has_reply_for_email(
     message_id: str,
     thread_id: str,
+    account_id: int | None = None,
 ) -> bool:
     """
     Check whether the agent has already created a reply
     for the specified incoming email.
     """
-    replies = get_replies_for_thread(thread_id)
+    replies = get_replies_for_thread(thread_id, account_id=account_id)
     reply_prefix = f"reply-{message_id}"
 
     return any(
@@ -144,7 +145,7 @@ def process_email(
     )
 
     # 6. Load complete thread history
-    thread = get_thread(email.thread_id)
+    thread = get_thread(email.thread_id, account_id=account_id)
 
     logger.info(
         "Thread history available: %d messages",
@@ -158,6 +159,7 @@ def process_email(
         if _has_reply_for_email(
             message_id=email.message_id,
             thread_id=email.thread_id,
+            account_id=account_id,
         ):
             logger.info(
                 "Reply already exists for %s. Skipping duplicate reply.",
