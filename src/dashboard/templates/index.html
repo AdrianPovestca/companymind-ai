@@ -4248,7 +4248,21 @@ a,
         const greeting = document.getElementById("greetingTitle");
         if (!greeting) return;
 
-        const hour = new Date().getHours();
+        const saved = JSON.parse(localStorage.getItem("platremo-settings") || "{}");
+        const timeZone = saved.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+        let hour;
+        try {
+            hour = Number(
+                new Intl.DateTimeFormat("en-US", {
+                    hour: "numeric",
+                    hour12: false,
+                    timeZone
+                }).format(new Date())
+            );
+        } catch (_) {
+            hour = new Date().getHours();
+        }
 
         let message = "Good evening";
 
@@ -4265,6 +4279,7 @@ a,
        INITIAL LOAD
     ================================================================ */
 
+    updateGreeting();
     refreshDashboard();
 
     setInterval(
