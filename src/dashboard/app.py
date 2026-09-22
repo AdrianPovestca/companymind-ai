@@ -425,6 +425,11 @@ def dashboard():
     return render_template("index.html")
 
 
+@app.route("/settings")
+def settings():
+    return render_template("settings.html")
+
+
 @app.route("/accounts")
 def accounts():
     return render_template("accounts.html")
