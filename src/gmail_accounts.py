@@ -247,7 +247,7 @@ def upsert_gmail_account(
                 """
                 SELECT COUNT(*)
                 FROM gmail_accounts
-                WHERE workspace_id = ?
+                WHERE workspace_id = ? AND status = 'connected'
                 """,
                 (workspace_id,),
             ).fetchone()[0]
@@ -296,7 +296,7 @@ def set_default_gmail_account(account_id: int, workspace_id: int) -> bool:
             """
             SELECT id
             FROM gmail_accounts
-            WHERE id = ? AND workspace_id = ?
+            WHERE id = ? AND workspace_id = ? AND status = 'connected'
             """,
             (account_id, workspace_id),
         ).fetchone()
