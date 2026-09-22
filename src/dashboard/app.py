@@ -1708,7 +1708,7 @@ def approve_email(email_id):
             ), 404
 
         conn.execute(
-            """
+            f"""
             UPDATE emails
             SET
                 decision_action = 'approved',
@@ -1716,8 +1716,9 @@ def approve_email(email_id):
                 requires_human = 0,
                 reviewed_at = CURRENT_TIMESTAMP
             WHERE message_id = ?
+              AND account_id IN ({placeholders})
             """,
-            (email_id,),
+            (email_id, *account_ids),
         )
 
         conn.commit()
@@ -1745,7 +1746,6 @@ def approve_email(email_id):
         ), 500
 
 
-# ============================================================
 # REJECT EMAIL
 # ============================================================
 
@@ -1790,7 +1790,7 @@ def reject_email(email_id):
             ), 404
 
         conn.execute(
-            """
+            f"""
             UPDATE emails
             SET
                 decision_action = 'rejected',
@@ -1798,8 +1798,9 @@ def reject_email(email_id):
                 requires_human = 0,
                 reviewed_at = CURRENT_TIMESTAMP
             WHERE message_id = ?
+              AND account_id IN ({placeholders})
             """,
-            (email_id,),
+            (email_id, *account_ids),
         )
 
         conn.commit()
@@ -1827,7 +1828,6 @@ def reject_email(email_id):
         ), 500
 
 
-# ============================================================
 # PROCESS EMAILS
 # ============================================================
 
