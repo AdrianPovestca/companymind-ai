@@ -787,6 +787,13 @@ def _run_command(command):
         GMAIL_TOKEN_PATH
     )
 
+    workspace_id = os.environ.get("PLATREMO_WORKSPACE_ID", "").strip()
+    if workspace_id.isdigit():
+        env["PLATREMO_WORKSPACE_ID"] = workspace_id
+        default_account = get_default_gmail_account(int(workspace_id))
+        if default_account:
+            env["PLATREMO_GMAIL_ACCOUNT_ID"] = str(default_account["id"])
+
     env["PYTHONPATH"] = str(BASE_DIR)
 
     try:
