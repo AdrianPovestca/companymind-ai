@@ -10,7 +10,10 @@ from typing import Any, Dict, List
 from src.email_database import get_connection
 
 
-def get_thread(thread_id: str) -> List[Dict[str, Any]]:
+def get_thread(
+    thread_id: str,
+    account_id: int | None = None,
+) -> List[Dict[str, Any]]:
     """
     Return all messages belonging to a thread, oldest first.
 
@@ -40,6 +43,7 @@ def get_thread(thread_id: str) -> List[Dict[str, Any]]:
                 message_type
             FROM emails
             WHERE thread_id = ?
+              AND (? IS NULL OR account_id = ?)
             ORDER BY
                 CASE
                     WHEN timestamp IS NULL OR timestamp = ''
@@ -49,7 +53,7 @@ def get_thread(thread_id: str) -> List[Dict[str, Any]]:
                 created_at ASC,
                 rowid ASC
             """,
-            (thread_id,),
+            (thread_id, account_id, account_id),
         ).fetchall()
 
         return [dict(row) for row in rows]
@@ -58,13 +62,16 @@ def get_thread(thread_id: str) -> List[Dict[str, Any]]:
         conn.close()
 
 
-def get_thread_context(thread_id: str) -> str:
+def get_thread_context(
+    thread_id: str,
+    account_id: int | None = None,
+) -> str:
     """
     Build readable context from the complete email thread.
 
     Returns an empty string when the thread does not exist.
     """
-    messages = get_thread(thread_id)
+    messages = get_thread(thread_id, account_id=account_id)
 
     if not messages:
         return ""
