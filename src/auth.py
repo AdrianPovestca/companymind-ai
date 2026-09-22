@@ -467,6 +467,8 @@ def csrf_valid(auth):
     if not supplied and request.is_json:
         payload = request.get_json(silent=True) or {}
         supplied = payload.get("_csrf")
+    if not supplied:
+        supplied = request.cookies.get("platremo_csrf")
     return bool(supplied) and secrets.compare_digest(
         str(supplied),
         str(auth["csrf_token"]),
@@ -539,9 +541,6 @@ def setup_auth(app):
         if request.endpoint in {
             "login",
             "logout",
-            "auth_me",
-            "auth_workspaces",
-            "auth_switch_workspace",
             "health",
             "ready",
         }:
@@ -565,5 +564,20 @@ def setup_auth(app):
 
         request.auth = auth
         return None
+
+    @app.after_request
+    def expose_csrf_cookie(response):
+        auth = current_auth()
+        if auth:
+            response.set_cookie(
+                "platremo_csrf",
+                auth["csrf_token"],
+                httponly=False,
+                secure=app.config.get("SESSION_COOKIE_SECURE", True),
+                samesite="Lax",
+                max_age=SESSION_TTL_HOURS * 3600,
+                path="/",
+            )
+        return response
 
     return app
