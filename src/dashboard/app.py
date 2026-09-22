@@ -1230,6 +1230,13 @@ def agent_status():
         agent_state["workspace_id"] is None
         or agent_state["workspace_id"] == auth["workspace_id"]
     )
+    selected_account = None
+    if same_workspace and agent_state["account_id"] is not None:
+        selected_account = get_gmail_account(
+            agent_state["account_id"],
+            auth["workspace_id"],
+        )
+
     credentials_ok, token_ok = credentials_available()
 
     return jsonify(
@@ -1241,12 +1248,19 @@ def agent_status():
             "last_output": agent_state["last_output"] if same_workspace else None,
             "credentials_available": credentials_ok,
             "token_available": token_ok,
-            "credentials_path": str(
-                GMAIL_CREDENTIALS_PATH
+            "account": (
+                {
+                    "id": selected_account["id"],
+                    "email": selected_account["email"],
+                    "status": selected_account["status"],
+                    "is_default": bool(selected_account["is_default"]),
+                }
+                if selected_account
+                else None
             ),
-            "token_path": str(
-                GMAIL_TOKEN_PATH
-            ),
+            "account_id": selected_account["id"] if selected_account else None,
+            "credentials_path": str(GMAIL_CREDENTIALS_PATH),
+            "token_path": str(GMAIL_TOKEN_PATH),
             "status": (
                 "Running"
                 if agent_state["running"] and same_workspace
@@ -1284,8 +1298,39 @@ def start_agent():
             }
         ), 409
 
-    default_account = get_default_gmail_account(auth["workspace_id"])
-    if not default_account:
+    payload = request.get_json(silent=True) or {}
+    requested_account_id = payload.get("account_id")
+
+    try:
+        requested_account_id = (
+            int(requested_account_id)
+            if requested_account_id not in (None, "")
+            else None
+        )
+    except (TypeError, ValueError):
+        return jsonify(
+            {
+                "ok": False,
+                "error": "Invalid Gmail account.",
+            }
+        ), 400
+
+    if requested_account_id is not None:
+        selected_account = get_gmail_account(
+            requested_account_id,
+            auth["workspace_id"],
+        )
+        if not selected_account or selected_account.get("status") != "connected":
+            return jsonify(
+                {
+                    "ok": False,
+                    "error": "The selected Gmail account is not available in this workspace.",
+                }
+            ), 400
+    else:
+        selected_account = get_default_gmail_account(auth["workspace_id"])
+
+    if not selected_account:
         return jsonify(
             {
                 "ok": False,
@@ -1294,7 +1339,7 @@ def start_agent():
         ), 400
 
     agent_state["workspace_id"] = auth["workspace_id"]
-    agent_state["account_id"] = default_account["id"]
+    agent_state["account_id"] = selected_account["id"]
     agent_state["running"] = True
     agent_state["started_at"] = time.time()
     agent_state["last_error"] = None
@@ -1313,12 +1358,21 @@ def start_agent():
         actor=auth["email"],
         entity_type="agent",
         entity_id="email-agent",
+        metadata={
+            "workspace_id": auth["workspace_id"],
+            "account_id": selected_account["id"],
+            "account_email": selected_account["email"],
+        },
     )
 
     return jsonify(
         {
             "ok": True,
             "message": "Agent started.",
+            "account": {
+                "id": selected_account["id"],
+                "email": selected_account["email"],
+            },
         }
     )
 
@@ -1352,12 +1406,17 @@ def stop_agent():
         actor=auth["email"],
         entity_type="agent",
         entity_id="email-agent",
+        metadata={
+            "workspace_id": auth["workspace_id"],
+            "account_id": agent_state["account_id"],
+        },
     )
 
     return jsonify(
         {
             "ok": True,
             "message": "Stop requested.",
+            "account_id": agent_state["account_id"],
         }
     )
 
