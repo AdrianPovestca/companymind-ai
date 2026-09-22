@@ -800,98 +800,33 @@ def get_email_stats(account_ids: Optional[List[int]] = None) -> Dict[str, int]:
 # ================================================================
 
 def get_history_stats(account_ids: Optional[List[int]] = None) -> Dict[str, int]:
-    """
-    Return category statistics for the complete local history.
-    """
+    """Return category statistics for the workspace's Gmail accounts."""
 
     init_email_db()
-
     conn = get_connection()
 
     try:
-        total = conn.execute(
-            """
-            SELECT COUNT(*)
-            FROM emails
-            """
-        ).fetchone()[0]
+        scope_sql, scope_params = _account_scope(account_ids)
 
-        auto_replies = conn.execute(
-            """
-            SELECT COUNT(*)
-            FROM emails
-            WHERE LOWER(
-                COALESCE(
-                    decision_action,
-                    ''
-                )
-            ) IN (
-                'auto_reply',
-                'auto_reply_sent',
-                'reply'
-            )
-            """
-        ).fetchone()[0]
-
-        human_reviews = conn.execute(
-            """
-            SELECT COUNT(*)
-            FROM emails
-            WHERE requires_human = 1
-            """
-        ).fetchone()[0]
-
-        promotions = conn.execute(
-            """
-            SELECT COUNT(*)
-            FROM emails
-            WHERE LOWER(
-                COALESCE(
-                    decision_intent,
-                    ''
-                )
-            ) = 'promotion'
-            OR LOWER(
-                COALESCE(
-                    decision_action,
-                    ''
-                )
-            ) = 'ignored_promotion'
-            OR LOWER(
-                COALESCE(
-                    decision_action,
-                    ''
-                )
-            ) = 'ignore_promotion'
-            """
-        ).fetchone()[0]
-
-        spam = conn.execute(
-            """
-            SELECT COUNT(*)
-            FROM emails
-            WHERE LOWER(
-                COALESCE(
-                    decision_intent,
-                    ''
-                )
-            ) = 'spam'
-            """
-        ).fetchone()[0]
+        def count_where(condition: str) -> int:
+            row = conn.execute(
+                f"SELECT COUNT(*) FROM emails WHERE {scope_sql} AND ({condition})",
+                scope_params,
+            ).fetchone()
+            return int(row[0] or 0)
 
         return {
-            "total": int(total or 0),
-            "auto_replies": int(
-                auto_replies or 0
+            "total": count_where("1 = 1"),
+            "auto_replies": count_where(
+                "LOWER(COALESCE(decision_action, '')) IN ('auto_reply', 'auto_reply_sent', 'reply')"
             ),
-            "human_reviews": int(
-                human_reviews or 0
+            "human_reviews": count_where("requires_human = 1"),
+            "promotions": count_where(
+                "LOWER(COALESCE(decision_intent, '')) = 'promotion' "
+                "OR LOWER(COALESCE(decision_action, '')) IN ('ignored_promotion', 'ignore_promotion')"
             ),
-            "promotions": int(
-                promotions or 0
-            ),
-            "spam": int(
-                spam or 0
+            "spam": count_where(
+                "LOWER(COALESCE(decision_intent, '')) = 'spam'"
             ),
         }
 
