@@ -2738,6 +2738,99 @@ def send_campaign(campaign_id):
 
 
 # ============================================================
+# DELETE CAMPAIGN
+# ============================================================
+
+@app.route(
+    "/api/campaigns/<campaign_id>",
+    methods=["DELETE"],
+)
+def delete_campaign(campaign_id):
+
+    try:
+
+        init_campaign_db()
+
+        conn = get_connection()
+
+        row = conn.execute(
+            """
+            SELECT
+                id,
+                name,
+                status
+            FROM campaigns
+            WHERE id = ?
+            """,
+            (campaign_id,),
+        ).fetchone()
+
+        if not row:
+
+            conn.close()
+
+            return jsonify(
+                {
+                    "ok": False,
+                    "error": "Campaign not found.",
+                }
+            ), 404
+
+        status = str(
+            row["status"] or ""
+        ).lower()
+
+        if status in {
+            "started",
+            "sending",
+        }:
+
+            conn.close()
+
+            return jsonify(
+                {
+                    "ok": False,
+                    "error": (
+                        "A campaign that is currently sending "
+                        "cannot be deleted."
+                    ),
+                }
+            ), 409
+
+        conn.execute(
+            """
+            DELETE FROM campaigns
+            WHERE id = ?
+            """,
+            (campaign_id,),
+        )
+
+        conn.commit()
+        conn.close()
+
+        return jsonify(
+            {
+                "ok": True,
+                "campaign_id": campaign_id,
+                "message": "Campaign deleted.",
+            }
+        )
+
+    except Exception as exc:
+
+        app.logger.exception(
+            "Delete campaign failed."
+        )
+
+        return jsonify(
+            {
+                "ok": False,
+                "error": str(exc),
+            }
+        ), 500
+
+
+# ============================================================
 # CAMPAIGN RECIPIENTS
 # ============================================================
 
