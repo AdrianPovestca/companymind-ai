@@ -2441,7 +2441,7 @@ html.dark table tbody tr:hover { background: rgba(254,215,165,.025); }
                     Email operations
                 </div>
 
-                <h1>
+                <h1 id="greetingTitle">
                     Good morning, Adrian.
                 </h1>
 
@@ -4028,6 +4028,27 @@ html.dark table tbody tr:hover { background: rgba(254,215,165,.025); }
                 minute: "2-digit"
             }
         );
+    }
+
+    /* ================================================================
+       TIME-AWARE GREETING
+    ================================================================ */
+
+    function updateGreeting() {
+        const greeting = document.getElementById("greetingTitle");
+        if (!greeting) return;
+
+        const hour = new Date().getHours();
+
+        let message = "Good evening";
+
+        if (hour >= 5 && hour < 12) {
+            message = "Good morning";
+        } else if (hour >= 12 && hour < 18) {
+            message = "Good afternoon";
+        }
+
+        greeting.textContent = message + ", Adrian.";
     }
 
     /* ================================================================
