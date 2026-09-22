@@ -535,6 +535,12 @@ def api_save_settings():
         if not isinstance(settings, dict):
             return jsonify({"ok": False, "error": "Settings must be an object."}), 400
         saved = save_settings(settings)
+        record_audit(
+            "settings_updated",
+            actor="workspace_owner",
+            entity_type="settings",
+            metadata={"keys": sorted(settings.keys())},
+        )
         return jsonify({"ok": True, "settings": saved})
     except Exception as exc:
         app.logger.exception("Save settings failed.")
@@ -713,6 +719,13 @@ def start_agent():
 
     thread.start()
 
+    record_audit(
+        "agent_started",
+        actor="workspace_owner",
+        entity_type="agent",
+        entity_id="email-agent",
+    )
+
     return jsonify(
         {
             "ok": True,
@@ -732,6 +745,13 @@ def start_agent():
 def stop_agent():
 
     agent_state["running"] = False
+
+    record_audit(
+        "agent_stop_requested",
+        actor="workspace_owner",
+        entity_type="agent",
+        entity_id="email-agent",
+    )
 
     return jsonify(
         {
