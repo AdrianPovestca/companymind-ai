@@ -35,6 +35,8 @@ def handle_urgent_emails():
     init_email_db()
     raw_account_id = os.environ.get("PLATREMO_GMAIL_ACCOUNT_ID", "").strip()
     account_id = int(raw_account_id) if raw_account_id.isdigit() else None
+    raw_workspace_id = os.environ.get("PLATREMO_WORKSPACE_ID", "").strip()
+    workspace_id = int(raw_workspace_id) if raw_workspace_id.isdigit() else None
 
     try:
         conn = get_connection()
@@ -96,7 +98,7 @@ def handle_urgent_emails():
     # when those Railway environment variables exist.
     #
     # Otherwise it falls back to the configured files.
-    gmail = GmailEmailConnector()
+    gmail = GmailEmailConnector(account_id=account_id, workspace_id=workspace_id)
 
     sent_count = 0
 
