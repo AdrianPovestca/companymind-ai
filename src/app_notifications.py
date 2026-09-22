@@ -4,6 +4,7 @@ Keeps product events such as scheduled campaigns, sends, completions,
 failures, and urgent email alerts in one lightweight notification inbox.
 """
 
+import os
 import sqlite3
 import uuid
 from datetime import datetime, timezone
@@ -12,7 +13,7 @@ from typing import Optional
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DB_PATH = BASE_DIR / "emails.db"
+DB_PATH = Path(os.environ.get("DB_PATH", str(BASE_DIR / "emails.db"))).expanduser()
 
 
 def get_connection() -> sqlite3.Connection:
