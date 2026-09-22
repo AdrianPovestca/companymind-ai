@@ -1235,7 +1235,7 @@ def agent_status():
             ),
             "status": (
                 "Running"
-                if agent_state["running"]
+                if agent_state["running"] and same_workspace
                 else "Stopped"
             ),
         }
@@ -1281,6 +1281,10 @@ def start_agent():
 
     agent_state["workspace_id"] = auth["workspace_id"]
     agent_state["account_id"] = default_account["id"]
+    agent_state["running"] = True
+    agent_state["started_at"] = time.time()
+    agent_state["last_error"] = None
+    agent_state["last_output"] = None
 
     thread = threading.Thread(
         target=_pipeline,
