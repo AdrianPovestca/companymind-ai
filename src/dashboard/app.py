@@ -459,6 +459,16 @@ def intro():
     return render_template("intro.html")
 
 
+@app.route("/email-agent")
+def email_agent():
+    return render_template("email_agent.html")
+
+
+@app.route("/notifications")
+def notifications():
+    return render_template("notifications.html")
+
+
 @app.route("/review")
 def review():
     return render_template("review.html")
