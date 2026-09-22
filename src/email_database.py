@@ -979,12 +979,42 @@ def save_reply(
     )
 
 
+def get_replies_for_thread(
+    thread_id: str,
+    account_id: Optional[int] = None,
+) -> List[Dict[str, Any]]:
+    """Return outgoing replies for one Gmail account/thread."""
+    if not thread_id:
+        return []
+
+    init_email_db()
+    conn = get_connection()
+    try:
+        rows = conn.execute(
+            """
+            SELECT *
+            FROM emails
+            WHERE thread_id = ?
+              AND message_type = 'reply'
+              AND (? IS NULL OR account_id = ?)
+            ORDER BY
+                COALESCE(NULLIF(timestamp, ''), created_at) ASC,
+                id ASC
+            """,
+            (thread_id, account_id, account_id),
+        ).fetchall()
+        return [dict(row) for row in rows]
+    finally:
+        conn.close()
+
+
 # ================================================================
 # THREAD HELPERS
 # ================================================================
 
 def get_thread_messages(
     thread_id: str,
+    account_id: Optional[int] = None,
 ) -> List[Dict[str, Any]]:
     """
     Return all messages from one Gmail thread.
@@ -1003,6 +1033,7 @@ def get_thread_messages(
             SELECT *
             FROM emails
             WHERE thread_id = ?
+              AND (? IS NULL OR account_id = ?)
             ORDER BY
                 CASE
                     WHEN timestamp IS NULL
@@ -1014,6 +1045,8 @@ def get_thread_messages(
             """,
             (
                 thread_id,
+                account_id,
+                account_id,
             ),
         ).fetchall()
 
