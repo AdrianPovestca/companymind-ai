@@ -25,6 +25,7 @@ from src.email_database import (
     get_human_review_queue,
 )
 from src.gmail_reply_sender import send_replies
+from src.gmail_email_connector import GmailEmailConnector
 from src.gmail_accounts import (
     init_gmail_accounts_db,
     list_gmail_accounts,
@@ -502,32 +503,29 @@ GMAIL_TOKEN_PATH = Path(
 )
 
 
-def credentials_available():
+def credentials_available(workspace_id=None, account_id=None):
     """
-    Check whether Gmail credentials are available.
+    Report Gmail OAuth readiness.
 
-    Supports:
-    - Secret files
-    - Environment variables containing JSON
+    OAuth client credentials are needed to connect/reconnect an account.
+    Runtime token readiness comes from the workspace-scoped Gmail account
+    registry, not from a global GMAIL_TOKEN_JSON environment variable.
     """
+    credentials_json = os.environ.get("GMAIL_CREDENTIALS_JSON", "").strip()
+    credentials_ok = bool(credentials_json) or GMAIL_CREDENTIALS_PATH.is_file()
 
-    credentials_json = os.environ.get(
-        "GMAIL_CREDENTIALS_JSON"
-    )
-
-    token_json = os.environ.get(
-        "GMAIL_TOKEN_JSON"
-    )
-
-    credentials_ok = (
-        bool(credentials_json)
-        or GMAIL_CREDENTIALS_PATH.is_file()
-    )
-
-    token_ok = (
-        bool(token_json)
-        or GMAIL_TOKEN_PATH.is_file()
-    )
+    token_ok = False
+    if workspace_id is not None:
+        account = (
+            get_gmail_account(account_id, workspace_id)
+            if account_id is not None
+            else get_default_gmail_account(workspace_id)
+        )
+        token_ok = bool(
+            account
+            and account.get("status") == "connected"
+            and account.get("token_encrypted")
+        )
 
     return credentials_ok, token_ok
 
@@ -783,10 +781,6 @@ def _run_command(command, workspace_id=None, account_id=None):
 
     env["GMAIL_CREDENTIALS_PATH"] = str(
         GMAIL_CREDENTIALS_PATH
-    )
-
-    env["GMAIL_TOKEN_PATH"] = str(
-        GMAIL_TOKEN_PATH
     )
 
     selected_workspace_id = (
@@ -1237,7 +1231,10 @@ def agent_status():
             auth["workspace_id"],
         )
 
-    credentials_ok, token_ok = credentials_available()
+    credentials_ok, token_ok = credentials_available(
+        auth["workspace_id"],
+        selected_account["id"] if selected_account else None,
+    )
 
     return jsonify(
         {
@@ -1337,6 +1334,27 @@ def start_agent():
                 "error": "Connect a Gmail account in Email Accounts before starting the agent.",
             }
         ), 400
+
+    # Preflight the selected account before changing agent state.
+    # This catches revoked/expired OAuth tokens synchronously instead of
+    # reporting "started" while the background pipeline fails immediately.
+    try:
+        GmailEmailConnector(
+            account_id=selected_account["id"],
+            workspace_id=auth["workspace_id"],
+        )
+    except Exception as exc:
+        app.logger.warning(
+            "Gmail account %s failed agent preflight: %s",
+            selected_account["id"],
+            exc,
+        )
+        return jsonify({
+            "ok": False,
+            "error": str(exc),
+            "account_id": selected_account["id"],
+            "account_email": selected_account["email"],
+        }), 400
 
     previous_account_id = (
         agent_state["account_id"]
