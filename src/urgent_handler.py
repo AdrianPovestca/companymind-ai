@@ -20,6 +20,7 @@ from src.email_database import (
 from src.gmail_email_connector import (
     GmailEmailConnector,
 )
+from src.gmail_accounts import get_gmail_account
 
 
 def handle_urgent_emails():
@@ -34,9 +35,14 @@ def handle_urgent_emails():
     # Make sure the database exists before querying it.
     init_email_db()
     raw_account_id = os.environ.get("PLATREMO_GMAIL_ACCOUNT_ID", "").strip()
-    account_id = int(raw_account_id) if raw_account_id.isdigit() else None
     raw_workspace_id = os.environ.get("PLATREMO_WORKSPACE_ID", "").strip()
-    workspace_id = int(raw_workspace_id) if raw_workspace_id.isdigit() else None
+    if not raw_account_id.isdigit() or not raw_workspace_id.isdigit():
+        raise RuntimeError("PlatRemo runtime Gmail account context is required.")
+    account_id = int(raw_account_id)
+    workspace_id = int(raw_workspace_id)
+    account = get_gmail_account(account_id, workspace_id)
+    if not account or account.get("status") != "connected":
+        raise RuntimeError("Selected Gmail account is not connected to the active workspace.")
 
     try:
         conn = get_connection()
