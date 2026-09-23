@@ -120,9 +120,7 @@ def send_replies():
         return 0
 
     try:
-        # GmailEmailConnector automatically uses:
-        # GMAIL_CREDENTIALS_JSON / GMAIL_TOKEN_JSON
-        # or GMAIL_CREDENTIALS_PATH / GMAIL_TOKEN_PATH
+        # GmailEmailConnector uses the workspace Gmail account registry.
         gmail = GmailEmailConnector(account_id=account_id, workspace_id=workspace_id)
 
     except Exception as exc:
