@@ -54,10 +54,6 @@ DEFAULT_CREDENTIALS_PATH = (
     BASE_DIR / "gmail_oauth_credentials.json"
 )
 
-DEFAULT_TOKEN_PATH = (
-    BASE_DIR / "gmail_token.json"
-)
-
 
 # ================================================================
 # GMAIL API RATE LIMIT SETTINGS
@@ -87,15 +83,11 @@ class GmailEmailConnector:
     Authentication uses the workspace Gmail account registry.
     OAuth client credentials are loaded only for the connect flow.
 
-    Railway deployments should preferably use the JSON
-    environment variables because the container filesystem
-    is not guaranteed to contain local credential files.
     """
 
     def __init__(
         self,
         credentials_path: Optional[str] = None,
-        token_path: Optional[str] = None,
         account_id: Optional[int] = None,
         workspace_id: Optional[int] = None,
     ) -> None:
@@ -127,13 +119,7 @@ class GmailEmailConnector:
             )
         )
 
-        self.token_path = Path(
-            token_path
-            or os.getenv(
-                "GMAIL_TOKEN_PATH",
-                str(DEFAULT_TOKEN_PATH),
-            )
-        )
+
 
         self.service = self._authenticate()
 
@@ -356,35 +342,6 @@ class GmailEmailConnector:
             credentials=credentials,
             cache_discovery=False,
         )
-
-    def _save_credentials(
-        self,
-        credentials: Credentials,
-    ) -> None:
-        """
-        Persist OAuth credentials locally when possible.
-
-        Railway environment variables remain the source of truth.
-        """
-
-        try:
-
-            self.token_path.parent.mkdir(
-                parents=True,
-                exist_ok=True,
-            )
-
-            self.token_path.write_text(
-                credentials.to_json(),
-                encoding="utf-8",
-            )
-
-        except Exception as exc:
-
-            print(
-                "Warning: could not persist Gmail token to "
-                f"{self.token_path}: {exc}"
-            )
 
     # ============================================================
     # GMAIL API REQUEST HELPER
