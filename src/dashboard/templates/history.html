@@ -2049,6 +2049,66 @@ html{scroll-behavior:auto!important;background:var(--pr-page)!important}body{bac
 body.page-leaving{opacity:1!important;transform:none!important;pointer-events:auto!important}
 @media(prefers-reduced-motion:reduce){.sidebar,.main{transition:none!important}.main,.content,.page{animation:none!important}}@media(max-width:700px){.sidebar{width:var(--pr-sidebar-closed)!important;min-width:var(--pr-sidebar-closed)!important}.main{margin-left:var(--pr-sidebar-closed)!important;width:calc(100% - var(--pr-sidebar-closed))!important}.collapse-button{display:none!important}}
 </style>
+<style id="platremo-layout-corrections">
+/* Final alignment corrections */
+.sidebar .brand,.sidebar .brand-copy,.sidebar .logo{flex-shrink:0}
+.sidebar .brand{min-height:64px!important;padding:5px 12px 20px!important;gap:12px!important}
+.sidebar .brand-mark,.sidebar .logo{width:38px!important;height:38px!important;flex:0 0 38px!important;border-radius:11px!important}
+.sidebar .brand-name{font-size:21px!important;line-height:1!important}
+.sidebar .nav-label,.sidebar .sidebar-label{padding:0 12px 8px!important}
+.sidebar .nav-item,.sidebar .nav-link{height:43px!important;min-height:43px!important;margin:2px 0!important;padding:0 12px!important;border-radius:10px!important;font-size:12px!important}
+.sidebar .nav{gap:0!important}
+.sidebar .nav-icon{width:20px!important;height:20px!important;flex:0 0 20px!important}
+.sidebar .profile{min-height:60px!important}
+body.page-dashboard .welcome{
+  position:relative!important;
+  display:block!important;
+  padding:0 0 26px!important;
+  margin-bottom:24px!important;
+  border-bottom:1px solid var(--pr-line)!important;
+}
+body.page-dashboard .welcome .eyebrow{margin-bottom:10px!important}
+body.page-dashboard .welcome h1{
+  display:block!important;
+  max-width:760px!important;
+  font-size:clamp(38px,3.2vw,52px)!important;
+  line-height:1.02!important;
+  letter-spacing:-2.2px!important;
+}
+body.page-dashboard .welcome p{
+  display:block!important;
+  max-width:650px!important;
+  margin-top:12px!important;
+  padding-right:260px!important;
+  font-size:13px!important;
+  line-height:1.55!important;
+}
+body.page-dashboard .welcome::after{
+  position:absolute!important;
+  right:0!important;
+  bottom:31px!important;
+  content:"WORKSPACE OVERVIEW"!important;
+  color:var(--pr-muted)!important;
+  font-size:9px!important;
+  font-weight:800!important;
+  letter-spacing:1.7px!important;
+}
+body.page-review .overview-card.highlight{
+  background:#30495b!important;
+  color:#fff!important;
+  border-color:transparent!important;
+}
+body.page-review .overview-card.highlight .overview-title,
+body.page-review .overview-card.highlight .overview-value{color:#fff!important}
+body.page-review .overview-card.highlight .overview-description{color:rgba(255,255,255,.68)!important}
+body.page-settings .settings-layout{grid-template-columns:190px minmax(0,760px)!important;gap:44px!important}
+body.page-settings .page{padding-top:42px!important}
+body.page-settings .settings-nav{position:sticky!important;top:24px!important}
+@media(max-width:900px){
+ body.page-dashboard .welcome p{padding-right:0!important}
+ body.page-dashboard .welcome::after{display:none!important}
+}
+</style>
 </head>
 
 <body>
@@ -2864,6 +2924,8 @@ body.page-leaving{opacity:1!important;transform:none!important;pointer-events:au
 <script id="platremo-canonical-navigation">
 (function(){
  const app=document.querySelector('.app'),sidebar=document.querySelector('.sidebar');if(!app||!sidebar)return;
+ const map={'/':'page-dashboard','/dashboard':'page-dashboard','/history':'page-history','/campaigns':'page-campaigns','/review':'page-review','/email-agent':'page-email-agent','/email_agent':'page-email-agent','/notifications':'page-notifications','/settings':'page-settings','/accounts':'page-accounts'};
+ const pc=map[window.location.pathname];if(pc)document.body.classList.add(pc);
  let toggle=sidebar.querySelector('.collapse-button');
  if(!toggle){toggle=document.createElement('button');toggle.type='button';toggle.className='collapse-button';toggle.setAttribute('aria-label','Collapse sidebar');toggle.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 7-5 5 5 5"/></svg>';sidebar.appendChild(toggle)}
  const key='platremo-sidebar',apply=c=>{app.classList.toggle('collapsed',c);toggle.setAttribute('aria-label',c?'Expand sidebar':'Collapse sidebar');toggle.title=c?'Expand sidebar':'Collapse sidebar'};
