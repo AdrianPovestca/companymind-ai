@@ -667,6 +667,210 @@ body{
 .nav-link:hover{background:var(--panel2);color:var(--text)}
 .nav-link.active{background:rgba(45,67,84,.10);color:var(--navy)}
 
+
+/* ============================================================
+   PLATREMO VISUAL SYSTEM 3.0
+   A real shell redesign: dark navigation rail, unified surfaces,
+   stronger hierarchy, consistent controls, and calmer spacing.
+============================================================ */
+:root{
+    --pr-rail:#202b33;
+    --pr-rail-2:#172128;
+    --pr-rail-text:#dfe5e1;
+    --pr-rail-muted:#91a09a;
+    --pr-bg:#f4f3ed;
+    --pr-surface:#fffefa;
+    --pr-surface-2:#eeeee8;
+    --pr-text:#1d2428;
+    --pr-muted:#7a817c;
+    --pr-line:rgba(29,36,40,.10);
+    --pr-line-strong:rgba(29,36,40,.16);
+    --pr-accent:#2d4354;
+    --pr-warm:#fed7a5;
+    --pr-radius:14px;
+    --pr-radius-sm:10px;
+    --pr-shadow:0 8px 28px rgba(25,31,34,.055);
+}
+html.dark, body.dark{
+    --pr-bg:#171a20;
+    --pr-surface:#20242c;
+    --pr-surface-2:#282d36;
+    --pr-text:#f4f3ed;
+    --pr-muted:#9ca39e;
+    --pr-line:rgba(244,243,237,.09);
+    --pr-line-strong:rgba(244,243,237,.15);
+}
+html,body{background:var(--pr-bg)!important;color:var(--pr-text)}
+body{
+    transition:background-color 380ms cubic-bezier(.22,.8,.24,1),color 280ms ease;
+}
+
+/* ---- Navigation rail: intentionally different from the content ---- */
+.sidebar{
+    background:var(--pr-rail)!important;
+    color:var(--pr-rail-text)!important;
+    border-right:1px solid rgba(255,255,255,.07)!important;
+    box-shadow:10px 0 34px rgba(16,22,26,.07);
+}
+html.dark .sidebar, body.dark .sidebar{
+    background:#11161b!important;
+    border-right-color:rgba(255,255,255,.065)!important;
+}
+.brand{border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:20px}
+.brand-name{color:#f4f3ed!important}
+.brand-subtitle,.brand-sub{color:var(--pr-rail-muted)!important}
+.nav-label{color:#718079!important}
+.nav-item,.nav-link{
+    color:#9eaaa5!important;
+    border-radius:10px!important;
+}
+.nav-item:hover,.nav-link:hover{
+    background:rgba(255,255,255,.055)!important;
+    color:#f4f3ed!important;
+    transform:translateX(3px);
+}
+.nav-item.active,.nav-link.active{
+    background:rgba(254,215,165,.12)!important;
+    color:var(--pr-warm)!important;
+    box-shadow:inset 3px 0 0 var(--pr-warm);
+}
+.nav-icon{color:inherit!important}
+.profile{border-top-color:rgba(255,255,255,.08)!important}
+.profile-name{color:#f4f3ed!important}
+.profile-plan,.profile-role{color:#7f8d87!important}
+.avatar{box-shadow:0 0 0 3px rgba(255,255,255,.05)}
+
+/* ---- Content frame ---- */
+.main{
+    background:var(--pr-bg)!important;
+}
+.topbar{
+    background:color-mix(in srgb,var(--pr-bg) 88%,transparent)!important;
+    border-bottom:1px solid var(--pr-line)!important;
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+}
+.search,.icon-btn,.icon-button,.theme-toggle{
+    background:var(--pr-surface)!important;
+    border-color:var(--pr-line)!important;
+    color:var(--pr-muted)!important;
+    box-shadow:none!important;
+}
+.search:focus-within{border-color:rgba(45,67,84,.34)!important}
+.icon-btn:hover,.icon-button:hover{background:var(--pr-surface-2)!important;transform:translateY(-1px)}
+
+/* ---- Typography: one hierarchy across the product ---- */
+h1{
+    color:var(--pr-text);
+    letter-spacing:-1.7px!important;
+}
+.subtitle,.page-subtitle,.section-desc{color:var(--pr-muted)!important}
+.eyebrow{color:var(--pr-warm)!important;letter-spacing:1.6px!important}
+
+/* ---- Shared surfaces: flatter, denser, less "template card" ---- */
+.card,.stat-card,.panel,.surface,.overview-card,.activity-card,.review-panel,
+.account-card,.campaign-card,.notification-item,.settings-panel{
+    background:var(--pr-surface)!important;
+    border-color:var(--pr-line)!important;
+    box-shadow:var(--pr-shadow)!important;
+}
+.card,.stat-card,.panel,.surface,.overview-card,.activity-card,.review-panel{
+    border-radius:var(--pr-radius)!important;
+}
+.card:hover,.stat-card:hover,.account-card:hover,.notification-item:hover{
+    box-shadow:0 12px 34px rgba(25,31,34,.075)!important;
+}
+html.dark .card,html.dark .stat-card,html.dark .panel,html.dark .surface,
+html.dark .overview-card,html.dark .activity-card,html.dark .review-panel,
+body.dark .card,body.dark .stat-card,body.dark .panel,body.dark .surface{
+    box-shadow:0 12px 34px rgba(0,0,0,.20)!important;
+}
+
+/* ---- Controls ---- */
+button,.btn,.create-btn,.primary,.action-btn{
+    transition:transform 170ms cubic-bezier(.22,.8,.24,1),background-color 170ms ease,border-color 170ms ease,box-shadow 170ms ease;
+}
+button:hover,.btn:hover,.create-btn:hover,.primary:hover,.action-btn:hover{
+    transform:translateY(-1px);
+}
+.btn.primary,.create-btn,.primary{
+    background:var(--pr-accent)!important;
+    border-color:transparent!important;
+    color:#fff!important;
+    box-shadow:0 7px 18px rgba(45,67,84,.16)!important;
+}
+.btn.primary:hover,.create-btn:hover,.primary:hover{background:#38566a!important}
+
+/* ---- Tables / lists become product-grade data surfaces ---- */
+table{border-color:var(--pr-line)!important}
+th{color:var(--pr-muted)!important}
+td{border-color:var(--pr-line)!important;color:var(--pr-text)}
+tr:hover td{background:rgba(45,67,84,.025)}
+html.dark tr:hover td,body.dark tr:hover td{background:rgba(254,215,165,.035)}
+
+/* ---- Tabs ---- */
+.tabs,.tab-list{
+    border-bottom:1px solid var(--pr-line)!important;
+}
+.tab,.tab-button{
+    color:var(--pr-muted)!important;
+}
+.tab.active,.tab-button.active{
+    color:var(--pr-text)!important;
+    border-color:var(--pr-accent)!important;
+}
+
+/* ---- Motion ---- */
+.main,.content,.page{
+    animation:platremo-enter 360ms cubic-bezier(.22,.8,.24,1) both;
+}
+@keyframes platremo-enter{
+    from{opacity:0;transform:translateY(8px)}
+    to{opacity:1;transform:none}
+}
+body.page-leaving .main,body.page-leaving .content,body.page-leaving .page{
+    animation:none;
+}
+body.page-leaving{opacity:0!important;transform:translateY(6px)!important}
+@media(prefers-reduced-motion:reduce){
+    .main,.content,.page{animation:none!important}
+    body{transition:none!important}
+}
+
+/* ---- Mobile ---- */
+@media(max-width:900px){
+    .sidebar{width:260px!important}
+}
+@media(max-width:700px){
+    .sidebar{display:none!important}
+    .main{margin-left:0!important}
+}
+
+/* ---- Settings: same product shell, no separate dark universe ---- */
+body.page-settings .sidebar,
+.settings-layout ~ * .sidebar{
+    background:var(--pr-rail)!important;
+}
+.settings-layout{
+    gap:42px!important;
+}
+.settings-tab.active{
+    background:rgba(45,67,84,.10)!important;
+    color:var(--pr-text)!important;
+    box-shadow:inset 2px 0 0 var(--pr-accent);
+}
+html.dark .settings-tab.active,body.dark .settings-tab.active{
+    background:rgba(254,215,165,.09)!important;
+    color:var(--pr-warm)!important;
+    box-shadow:inset 2px 0 0 var(--pr-warm);
+}
+.settings-tab:hover{background:var(--pr-surface-2)!important}
+.section-title{color:var(--pr-text)!important}
+.section-desc{color:var(--pr-muted)!important}
+.surface-head,.row{border-color:var(--pr-line)!important}
+.select,.input{background:var(--pr-surface-2)!important;color:var(--pr-text)!important;border-color:var(--pr-line)!important}
+.notice{background:rgba(254,215,165,.055)!important;border-color:rgba(254,215,165,.16)!important}
+
 </style>
 </head>
 <body>
