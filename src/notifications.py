@@ -9,6 +9,7 @@ from src.email_database import (
     get_connection,
     init_email_db,
 )
+from src.gmail_accounts import get_gmail_account
 
 
 TELEGRAM_API_BASE = (
@@ -202,7 +203,14 @@ def check_and_notify() -> int:
 
     init_email_db()
     raw_account_id = os.environ.get("PLATREMO_GMAIL_ACCOUNT_ID", "").strip()
-    account_id = int(raw_account_id) if raw_account_id.isdigit() else None
+    raw_workspace_id = os.environ.get("PLATREMO_WORKSPACE_ID", "").strip()
+    if not raw_account_id.isdigit() or not raw_workspace_id.isdigit():
+        raise RuntimeError("PlatRemo runtime Gmail account context is required.")
+    account_id = int(raw_account_id)
+    workspace_id = int(raw_workspace_id)
+    account = get_gmail_account(account_id, workspace_id)
+    if not account or account.get("status") != "connected":
+        raise RuntimeError("Selected Gmail account is not connected to the active workspace.")
 
     # The current email database schema did not originally
     # include this tracking column. Create it automatically
