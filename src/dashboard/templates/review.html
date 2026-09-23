@@ -257,8 +257,7 @@
 
         .top-actions {
             display: flex;
-            align-items: center;
-            gap: 9px;
+            align-items: center;            gap: 9px;
         }
 
         .icon-btn {
@@ -517,8 +516,7 @@
         .chip {
             padding: 4px 7px;
             border-radius: 999px;
-            font-size: 8px;
-            font-weight: 800;
+            font-size: 8px;            font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.45px;
         }
@@ -797,8 +795,7 @@
             opacity: 0;
             transform: translateY(12px);
             pointer-events: none;
-            transition: 0.22s ease;
-            z-index: 100;
+            transition: 0.22s ease;            z-index: 100;
             box-shadow: 0 12px 30px rgba(0,0,0,0.18);
         }
 
@@ -1097,8 +1094,7 @@ html.dark table tbody tr:hover { background: rgba(254,215,165,.025); }
    Shared interaction layer. Each route gets its own visual mood.
 ============================================================ */
 
-html {
-    background: var(--background, #f8f8f4);
+html {    background: var(--background, #f8f8f4);
 }
 
 body {
@@ -1286,6 +1282,331 @@ a,
     }
 }
 
+
+/* ============================================================
+   PLATREMO — HUMAN REVIEW / WORK QUEUE
+   Page-specific UI: operational inbox, not a dashboard.
+============================================================ */
+
+body.page-review .main {
+    max-width: 1560px;
+}
+
+body.page-review .page-header {
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+body.page-review .eyebrow {
+    color: var(--plum);
+}
+
+body.page-review .page-header h1 {
+    letter-spacing: -1.35px;
+}
+
+body.page-review .subtitle {
+    max-width: 720px;
+}
+
+body.page-review .review-count {
+    min-width: 92px;
+    height: 66px;
+    border-radius: 14px;
+    box-shadow: none;
+    border: 1px solid rgba(83,65,69,.16);
+}
+
+body.page-review .overview {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 18px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: transparent;
+}
+
+body.page-review .overview-card {
+    min-height: 74px;
+    flex: 1;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    padding: 13px 20px;
+    border-right: 1px solid var(--border);
+}
+
+body.page-review .overview-card:last-child {
+    border-right: 0;
+}
+
+body.page-review .overview-card.highlight {
+    flex: 1.35;
+    background: transparent;
+    color: inherit;
+    border-color: var(--border);
+}
+
+body.page-review .overview-title {
+    margin-bottom: 6px;
+    font-size: 9px;
+    color: var(--muted);
+}
+
+body.page-review .overview-card.highlight .overview-title {
+    color: var(--muted);
+    opacity: 1;
+}
+
+body.page-review .overview-value {
+    font-size: 19px;
+    letter-spacing: -.45px;
+}
+
+body.page-review .overview-description {
+    margin-top: 3px;
+    font-size: 9px;
+}
+
+body.page-review .overview-card.highlight .overview-description {
+    color: var(--muted);
+}
+
+body.page-review .review-layout {
+    grid-template-columns: minmax(390px, .82fr) minmax(500px, 1.55fr);
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    overflow: hidden;
+    background: var(--white-soft);
+    box-shadow: none;
+}
+
+body.page-review .review-layout > .panel {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+}
+
+body.page-review .review-layout > .panel:first-child {
+    border-right: 1px solid var(--border);
+}
+
+body.page-review .panel-header {
+    min-height: 66px;
+    padding: 14px 17px;
+    background: var(--surface-2);
+}
+
+body.page-review .panel-title {
+    font-size: 12px;
+}
+
+body.page-review .panel-subtitle {
+    font-size: 9px;
+}
+
+body.page-review .filter-btn {
+    height: 29px;
+    border: 1px solid var(--border);
+    background: var(--white-soft);
+}
+
+body.page-review .review-list {
+    max-height: 640px;
+}
+
+body.page-review .review-item {
+    padding: 14px 17px;
+    border-bottom: 1px solid var(--border);
+    border-left: 3px solid transparent;
+}
+
+body.page-review .review-item:hover {
+    background: var(--surface-2);
+}
+
+body.page-review .review-item.active {
+    background: rgba(83,65,69,.055);
+    box-shadow: none;
+    border-left-color: var(--plum);
+}
+
+body.page-review .review-top {
+    margin-bottom: 7px;
+}
+
+body.page-review .sender {
+    font-size: 11px;
+}
+
+body.page-review .subject {
+    font-size: 11px;
+    margin-bottom: 4px;
+}
+
+body.page-review .preview {
+    font-size: 9.5px;
+    line-height: 1.45;
+}
+
+body.page-review .chips {
+    margin-top: 8px;
+}
+
+body.page-review .chip {
+    padding: 3px 6px;
+    font-size: 7px;
+}
+
+body.page-review .detail {
+    min-height: 706px;
+}
+
+body.page-review .detail-empty {
+    padding: 40px;
+}
+
+body.page-review .detail-content {
+    background: var(--white-soft);
+}
+
+body.page-review .detail-header {
+    padding: 19px 22px 17px;
+    background: var(--white-soft);
+}
+
+body.page-review .detail-subject {
+    max-width: 760px;
+    font-size: 21px;
+    letter-spacing: -.55px;
+}
+
+body.page-review .message-body {
+    padding: 19px 22px;
+}
+
+body.page-review .message-text {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 15px 16px;
+    max-height: 290px;
+}
+
+body.page-review .ai-analysis {
+    margin-top: 16px;
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    padding: 16px 0 0;
+}
+
+body.page-review .analysis-row {
+    padding: 8px 0;
+}
+
+body.page-review .reason-box {
+    border-left: 3px solid var(--cream);
+    border-radius: 0 9px 9px 0;
+    margin-top: 11px;
+}
+
+body.page-review .decision-bar {
+    padding: 13px 22px;
+    background: var(--surface-2);
+}
+
+body.page-review .decision-btn {
+    flex: 0 0 auto;
+    padding: 0 18px;
+    min-width: 160px;
+}
+
+@media (max-width: 1050px) {
+    body.page-review .review-layout {
+        grid-template-columns: 1fr;
+    }
+
+    body.page-review .review-layout > .panel:first-child {
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    body.page-review .review-list {
+        max-height: 420px;
+    }
+
+    body.page-review .detail {
+        min-height: 560px;
+    }
+}
+
+@media (max-width: 760px) {
+    body.page-review .overview {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    body.page-review .overview-card,
+    body.page-review .overview-card.highlight {
+        min-height: 72px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    body.page-review .overview-card:last-child {
+        grid-column: 1 / -1;
+        border-bottom: 0;
+    }
+
+    body.page-review .review-layout {
+        border-radius: 12px;
+    }
+
+    body.page-review .review-count {
+        display: flex;
+        min-width: 70px;
+    }
+
+    body.page-review .decision-bar {
+        flex-direction: row;
+    }
+
+    body.page-review .decision-btn {
+        min-width: 0;
+        width: 50%;
+        padding: 0 10px;
+    }
+}
+
+@media (max-width: 500px) {
+    body.page-review .overview {
+        grid-template-columns: 1fr;
+    }
+
+    body.page-review .overview-card:last-child {
+        grid-column: auto;
+    }
+
+    body.page-review .review-count {
+        display: none;
+    }
+
+    body.page-review .detail-header,
+    body.page-review .message-body {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    body.page-review .decision-bar {
+        padding: 12px 16px;
+    }
+}
+
     </style>
 </head>
 
@@ -1397,8 +1718,7 @@ a,
 
             <div class="overview-card highlight">
                 <div class="overview-title">Review queue</div>
-                <div class="overview-value" id="queueCount">0 emails</div>
-                <div class="overview-description">
+                <div class="overview-value" id="queueCount">0 emails</div>                <div class="overview-description">
                     Emails currently waiting for your decision.
                 </div>
             </div>
@@ -1748,7 +2068,6 @@ a,
     function renderList() {
         const query =
             searchInput.value.trim().toLowerCase();
-
         const filtered = reviews.filter(email => {
 
             if (!query) return true;
@@ -2198,20 +2517,3 @@ a,
 
         if (url.origin !== window.location.origin) return;
         if (url.pathname === window.location.pathname && url.search === window.location.search) return;
-
-        event.preventDefault();
-        document.body.classList.add("page-leaving");
-
-        window.setTimeout(function () {
-            window.location.href = url.href;
-        }, 180);
-    }, true);
-
-    window.addEventListener("pageshow", function () {
-        document.body.classList.remove("page-leaving");
-    });
-})();
-</script>
-
-</body>
-</html>
