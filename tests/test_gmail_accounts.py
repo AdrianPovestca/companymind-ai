@@ -100,3 +100,20 @@ def test_token_mutations_require_the_account_workspace(gmail_db):
 
     assert mark_gmail_account_reauth_required(account_id, gmail_db) is True
     assert get_gmail_account(account_id, gmail_db)["status"] == "reauthorization_required"
+
+
+
+def test_reconnect_updates_existing_account_instead_of_creating_duplicate(gmail_db):
+    account_id = upsert_gmail_account(
+        gmail_db, 1, "first@example.com", '{"refresh_token":"old"}'
+    )
+
+    reconnected_id = upsert_gmail_account(
+        gmail_db, 1, "FIRST@example.com", '{"refresh_token":"new"}'
+    )
+
+    assert reconnected_id == account_id
+    accounts = list_gmail_accounts(gmail_db)
+    assert len(accounts) == 1
+    assert accounts[0]["status"] == "connected"
+    assert get_token_json(account_id, gmail_db) == '{"refresh_token":"new"}'
