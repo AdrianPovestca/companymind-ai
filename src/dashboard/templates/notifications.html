@@ -1885,6 +1885,211 @@ a,
 }
 
     </style>
+
+        <style id="platremo-notifications-redesign">
+            /* Notifications is a center, not a dashboard. Make the feed the primary workspace. */
+            .page-notifications .stats-grid,
+            body.page-notifications .stats-grid {
+                display: flex;
+                align-items: center;
+                gap: 0;
+                margin: 0 0 22px;
+                padding: 0;
+                border-top: 1px solid var(--border);
+                border-bottom: 1px solid var(--border);
+                background: transparent;
+            }
+
+            .page-notifications .stat-card,
+            body.page-notifications .stat-card {
+                flex: 1 1 0;
+                min-height: 0;
+                padding: 14px 18px;
+                border: 0;
+                border-right: 1px solid var(--border);
+                border-radius: 0;
+                background: transparent;
+                box-shadow: none;
+            }
+
+            .page-notifications .stat-card:last-child,
+            body.page-notifications .stat-card:last-child {
+                border-right: 0;
+            }
+
+            .page-notifications .stat-card:hover,
+            body.page-notifications .stat-card:hover {
+                transform: none;
+                box-shadow: none;
+                background: var(--surface-soft);
+            }
+
+            .page-notifications .stat-top,
+            body.page-notifications .stat-top {
+                align-items: center;
+            }
+
+            .page-notifications .stat-icon,
+            body.page-notifications .stat-icon {
+                width: 28px;
+                height: 28px;
+                border-radius: 9px;
+            }
+
+            .page-notifications .stat-label,
+            body.page-notifications .stat-label {
+                margin-top: 0;
+                font-size: 9px;
+            }
+
+            .page-notifications .stat-value,
+            body.page-notifications .stat-value {
+                font-family: inherit;
+                font-size: 20px;
+                letter-spacing: -.3px;
+            }
+
+            .page-notifications .main-grid,
+            body.page-notifications .main-grid {
+                grid-template-columns: minmax(0, 1.7fr) minmax(290px, .8fr);
+                gap: 24px;
+                margin-bottom: 24px;
+            }
+
+            .page-notifications .main-grid > .card:first-child,
+            body.page-notifications .main-grid > .card:first-child {
+                border-radius: 18px;
+            }
+
+            .page-notifications .main-grid > .card:not(:first-child),
+            body.page-notifications .main-grid > .card:not(:first-child) {
+                border-radius: 18px;
+                box-shadow: none;
+            }
+
+            .page-notifications .card,
+            body.page-notifications .card {
+                box-shadow: none;
+                background: color-mix(in srgb, var(--surface-solid) 78%, transparent);
+            }
+
+            .page-notifications .card:hover,
+            body.page-notifications .card:hover {
+                box-shadow: none;
+            }
+
+            .page-notifications .card-header,
+            body.page-notifications .card-header {
+                padding: 19px 20px 0;
+            }
+
+            .page-notifications .card-title,
+            body.page-notifications .card-title {
+                font-family: inherit;
+                font-size: 14px;
+                font-weight: 700;
+                letter-spacing: -.1px;
+            }
+
+            .page-notifications .card-subtitle,
+            body.page-notifications .card-subtitle {
+                font-size: 10px;
+            }
+
+            .page-notifications .notification-list,
+            body.page-notifications .notification-list {
+                padding: 8px 20px 10px;
+            }
+
+            .page-notifications .notification-item,
+            body.page-notifications .notification-item {
+                padding: 14px 4px;
+                gap: 12px;
+            }
+
+            .page-notifications .notification-item:hover,
+            body.page-notifications .notification-item:hover {
+                background: var(--surface-soft);
+            }
+
+            .page-notifications .notification-marker,
+            body.page-notifications .notification-marker {
+                width: 31px;
+                height: 31px;
+                flex-basis: 31px;
+                border-radius: 9px;
+            }
+
+            .page-notifications .notification-title,
+            body.page-notifications .notification-title {
+                font-size: 11px;
+                font-weight: 700;
+            }
+
+            .page-notifications .notification-message,
+            body.page-notifications .notification-message {
+                font-size: 10px;
+            }
+
+            .page-notifications .notification-time,
+            body.page-notifications .notification-time {
+                font-size: 9px;
+            }
+
+            .page-notifications .lower-grid,
+            body.page-notifications .lower-grid {
+                gap: 24px;
+            }
+
+            .page-notifications .lower-grid .card,
+            body.page-notifications .lower-grid .card {
+                border-radius: 18px;
+                box-shadow: none;
+            }
+
+            .page-notifications .channel-list,
+            .page-notifications .settings-list,
+            .page-notifications .rule-list,
+            body.page-notifications .channel-list,
+            body.page-notifications .settings-list,
+            body.page-notifications .rule-list {
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+
+            @media (max-width: 1180px) {
+                .page-notifications .main-grid,
+                body.page-notifications .main-grid {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            @media (max-width: 620px) {
+                .page-notifications .stats-grid,
+                body.page-notifications .stats-grid {
+                    display: grid;
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                }
+
+                .page-notifications .stat-card,
+                body.page-notifications .stat-card {
+                    border-right: 1px solid var(--border);
+                    border-bottom: 1px solid var(--border);
+                }
+
+                .page-notifications .stat-card:nth-child(2n),
+                body.page-notifications .stat-card:last-child,
+                body.page-notifications .stat-card:nth-child(2n) {
+                    border-right: 0;
+                }
+
+                .page-notifications .stat-card:nth-last-child(-n+2),
+                body.page-notifications .stat-card:nth-last-child(-n+2) {
+                    border-bottom: 0;
+                }
+            }
+        </style>
+
 </head>
 
 <body>
