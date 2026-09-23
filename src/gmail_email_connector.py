@@ -38,6 +38,7 @@ from src.gmail_accounts import (
     get_gmail_account,
     get_token_json,
     update_gmail_account_token,
+    mark_gmail_account_reauth_required,
 )
 
 
@@ -83,12 +84,8 @@ class GmailEmailConnector:
     """
     Gmail API connector.
 
-    Authentication can use:
-
-    1. GMAIL_TOKEN_JSON
-    2. GMAIL_TOKEN_PATH
-    3. GMAIL_CREDENTIALS_JSON
-    4. GMAIL_CREDENTIALS_PATH
+    Authentication uses the workspace Gmail account registry.
+    OAuth client credentials are loaded only for the connect flow.
 
     Railway deployments should preferably use the JSON
     environment variables because the container filesystem
@@ -191,119 +188,110 @@ class GmailEmailConnector:
 
     def _load_token_credentials(self) -> Optional[Credentials]:
         """
-        Load Gmail OAuth token.
+        Load OAuth credentials exclusively from the selected workspace
+        Gmail account registry.
 
-        Railway:
-            GMAIL_TOKEN_JSON
-
-        Local/file fallback:
-            GMAIL_TOKEN_PATH
+        A legacy GMAIL_TOKEN_JSON/file token is intentionally not used
+        for workspace agents. Every production agent must resolve a
+        workspace-scoped Gmail account and its encrypted token.
         """
-
-        token_data = None
-
         selected_account_id = self.account_id
 
         if selected_account_id is None:
-            default_account = get_default_gmail_account(
-                self.workspace_id
-            )
+            default_account = get_default_gmail_account(self.workspace_id)
             if default_account:
                 selected_account_id = int(default_account["id"])
 
-        if selected_account_id is not None:
-            account = get_gmail_account(
+        if selected_account_id is None or self.workspace_id is None:
+            return None
+
+        account = get_gmail_account(
+            selected_account_id,
+            self.workspace_id,
+        )
+        if not account:
+            raise ValueError(
+                "The selected Gmail account is not available in this workspace."
+            )
+
+        if account.get("status") != "connected":
+            raise RuntimeError(
+                "The selected Gmail account requires reconnection before it can be used."
+            )
+
+        stored_token = get_token_json(
+            selected_account_id,
+            self.workspace_id,
+        )
+        if not stored_token:
+            mark_gmail_account_reauth_required(
                 selected_account_id,
                 self.workspace_id,
             )
-            if not account:
-                raise ValueError(
-                    "The selected Gmail account is not available in this workspace."
-                )
+            raise RuntimeError(
+                "The selected Gmail account has no usable OAuth token. Reconnect the account."
+            )
 
-            stored_token = get_token_json(
+        try:
+            token_data = json.loads(stored_token)
+        except json.JSONDecodeError as exc:
+            mark_gmail_account_reauth_required(
                 selected_account_id,
                 self.workspace_id,
             )
-            if not stored_token:
-                raise RuntimeError(
-                    "The selected Gmail account has no usable OAuth token."
-                )
+            raise ValueError(
+                "Stored Gmail account token contains invalid JSON. Reconnect the account."
+            ) from exc
 
-            try:
-                token_data = json.loads(stored_token)
-            except json.JSONDecodeError as exc:
-                raise ValueError(
-                    "Stored Gmail account token contains invalid JSON."
-                ) from exc
+        try:
+            credentials = Credentials.from_authorized_user_info(
+                token_data,
+                SCOPES,
+            )
+        except Exception as exc:
+            mark_gmail_account_reauth_required(
+                selected_account_id,
+                self.workspace_id,
+            )
+            raise ValueError(
+                "Stored Gmail account token could not be loaded as Google OAuth credentials. Reconnect the account."
+            ) from exc
 
-            try:
-                credentials = Credentials.from_authorized_user_info(
-                    token_data,
-                    SCOPES,
-                )
-            except Exception as exc:
-                raise ValueError(
-                    "Stored Gmail account token could not be loaded as Google OAuth credentials."
-                ) from exc
-
-            if credentials.expired:
-                if not credentials.refresh_token:
-                    raise RuntimeError(
-                        "The selected Gmail account is expired and has no refresh token. Reconnect the account."
-                    )
-                try:
-                    credentials.refresh(Request())
-                except Exception as exc:
-                    raise RuntimeError(
-                        "The selected Gmail account could not be refreshed. Reconnect the account if the problem continues."
-                    ) from exc
-                update_gmail_account_token(
+        if credentials.expired:
+            if not credentials.refresh_token:
+                mark_gmail_account_reauth_required(
                     selected_account_id,
                     self.workspace_id,
-                    credentials.to_json(),
                 )
-
-            if credentials.valid:
-                return credentials
-
-            raise RuntimeError(
-                "The selected Gmail account has invalid OAuth credentials. Reconnect the account."
+                raise RuntimeError(
+                    "The selected Gmail account is expired and has no refresh token. Reconnect the account."
+                )
+            try:
+                credentials.refresh(Request())
+            except Exception as exc:
+                mark_gmail_account_reauth_required(
+                    selected_account_id,
+                    self.workspace_id,
+                )
+                raise RuntimeError(
+                    "The selected Gmail account could not be refreshed. Reconnect the account."
+                ) from exc
+            update_gmail_account_token(
+                selected_account_id,
+                self.workspace_id,
+                credentials.to_json(),
             )
 
-        env_token_data = self._load_json_environment(
-            "GMAIL_TOKEN_JSON"
+        if credentials.valid:
+            return credentials
+
+        mark_gmail_account_reauth_required(
+            selected_account_id,
+            self.workspace_id,
         )
-
-        if env_token_data:
-            try:
-                return Credentials.from_authorized_user_info(
-                    env_token_data,
-                    SCOPES,
-                )
-            except Exception as exc:
-                raise ValueError(
-                    "GMAIL_TOKEN_JSON could not be loaded as "
-                    f"Google OAuth credentials: {exc}"
-                ) from exc
-
-        if self.token_path.exists():
-
-            try:
-
-                return Credentials.from_authorized_user_file(
-                    str(self.token_path),
-                    SCOPES,
-                )
-
-            except Exception as exc:
-
-                raise ValueError(
-                    "Gmail token file could not be loaded: "
-                    f"{self.token_path}. Error: {exc}"
-                ) from exc
-
-        return None
+        raise RuntimeError(
+            "The selected Gmail account has invalid OAuth credentials. Reconnect the account."
+        )
 
     def _load_client_credentials(self) -> Optional[Dict[str, Any]]:
         """
@@ -344,52 +332,29 @@ class GmailEmailConnector:
 
     def _authenticate(self):
         """
-        Authenticate with Gmail OAuth.
+        Authenticate through the workspace Gmail account registry.
 
-        On Railway, the normal path is:
-
-            GMAIL_TOKEN_JSON
-                ↓
-            Credentials
-                ↓
-            refresh if necessary
-                ↓
-            Gmail API
-
-        No browser-based OAuth flow is attempted automatically
-        on Railway because the server has no interactive browser.
+        OAuth client credentials are used only by the browser-based
+        connect flow. The agent itself reads the selected account's
+        encrypted token from the database and refreshes it when needed.
         """
-
         credentials = self._load_token_credentials()
 
-        if credentials:
-            if credentials.valid:
-                return build(
-                    "gmail",
-                    "v1",
-                    credentials=credentials,
-                    cache_discovery=False,
+        if not credentials or not credentials.valid:
+            if not self._load_client_credentials():
+                raise FileNotFoundError(
+                    "Gmail OAuth client credentials are not configured."
                 )
-
-        client_credentials = (
-            self._load_client_credentials()
-        )
-
-        if not client_credentials:
-
-            raise FileNotFoundError(
-                "Gmail OAuth credentials are not configured. "
-                "Set GMAIL_CREDENTIALS_JSON and GMAIL_TOKEN_JSON "
-                "in Railway Variables, or provide the corresponding "
-                "credential files."
+            raise RuntimeError(
+                "No connected Gmail account is available for this workspace. "
+                "Connect or reconnect a Gmail account first."
             )
 
-        raise RuntimeError(
-            "Gmail OAuth client credentials were found, but there "
-            "is no valid GMAIL_TOKEN_JSON. A first-time interactive "
-            "OAuth login is required before the agent can run on "
-            "Railway. Generate the Gmail token locally and add its "
-            "JSON as GMAIL_TOKEN_JSON."
+        return build(
+            "gmail",
+            "v1",
+            credentials=credentials,
+            cache_discovery=False,
         )
 
     def _save_credentials(
