@@ -404,6 +404,43 @@ def update_gmail_account_token(
         conn.close()
 
 
+def mark_gmail_account_reauth_required(
+    account_id: int,
+    workspace_id: Optional[int],
+) -> bool:
+    """Mark a Gmail account as requiring OAuth reconnection."""
+    init_gmail_accounts_db()
+    now = datetime.now(timezone.utc).isoformat()
+    conn = _connect()
+    try:
+        if workspace_id is None:
+            cursor = conn.execute(
+                """
+                UPDATE gmail_accounts
+                SET status = 'reauthorization_required',
+                    last_checked_at = ?,
+                    updated_at = ?
+                WHERE id = ?
+                """,
+                (now, now, account_id),
+            )
+        else:
+            cursor = conn.execute(
+                """
+                UPDATE gmail_accounts
+                SET status = 'reauthorization_required',
+                    last_checked_at = ?,
+                    updated_at = ?
+                WHERE id = ? AND workspace_id = ?
+                """,
+                (now, now, account_id, workspace_id),
+            )
+        conn.commit()
+        return cursor.rowcount == 1
+    finally:
+        conn.close()
+
+
 def set_default_gmail_account(account_id: int, workspace_id: int) -> bool:
     init_gmail_accounts_db()
     conn = _connect()
