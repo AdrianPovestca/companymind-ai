@@ -3697,11 +3697,20 @@ a,
                     })
                 });
 
-            if (!response.ok) {
-                throw new Error("Unable to start agent");
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok || !result.ok) {
+                throw new Error(
+                    result.error ||
+                    result.message ||
+                    "Unable to start agent"
+                );
             }
 
-            showToast("Email agent started.");
+            showToast(
+                result.account?.email
+                    ? "Email agent started with " + result.account.email + "."
+                    : "Email agent started."
+            );
 
             await loadAgentStatus();
 
