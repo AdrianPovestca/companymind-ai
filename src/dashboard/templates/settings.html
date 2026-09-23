@@ -458,6 +458,43 @@ a,
     min-width:76px;
 }
 
+
+/* SECURITY & DATA — trust and sensitive actions */
+#security > .surface:first-of-type{
+    border-radius:14px;
+    overflow:hidden;
+    background:transparent;
+}
+#security > .surface:first-of-type .row{
+    min-height:74px;
+    padding:14px 18px;
+}
+#security > .surface:first-of-type .row + .row{
+    border-top:1px solid var(--line);
+}
+#security > .surface:first-of-type .row:nth-child(2) .btn{
+    border-color:rgba(180,150,80,.28);
+}
+#security > .surface:nth-of-type(2){
+    margin-top:20px;
+    border-color:rgba(190,80,80,.28);
+    background:rgba(190,80,80,.025);
+    border-radius:14px;
+}
+#security > .surface:nth-of-type(2) .surface-head{
+    padding:15px 18px;
+    color:#c56b6b;
+}
+#security > .surface:nth-of-type(2) .surface-head span{
+    color:var(--muted);
+}
+#security > .surface:nth-of-type(2) .row{
+    padding:15px 18px;
+}
+#security #deleteWorkspace{
+    min-width:132px;
+}
+
 </style>
 </head>
 <body>
