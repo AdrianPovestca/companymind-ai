@@ -11,6 +11,7 @@ from src.gmail_accounts import (
     upsert_gmail_account,
     update_gmail_account_token,
     get_token_json,
+    mark_gmail_account_reauth_required,
 )
 
 
@@ -81,3 +82,21 @@ def test_refreshed_token_is_persisted_without_exposing_it(gmail_db):
     assert get_gmail_account(account_id, gmail_db)["token_encrypted"] != '{"refresh_token":"new"}'
 
     assert get_token_json(account_id, gmail_db) == '{"refresh_token":"new"}'
+
+
+
+def test_token_mutations_require_the_account_workspace(gmail_db):
+    account_id = upsert_gmail_account(
+        gmail_db, 1, "first@example.com", '{"refresh_token":"old"}'
+    )
+
+    assert update_gmail_account_token(
+        account_id, 999, '{"refresh_token":"attacker"}'
+    ) is False
+    assert get_token_json(account_id, gmail_db) == '{"refresh_token":"old"}'
+
+    assert mark_gmail_account_reauth_required(account_id, 999) is False
+    assert get_gmail_account(account_id, gmail_db)["status"] == "connected"
+
+    assert mark_gmail_account_reauth_required(account_id, gmail_db) is True
+    assert get_gmail_account(account_id, gmail_db)["status"] == "reauthorization_required"
