@@ -283,6 +283,7 @@ def _migrate_legacy_campaigns(
                 subject,
                 body,
                 sender_email,
+                workspace_id,
                 account_id,
                 recipient_count,
                 speed_setting,
@@ -297,7 +298,9 @@ def _migrate_legacy_campaigns(
                 subject,
                 body,
                 "",
-                0,
+                None,
+                None,
+                len([]),
                 "normal",
                 legacy_status,
                 row["created_at"],
@@ -524,6 +527,7 @@ def init_campaign_db() -> None:
                 subject TEXT NOT NULL,
                 body TEXT NOT NULL,
                 sender_email TEXT NOT NULL,
+                workspace_id INTEGER,
                 account_id INTEGER,
                 recipient_count INTEGER NOT NULL DEFAULT 0,
                 speed_setting TEXT NOT NULL DEFAULT 'normal',
@@ -535,6 +539,13 @@ def init_campaign_db() -> None:
             )
             """
         )
+
+        try:
+            conn.execute(
+                "ALTER TABLE campaigns ADD COLUMN workspace_id INTEGER"
+            )
+        except sqlite3.OperationalError:
+            pass
 
         try:
             conn.execute(
@@ -668,6 +679,7 @@ def create_campaign(
     recipient_count: int,
     speed_setting: str = "normal",
     account_id: Optional[int] = None,
+    workspace_id: Optional[int] = None,
     scheduled_at: Optional[str] = None,
 ) -> bool:
     """Create a campaign in draft or scheduled state."""
@@ -715,6 +727,7 @@ def create_campaign(
                 subject,
                 body,
                 sender_email,
+                workspace_id,
                 account_id,
                 recipient_count,
                 speed_setting,
@@ -729,6 +742,7 @@ def create_campaign(
                 subject,
                 body,
                 sender_email,
+                workspace_id,
                 account_id,
                 recipient_count,
                 speed,
