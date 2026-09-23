@@ -163,70 +163,46 @@ def list_gmail_accounts(workspace_id: int) -> list[dict[str, Any]]:
         conn.close()
 
 
-def get_gmail_account(account_id: int, workspace_id: Optional[int] = None) -> Optional[dict[str, Any]]:
+def get_gmail_account(account_id: int, workspace_id: int) -> Optional[dict[str, Any]]:
+    """Return an account only when it belongs to the supplied workspace."""
     init_gmail_accounts_db()
     conn = _connect()
     try:
-        if workspace_id is None:
-            row = conn.execute(
-                "SELECT * FROM gmail_accounts WHERE id = ? LIMIT 1",
-                (account_id,),
-            ).fetchone()
-        else:
-            row = conn.execute(
-                """
-                SELECT *
-                FROM gmail_accounts
-                WHERE id = ? AND workspace_id = ?
-                LIMIT 1
-                """,
-                (account_id, workspace_id),
-            ).fetchone()
+        row = conn.execute(
+            """
+            SELECT *
+            FROM gmail_accounts
+            WHERE id = ? AND workspace_id = ?
+            LIMIT 1
+            """,
+            (account_id, workspace_id),
+        ).fetchone()
         return dict(row) if row else None
     finally:
         conn.close()
 
 
-def get_default_gmail_account(workspace_id: Optional[int] = None) -> Optional[dict[str, Any]]:
+def get_default_gmail_account(workspace_id: int) -> Optional[dict[str, Any]]:
+    """Return the connected default account for exactly one workspace."""
     init_gmail_accounts_db()
     conn = _connect()
     try:
-        if workspace_id is not None:
-            row = conn.execute(
-                """
-                SELECT *
-                FROM gmail_accounts
-                WHERE workspace_id = ? AND status = 'connected'
-                ORDER BY is_default DESC, id ASC
-                LIMIT 1
-                """,
-                (workspace_id,),
-            ).fetchone()
-        else:
-            workspace_rows = conn.execute(
-                """
-                SELECT DISTINCT workspace_id
-                FROM gmail_accounts
-                WHERE status = 'connected'
-                """
-            ).fetchall()
-            if len(workspace_rows) != 1:
-                return None
-            row = conn.execute(
-                """
-                SELECT *
-                FROM gmail_accounts
-                WHERE status = 'connected'
-                ORDER BY is_default DESC, id ASC
-                LIMIT 1
-                """
-            ).fetchone()
+        row = conn.execute(
+            """
+            SELECT *
+            FROM gmail_accounts
+            WHERE workspace_id = ? AND status = 'connected'
+            ORDER BY is_default DESC, id ASC
+            LIMIT 1
+            """,
+            (workspace_id,),
+        ).fetchone()
         return dict(row) if row else None
     finally:
         conn.close()
 
 
-def get_token_json(account_id: int, workspace_id: Optional[int] = None) -> Optional[str]:
+def get_token_json(account_id: int, workspace_id: int) -> Optional[str]:
     row = get_gmail_account(account_id, workspace_id)
     if not row:
         return None
@@ -366,7 +342,7 @@ def upsert_gmail_account(
 
 def update_gmail_account_token(
     account_id: int,
-    workspace_id: Optional[int],
+    workspace_id: int,
     token_json: str,
 ) -> bool:
     """Persist a refreshed OAuth token for a workspace-scoped account."""
@@ -378,26 +354,15 @@ def update_gmail_account_token(
     now = datetime.now(timezone.utc).isoformat()
     conn = _connect()
     try:
-        if workspace_id is None:
-            cursor = conn.execute(
-                """
-                UPDATE gmail_accounts
-                SET token_encrypted = ?, status = 'connected',
-                    last_checked_at = ?, updated_at = ?
-                WHERE id = ?
-                """,
-                (encrypted, now, now, account_id),
-            )
-        else:
-            cursor = conn.execute(
-                """
-                UPDATE gmail_accounts
-                SET token_encrypted = ?, status = 'connected',
-                    last_checked_at = ?, updated_at = ?
-                WHERE id = ? AND workspace_id = ?
-                """,
-                (encrypted, now, now, account_id, workspace_id),
-            )
+        cursor = conn.execute(
+            """
+            UPDATE gmail_accounts
+            SET token_encrypted = ?, status = 'connected',
+                last_checked_at = ?, updated_at = ?
+            WHERE id = ? AND workspace_id = ?
+            """,
+            (encrypted, now, now, account_id, workspace_id),
+        )
         conn.commit()
         return cursor.rowcount == 1
     finally:
@@ -406,35 +371,23 @@ def update_gmail_account_token(
 
 def mark_gmail_account_reauth_required(
     account_id: int,
-    workspace_id: Optional[int],
+    workspace_id: int,
 ) -> bool:
     """Mark a Gmail account as requiring OAuth reconnection."""
     init_gmail_accounts_db()
     now = datetime.now(timezone.utc).isoformat()
     conn = _connect()
     try:
-        if workspace_id is None:
-            cursor = conn.execute(
-                """
-                UPDATE gmail_accounts
-                SET status = 'reauthorization_required',
-                    last_checked_at = ?,
-                    updated_at = ?
-                WHERE id = ?
-                """,
-                (now, now, account_id),
-            )
-        else:
-            cursor = conn.execute(
-                """
-                UPDATE gmail_accounts
-                SET status = 'reauthorization_required',
-                    last_checked_at = ?,
-                    updated_at = ?
-                WHERE id = ? AND workspace_id = ?
-                """,
-                (now, now, account_id, workspace_id),
-            )
+        cursor = conn.execute(
+            """
+            UPDATE gmail_accounts
+            SET status = 'reauthorization_required',
+                last_checked_at = ?,
+                updated_at = ?
+            WHERE id = ? AND workspace_id = ?
+            """,
+            (now, now, account_id, workspace_id),
+        )
         conn.commit()
         return cursor.rowcount == 1
     finally:
