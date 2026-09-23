@@ -45,13 +45,15 @@ async function loadAccounts(){
   box.innerHTML=accounts.map(a=>`
    <article class="account-card">
     <div class="account-icon">G</div>
-    <div class="account-copy"><div class="account-email">${escapeHtml(a.email)} ${a.is_default?'<span class="badge">Default</span>':''}</div><div class="account-meta">Gmail · ${a.status} · added ${formatDate(a.created_at)}</div></div>
+    <div class="account-copy"><div class="account-email">${escapeHtml(a.email)} ${a.is_default?'<span class="badge">Default</span>':''}</div><div class="account-meta">${accountStatusLabel(a.status)} · added ${formatDate(a.created_at)}</div></div>
     <div class="actions">
-     ${a.is_default?'':'<button class="btn set-default" data-id="'+a.id+'">Set default</button>'}
+     ${a.status==='reauthorization_required'?'<button class="btn primary reconnect-account" data-id="'+a.id+'">Reconnect</button>':''}
+     ${a.status==='connected' && !a.is_default?'<button class="btn set-default" data-id="'+a.id+'">Set default</button>':''}
      <button class="btn danger remove-account" data-id="${a.id}">Remove</button>
     </div>
    </article>`).join("");
   box.querySelectorAll(".set-default").forEach(b=>b.onclick=async()=>mutate("/api/accounts/gmail/"+b.dataset.id+"/default","POST"));
+  box.querySelectorAll(".reconnect-account").forEach(b=>b.onclick=()=>location.href="/api/accounts/gmail/connect");
   box.querySelectorAll(".remove-account").forEach(b=>b.onclick=async()=>{if(confirm("Remove this Gmail account from the workspace?")) await mutate("/api/accounts/gmail/"+b.dataset.id,"DELETE")});
  }catch(e){box.innerHTML='<div class="notice">Could not load accounts: '+escapeHtml(e.message)+'</div>'}
 }
@@ -60,6 +62,7 @@ async function mutate(url,method){
 }
 function escapeHtml(v){return String(v||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
 function formatDate(v){if(!v)return "recently";const d=new Date(v);return isNaN(d)?"recently":d.toLocaleDateString()}
+function accountStatusLabel(status){return status==="reauthorization_required"?"Needs reconnection":status==="connected"?"Connected":String(status||"Unavailable").replaceAll("_"," ")}
 document.getElementById("connectGmail").onclick=()=>location.href="/api/accounts/gmail/connect";
 const saved=localStorage.getItem("platremo-theme");if(saved==="dark")document.body.classList.add("dark");
 document.getElementById("themeToggle").onclick=()=>{document.body.classList.toggle("dark");localStorage.setItem("platremo-theme",document.body.classList.contains("dark")?"dark":"light")};
