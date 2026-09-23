@@ -226,6 +226,8 @@ def _migrate_legacy_campaigns(
             subject TEXT NOT NULL,
             body TEXT NOT NULL,
             sender_email TEXT NOT NULL,
+            workspace_id INTEGER,
+            account_id INTEGER,
             recipient_count INTEGER NOT NULL DEFAULT 0,
             speed_setting TEXT NOT NULL DEFAULT 'normal',
             scheduled_at TEXT,
@@ -290,7 +292,7 @@ def _migrate_legacy_campaigns(
                 status,
                 created_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 campaign_id,
