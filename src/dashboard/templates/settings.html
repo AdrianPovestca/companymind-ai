@@ -264,7 +264,112 @@ a,
     }
 }
 
-    </style>
+    
+/* ============================================================
+   PLATREMO SETTINGS — configuration workspace
+   Keep navigation quiet; make the active setting unmistakable.
+============================================================ */
+.settings-layout{
+    grid-template-columns: 205px minmax(0, 760px);
+    gap: 56px;
+}
+.settings-nav{
+    padding-right: 12px;
+    border-right: 1px solid var(--line);
+}
+.settings-group{
+    margin-bottom: 26px;
+}
+.settings-group-title{
+    padding-left: 9px;
+    color:#6F716A;
+}
+.settings-tab{
+    position:relative;
+    padding:10px 12px;
+    border-radius:8px;
+    transition:background .16s ease,color .16s ease,transform .16s ease;
+}
+.settings-tab:hover{
+    transform:translateX(2px);
+    background:rgba(248,248,244,.035);
+}
+.settings-tab.active{
+    background:transparent;
+    color:var(--text);
+    font-weight:750;
+}
+.settings-tab.active::before{
+    content:"";
+    position:absolute;
+    left:-13px;
+    top:7px;
+    bottom:7px;
+    width:2px;
+    border-radius:2px;
+    background:var(--cream);
+}
+.section-title{
+    font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:20px;
+    font-weight:720;
+    letter-spacing:-.4px;
+}
+.section-desc{
+    max-width:650px;
+    line-height:1.55;
+    margin-bottom:22px;
+}
+.surface{
+    border-radius:12px;
+    background:rgba(38,39,49,.72);
+    box-shadow:none;
+    margin-bottom:14px;
+}
+.surface-head{
+    padding:15px 18px;
+}
+.row{
+    min-height:64px;
+    padding:13px 18px;
+}
+.row:hover{
+    background:rgba(248,248,244,.018);
+}
+.row-title{
+    font-size:11px;
+}
+.row-desc{
+    max-width:590px;
+}
+.savebar{
+    padding-top:12px;
+}
+.notice{
+    border-radius:9px;
+    margin-bottom:14px;
+}
+@media(max-width:900px){
+    .settings-layout{grid-template-columns:175px minmax(0,1fr);gap:30px}
+}
+@media(max-width:700px){
+    .settings-nav{
+        border-right:0;
+        border-bottom:1px solid var(--line);
+        padding-right:0;
+        padding-bottom:8px;
+    }
+    .settings-tab.active::before{
+        left:8px;
+        right:8px;
+        top:auto;
+        bottom:-9px;
+        width:auto;
+        height:2px;
+    }
+}
+
+</style>
 </head>
 <body>
 <div class="app">
