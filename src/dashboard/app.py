@@ -1212,7 +1212,7 @@ def agent_status():
             ),
             "account_id": selected_account["id"] if selected_account else None,
             "credentials_path": str(GMAIL_CREDENTIALS_PATH),
-            "token_path": str(GMAIL_TOKEN_PATH),
+            "token_path": None,
             "status": (
                 "Running"
                 if agent_state["running"] and same_workspace
