@@ -1410,7 +1410,15 @@ def main() -> None:
 
         max_results = DEFAULT_SYNC_LIMIT
 
-    connector = GmailEmailConnector()
+    raw_account_id = os.getenv("PLATREMO_GMAIL_ACCOUNT_ID", "").strip()
+    raw_workspace_id = os.getenv("PLATREMO_WORKSPACE_ID", "").strip()
+    if not raw_account_id.isdigit() or not raw_workspace_id.isdigit():
+        raise RuntimeError("PlatRemo runtime Gmail account context is required.")
+
+    connector = GmailEmailConnector(
+        account_id=int(raw_account_id),
+        workspace_id=int(raw_workspace_id),
+    )
 
     saved = connector.sync_to_database(
         query=query,
