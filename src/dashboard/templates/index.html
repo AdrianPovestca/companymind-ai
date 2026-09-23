@@ -2903,6 +2903,161 @@ body.page-history .sidebar{
     bottom:0!important;
 }
 </style>
+<style id="platremo-canonical-shell">
+/* PLATREMO CANONICAL SHELL 5.0 */
+:root{
+  --pr-sidebar-open:296px;
+  --pr-sidebar-closed:78px;
+  --pr-rail:#1f2b33;
+  --pr-rail-deep:#18232a;
+  --pr-rail-text:#e8ece9;
+  --pr-rail-muted:#94a19c;
+  --pr-page:#f5f4ee;
+  --pr-surface:#fffefa;
+  --pr-surface-2:#eeeee8;
+  --pr-text:#20272b;
+  --pr-muted:#7d837d;
+  --pr-line:rgba(32,39,43,.10);
+  --pr-accent:#30495b;
+  --pr-cream:#fed7a5;
+  --pr-ease:cubic-bezier(.22,.8,.24,1);
+}
+html{scroll-behavior:auto!important;background:var(--pr-page)!important}
+body{background:var(--pr-page)!important;color:var(--pr-text)!important;overflow-x:hidden}
+.app{min-height:100vh!important;display:block!important}
+.sidebar{
+  position:fixed!important;
+  left:0!important;top:0!important;bottom:0!important;
+  z-index:100!important;
+  width:var(--pr-sidebar-open)!important;
+  min-width:var(--pr-sidebar-open)!important;
+  flex:0 0 var(--pr-sidebar-open)!important;
+  background:var(--pr-rail)!important;
+  color:var(--pr-rail-text)!important;
+  border-right:1px solid rgba(255,255,255,.07)!important;
+  box-shadow:10px 0 34px rgba(10,16,20,.10)!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  scrollbar-width:thin;
+  transition:width 300ms var(--pr-ease),min-width 300ms var(--pr-ease),padding 300ms var(--pr-ease),background 300ms ease!important;
+}
+.app.collapsed .sidebar{
+  width:var(--pr-sidebar-closed)!important;
+  min-width:var(--pr-sidebar-closed)!important;
+}
+.sidebar .brand{
+  color:var(--pr-rail-text)!important;
+  min-width:0!important;
+}
+.sidebar .brand-name{color:#f7f5ef!important}
+.sidebar .brand-subtitle,.sidebar .brand-sub{color:var(--pr-rail-muted)!important}
+.sidebar .nav-label,.sidebar .sidebar-label{color:#72817b!important}
+.sidebar .nav-item,.sidebar .nav-link{
+  color:#aab4af!important;
+  background:transparent!important;
+  border-color:transparent!important;
+  transition:background 170ms ease,color 170ms ease,transform 170ms var(--pr-ease)!important;
+}
+.sidebar .nav-item:hover,.sidebar .nav-link:hover{
+  color:#fff!important;
+  background:rgba(255,255,255,.055)!important;
+  transform:translateX(3px);
+}
+.sidebar .nav-item.active,.sidebar .nav-link.active{
+  color:var(--pr-cream)!important;
+  background:rgba(254,215,165,.12)!important;
+  box-shadow:inset 3px 0 0 var(--pr-cream)!important;
+}
+.sidebar .nav-icon{color:inherit!important}
+.sidebar .profile{border-color:rgba(255,255,255,.08)!important}
+.sidebar .profile-name{color:#f5f4ef!important}
+.sidebar .profile-role,.sidebar .profile-plan{color:#7f8c87!important}
+.sidebar .nav-badge,.sidebar .badge{background:var(--pr-cream)!important;color:#534145!important}
+.collapse-button{
+  position:absolute!important;
+  right:-14px!important;
+  top:84px!important;
+  z-index:120!important;
+  width:28px!important;height:28px!important;
+  border-radius:50%!important;
+  border:1px solid rgba(255,255,255,.16)!important;
+  background:#30414b!important;
+  color:#f7f5ef!important;
+  display:grid!important;
+  place-items:center!important;
+  cursor:pointer!important;
+  box-shadow:0 8px 20px rgba(0,0,0,.25)!important;
+}
+.collapse-button svg{width:15px!important;height:15px!important;transition:transform 260ms var(--pr-ease)!important}
+.app.collapsed .collapse-button svg{transform:rotate(180deg)!important}
+.app.collapsed .brand-copy,
+.app.collapsed .brand-name,
+.app.collapsed .brand-subtitle,
+.app.collapsed .brand-sub,
+.app.collapsed .nav-label,
+.app.collapsed .sidebar-label,
+.app.collapsed .nav-badge,
+.app.collapsed .badge,
+.app.collapsed .profile-name,
+.app.collapsed .profile-role,
+.app.collapsed .profile-plan{
+  opacity:0!important;
+  pointer-events:none!important;
+}
+.app.collapsed .brand{
+  justify-content:center!important;
+  padding-left:0!important;padding-right:0!important;
+}
+.app.collapsed .nav-item,.app.collapsed .nav-link{
+  justify-content:center!important;
+  padding-left:0!important;padding-right:0!important;
+  gap:0!important;
+}
+.app.collapsed .nav-item>span:not(.nav-icon),
+.app.collapsed .nav-link>span:not(.nav-icon){display:none!important}
+.app.collapsed .nav-icon{margin:0!important}
+.app.collapsed .profile{
+  justify-content:center!important;
+  padding-left:0!important;padding-right:0!important;
+}
+.main{
+  margin-left:var(--pr-sidebar-open)!important;
+  width:calc(100% - var(--pr-sidebar-open))!important;
+  min-width:0!important;
+  min-height:100vh!important;
+  transition:margin-left 300ms var(--pr-ease),width 300ms var(--pr-ease)!important;
+}
+.app.collapsed .main{
+  margin-left:var(--pr-sidebar-closed)!important;
+  width:calc(100% - var(--pr-sidebar-closed))!important;
+}
+.topbar{
+  position:sticky!important;
+  top:0!important;
+  z-index:40!important;
+}
+.content,.page{
+  max-width:none!important;
+}
+h1,h2,h3,.section-title,.card-title{color:var(--pr-text)}
+p,.subtitle,.page-subtitle,.section-desc{color:var(--pr-muted)}
+button,.btn,.primary,.create-btn,.action-btn{cursor:pointer}
+@keyframes platremo-page-in{
+  from{opacity:0;transform:translateY(5px)}
+  to{opacity:1;transform:none}
+}
+.main,.content,.page{animation:platremo-page-in 260ms var(--pr-ease) both}
+body.page-leaving{opacity:1!important;transform:none!important;pointer-events:auto!important}
+@media(prefers-reduced-motion:reduce){
+  .sidebar,.main{transition:none!important}
+  .main,.content,.page{animation:none!important}
+}
+@media(max-width:700px){
+  .sidebar{width:var(--pr-sidebar-closed)!important;min-width:var(--pr-sidebar-closed)!important}
+  .main{margin-left:var(--pr-sidebar-closed)!important;width:calc(100% - var(--pr-sidebar-closed))!important}
+  .collapse-button{display:none!important}
+}
+</style>
 </head>
 
 <body>
@@ -5151,130 +5306,44 @@ body.page-history .sidebar{
 </script>
 
 
-<script>
-(function () {
-    const path = window.location.pathname || "/";
-    const pageMap = {
-        "/": "page-dashboard",
-        "/dashboard": "page-dashboard",
-        "/history": "page-history",
-        "/campaigns": "page-campaigns",
-        "/review": "page-review",
-        "/email-agent": "page-email-agent",
-        "/email_agent": "page-email-agent",
-        "/notifications": "page-notifications",
-        "/settings": "page-settings"
-    };
-
-    const pageClass = pageMap[path];
-    if (pageClass) document.body.classList.add(pageClass);
-
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    /*
-     * Observe the existing theme system instead of replacing its click handler.
-     * This keeps every page's current light/dark logic intact while making the
-     * actual theme change animate smoothly.
-     */
-    let previousDark = document.documentElement.classList.contains("dark");
-
-    const themeObserver = new MutationObserver(function () {
-        const isDark = document.documentElement.classList.contains("dark");
-
-        if (isDark === previousDark) return;
-        previousDark = isDark;
-
-        if (reduceMotion) return;
-
-        document.documentElement.classList.add("theme-transition");
-
-        window.setTimeout(function () {
-            document.documentElement.classList.remove("theme-transition");
-        }, 460);
-    });
-
-    themeObserver.observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ["class"]
-    });
-
-    /*
-     * App-level page transition for internal navigation.
-     * External links, downloads, anchors and modified clicks are untouched.
-     */
-    document.addEventListener("click", function (event) {
-        if (reduceMotion) return;
-        if (event.defaultPrevented) return;
-        if (event.button !== 0) return;
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-
-        const link = event.target.closest("a[href]");
-        if (!link) return;
-
-        const href = link.getAttribute("href");
-        if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:")) return;
-        if (link.target === "_blank" || link.hasAttribute("download")) return;
-
-        let url;
-        try {
-            url = new URL(href, window.location.href);
-        } catch (_) {
-            return;
-        }
-
-        if (url.origin !== window.location.origin) return;
-        if (url.pathname === window.location.pathname && url.search === window.location.search) return;
-
-        event.preventDefault();
-        document.body.classList.add("page-leaving");
-
-        window.setTimeout(function () {
-            window.location.href = url.href;
-        }, 180);
-    }, true);
-
-    window.addEventListener("pageshow", function () {
-        document.body.classList.remove("page-leaving");
-    });
-})();
-</script>
-
-
-<script>
+<script id="platremo-canonical-navigation">
 (function(){
-    const app=document.querySelector('.app');
-    const sidebar=document.querySelector('.sidebar');
-    if(!app||!sidebar)return;
-    let toggle=sidebar.querySelector('.collapse-button');
-    const legacyToggle=!!toggle;
-    if(!toggle){
-        toggle=document.createElement('button');
-        toggle.type='button';
-        toggle.className='collapse-button';
-        toggle.setAttribute('aria-label','Collapse sidebar');
-        toggle.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 7-5 5 5 5"/></svg>';
-        sidebar.appendChild(toggle);
-    }
-    const key='platremo-sidebar';
-    const apply=(collapsed)=>{
-        app.classList.toggle('collapsed',collapsed);
-        if(!legacyToggle) app.classList.toggle('sidebar-collapsed',collapsed);
-        toggle.setAttribute('aria-label',collapsed?'Expand sidebar':'Collapse sidebar');
-        toggle.title=collapsed?'Expand sidebar':'Collapse sidebar';
-    };
-    let saved=false;
-    try{saved=localStorage.getItem(key)==='collapsed';}catch(e){}
-    apply(saved);
-    if(!legacyToggle&&!toggle.dataset.platremoCollapseBound){
-        toggle.dataset.platremoCollapseBound='1';
-        toggle.addEventListener('click',function(e){
-            e.preventDefault();
-            e.stopPropagation();
-            const next=!app.classList.contains('collapsed');
-            apply(next);
-            try{localStorage.setItem(key,next?'collapsed':'expanded');}catch(e){}
-        });
-    }
+  const app=document.querySelector('.app');
+  const sidebar=document.querySelector('.sidebar');
+  if(!app||!sidebar)return;
+  let toggle=sidebar.querySelector('.collapse-button');
+  if(!toggle){
+    toggle=document.createElement('button');
+    toggle.type='button';
+    toggle.className='collapse-button';
+    toggle.setAttribute('aria-label','Collapse sidebar');
+    toggle.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 7-5 5 5 5"/></svg>';
+    sidebar.appendChild(toggle);
+  }
+  const key='platremo-sidebar';
+  function apply(collapsed){
+    app.classList.toggle('collapsed',collapsed);
+    toggle.setAttribute('aria-label',collapsed?'Expand sidebar':'Collapse sidebar');
+    toggle.title=collapsed?'Expand sidebar':'Collapse sidebar';
+  }
+  let collapsed=false;
+  try{collapsed=localStorage.getItem(key)==='collapsed'}catch(e){}
+  apply(collapsed);
+  if(!toggle.dataset.bound){
+    toggle.dataset.bound='1';
+    toggle.addEventListener('click',function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      const next=!app.classList.contains('collapsed');
+      apply(next);
+      try{localStorage.setItem(key,next?'collapsed':'expanded')}catch(e){}
+    });
+  }
+  // Do not intercept internal links. Native navigation keeps every route reliable.
+  window.addEventListener('pageshow',function(){
+    document.body.classList.remove('page-leaving');
+    document.documentElement.style.scrollBehavior='auto';
+  });
 })();
 </script>
 </body>
