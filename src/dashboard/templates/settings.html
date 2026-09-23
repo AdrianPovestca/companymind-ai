@@ -369,6 +369,60 @@ a,
     }
 }
 
+
+/* TEAM — people management inside Settings */
+#team .surface:first-of-type{
+    border-radius:14px;
+    background:transparent;
+    border-color:var(--line);
+}
+#team .surface:first-of-type .surface-head{
+    padding:16px 18px 12px;
+    background:rgba(248,248,244,.018);
+}
+#teamMembers .row{
+    min-height:72px;
+    padding:12px 18px;
+}
+#teamMembers .account{
+    min-width:0;
+}
+#teamMembers .account-avatar{
+    width:36px;
+    height:36px;
+    flex:0 0 36px;
+    font-size:10px;
+}
+#teamMembers .account-email{
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+#teamMembers .member-role{
+    min-width:104px;
+}
+#teamMembers .remove-member{
+    opacity:.72;
+}
+#teamMembers .row:hover .remove-member{
+    opacity:1;
+}
+#team > .surface:nth-of-type(2){
+    border-style:dashed;
+    background:rgba(248,248,244,.012);
+}
+#team > .surface:nth-of-type(2) .surface-head{
+    border-bottom:0;
+}
+#team .savebar{
+    padding:12px 18px 16px;
+    border-top:1px solid var(--line);
+}
+#teamNotice{
+    margin-top:4px;
+    max-width:680px;
+}
+
 </style>
 </head>
 <body>
