@@ -613,6 +613,14 @@ def init_campaign_db() -> None:
         conn.execute(
             """
             CREATE INDEX IF NOT EXISTS
+            idx_campaign_workspace
+            ON campaigns(workspace_id)
+            """
+        )
+
+        conn.execute(
+            """
+            CREATE INDEX IF NOT EXISTS
             idx_campaign_status
             ON campaigns(status)
             """
