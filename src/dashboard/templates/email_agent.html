@@ -4721,6 +4721,7 @@ document.body.classList.add("email-agent-page");
     const sidebar=document.querySelector('.sidebar');
     if(!app||!sidebar)return;
     let toggle=sidebar.querySelector('.collapse-button');
+    const legacyToggle=!!toggle;
     if(!toggle){
         toggle=document.createElement('button');
         toggle.type='button';
@@ -4731,20 +4732,20 @@ document.body.classList.add("email-agent-page");
     }
     const key='platremo-sidebar';
     const apply=(collapsed)=>{
-        app.classList.toggle('sidebar-collapsed',collapsed);
         app.classList.toggle('collapsed',collapsed);
+        if(!legacyToggle) app.classList.toggle('sidebar-collapsed',collapsed);
         toggle.setAttribute('aria-label',collapsed?'Expand sidebar':'Collapse sidebar');
         toggle.title=collapsed?'Expand sidebar':'Collapse sidebar';
     };
     let saved=false;
     try{saved=localStorage.getItem(key)==='collapsed';}catch(e){}
     apply(saved);
-    if(!toggle.dataset.platremoCollapseBound){
+    if(!legacyToggle&&!toggle.dataset.platremoCollapseBound){
         toggle.dataset.platremoCollapseBound='1';
         toggle.addEventListener('click',function(e){
             e.preventDefault();
             e.stopPropagation();
-            const next=!app.classList.contains('sidebar-collapsed')&&!app.classList.contains('collapsed');
+            const next=!app.classList.contains('collapsed');
             apply(next);
             try{localStorage.setItem(key,next?'collapsed':'expanded');}catch(e){}
         });
