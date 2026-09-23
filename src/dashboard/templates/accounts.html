@@ -50,6 +50,41 @@ h1{font-size:42px;line-height:1;letter-spacing:-1.8px;font-weight:780}
 .security-note{display:flex;gap:9px;align-items:flex-start}.security-mark{font-size:11px;color:var(--navy);font-weight:800}
 .toast{position:fixed;right:25px;bottom:25px;padding:12px 15px;border-radius:11px;background:var(--dark);color:#fff;font-size:10px;font-weight:700;opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translateY(0)}
 @media(max-width:760px){.sidebar{display:none}.main{padding:20px 16px 40px}.topbar{margin-bottom:25px}.account-card{align-items:flex-start;flex-wrap:wrap;padding:16px 0}.account-copy{min-width:calc(100% - 58px)}.status{margin-left:57px;margin-right:0}.actions{width:100%;margin-left:57px}.actions .btn{flex:1}.connect-card{align-items:flex-start;flex-direction:column}h1{font-size:34px}}
+
+/* PLATREMO SHELL 2.0 — shared visual foundation */
+:root{
+    --platremo-sidebar-width:296px;
+    --platremo-ease:cubic-bezier(.22,.8,.24,1);
+}
+html{background:#F8F8F4;scroll-behavior:smooth}
+body{
+    transition:
+        background-color 360ms var(--platremo-ease),
+        color 260ms var(--platremo-ease);
+}
+.sidebar{
+    width:var(--platremo-sidebar-width) !important;
+    transition:
+        width 280ms var(--platremo-ease),
+        background-color 360ms var(--platremo-ease),
+        border-color 360ms var(--platremo-ease);
+}
+.nav-item,.nav-link,.settings-tab{
+    transition:
+        background-color 180ms ease,
+        color 180ms ease,
+        border-color 180ms ease,
+        transform 180ms ease;
+}
+.nav-item:hover,.nav-link:hover,.settings-tab:hover{
+    transform:translateX(2px);
+}
+.main,.content,.page{
+    transition:
+        opacity 220ms var(--platremo-ease),
+        transform 280ms var(--platremo-ease);
+}
+
 </style>
 </head>
 <body>
