@@ -20,6 +20,7 @@ from src.campaign_database import (
     update_recipient_status,
 )
 from src.gmail_email_connector import GmailEmailConnector
+from src.gmail_accounts import get_gmail_account
 
 
 class TemplateParser:
@@ -145,6 +146,8 @@ class CampaignSender:
         self.credentials_path = (
             credentials_path
         )
+        self.account_id = account_id
+        self.workspace_id = workspace_id
 
     # ------------------------------------------------------------------
     # SPEED
@@ -873,6 +876,30 @@ class CampaignSender:
 
             return {
                 "error": "Campaign not found"
+            }
+
+        if self.workspace_id is None or self.account_id is None:
+            return {
+                "error": "Campaign Gmail workspace context is required"
+            }
+
+        if campaign.get("workspace_id") != self.workspace_id:
+            return {
+                "error": "Campaign does not belong to the active workspace"
+            }
+
+        if campaign.get("account_id") != self.account_id:
+            return {
+                "error": "Campaign Gmail account does not match the active account"
+            }
+
+        account = get_gmail_account(
+            self.account_id,
+            self.workspace_id,
+        )
+        if not account or account.get("status") != "connected":
+            return {
+                "error": "Campaign Gmail account is not connected"
             }
 
         campaign_status = (
