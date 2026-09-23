@@ -32,6 +32,7 @@ from src.gmail_accounts import (
     remove_gmail_account,
     upsert_gmail_account,
     get_default_gmail_account,
+    get_token_json,
 )
 from src.notifications import check_and_notify, send_event_notification
 from src.campaign_database import (
@@ -514,7 +515,10 @@ def credentials_available(workspace_id=None, account_id=None):
         token_ok = bool(
             account
             and account.get("status") == "connected"
-            and account.get("token_encrypted")
+            and get_token_json(
+                int(account["id"]),
+                workspace_id,
+            )
         )
 
     return credentials_ok, token_ok
