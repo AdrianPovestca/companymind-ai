@@ -1327,7 +1327,210 @@ a,
     }
 }
 
-    </style>
+    
+/* ============================================================
+   PLATREMO — EMAIL HISTORY / BUSINESS DATA VIEW
+   Dense, operational, scan-first interface.
+============================================================ */
+
+body.page-history .content {
+    max-width: 1580px;
+}
+
+body.page-history h1 {
+    letter-spacing: -2px;
+}
+
+body.page-history .stats {
+    display: flex;
+    gap: 0;
+    margin-top: 28px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+}
+
+body.page-history .stat {
+    flex: 1;
+    min-height: 82px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    padding: 17px 20px;
+    border-right: 1px solid var(--border);
+}
+
+body.page-history .stat:last-child {
+    border-right: 0;
+}
+
+body.page-history .stat:hover {
+    transform: none;
+    box-shadow: none;
+    background: rgba(45,67,84,.025);
+}
+
+body.page-history .stat-value {
+    margin-top: 7px;
+    font-size: 25px;
+}
+
+body.page-history .history-card {
+    margin-top: 22px;
+    border-radius: 14px;
+    box-shadow: none;
+    background: transparent;
+    border: 1px solid var(--border);
+}
+
+body.page-history .card-header {
+    padding: 18px 20px 14px;
+}
+
+body.page-history .card-title {
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 750;
+    letter-spacing: -.2px;
+}
+
+body.page-history .card-description {
+    font-size: 11px;
+    margin-top: 3px;
+}
+
+body.page-history .tabs {
+    padding: 0 20px 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+body.page-history .tab {
+    padding: 7px 11px;
+    font-size: 11px;
+    border-radius: 8px;
+}
+
+body.page-history .table-head,
+body.page-history .email-row {
+    grid-template-columns: 118px minmax(190px, 1.05fr) minmax(240px, 1.7fr) 120px 105px;
+    gap: 16px;
+}
+
+body.page-history .table-head {
+    padding: 10px 20px;
+    background: var(--surface-soft);
+    font-size: 8px;
+}
+
+body.page-history .email-row {
+    padding: 13px 20px;
+    background: transparent;
+}
+
+body.page-history .email-row:hover {
+    background: rgba(45,67,84,.035);
+}
+
+body.page-history .date {
+    font-size: 10px;
+}
+
+body.page-history .sender-avatar {
+    width: 28px;
+    height: 28px;
+    flex-basis: 28px;
+    border-radius: 8px;
+    font-size: 9px;
+}
+
+body.page-history .sender-name,
+body.page-history .subject {
+    font-size: 11px;
+}
+
+body.page-history .sender-email,
+body.page-history .subject-preview {
+    font-size: 9px;
+}
+
+body.page-history .tag {
+    padding: 4px 7px;
+    border-radius: 6px;
+    font-size: 8px;
+}
+
+body.page-history .status {
+    font-size: 9px;
+}
+
+body.page-history .empty {
+    padding: 60px 25px;
+}
+
+body.page-history .loading,
+body.page-history .error {
+    padding: 45px 25px;
+}
+
+@media (max-width: 1050px) {
+    body.page-history .table-head,
+    body.page-history .email-row {
+        grid-template-columns: 105px minmax(160px, 1fr) minmax(210px, 1.4fr) 105px 90px;
+        gap: 11px;
+    }
+
+    body.page-history .content {
+        padding-left: 28px;
+        padding-right: 28px;
+    }
+}
+
+@media (max-width: 760px) {
+    body.page-history .stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    body.page-history .stat {
+        min-height: 70px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    body.page-history .stat:last-child {
+        border-bottom: 0;
+    }
+
+    body.page-history .history-card {
+        overflow-x: auto;
+    }
+
+    body.page-history .card-header,
+    body.page-history .tabs {
+        min-width: 720px;
+    }
+
+    body.page-history .table-head,
+    body.page-history .email-row {
+        min-width: 720px;
+    }
+}
+
+@media (max-width: 500px) {
+    body.page-history .stats {
+        grid-template-columns: 1fr;
+    }
+
+    body.page-history .stat {
+        border-bottom: 1px solid var(--border);
+    }
+
+    body.page-history .stat:last-child {
+        border-bottom: 0;
+    }
+}
+
+</style>
 </head>
 
 <body>
