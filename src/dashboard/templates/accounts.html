@@ -28,7 +28,7 @@
 <section class="page-head"><div class="eyebrow">Connections</div><h1>Email Accounts.</h1><p class="subtitle">Connect multiple Gmail inboxes to the same workspace. Each account keeps its own OAuth credentials and can be selected as the default sending mailbox.</p></section>
 <div id="accountList" class="account-list"><div class="notice">Loading connected accounts…</div></div>
 <div class="connect-card"><div><div class="connect-title">Connect another Gmail account</div><div class="connect-copy">Google OAuth opens in a separate step. PlatRemo stores the OAuth token encrypted and never exposes it to the browser.</div></div><button class="btn primary" id="connectGmail">Connect Gmail</button></div>
-<div class="notice">The existing Gmail environment token remains supported as a fallback. Once an account is connected here, the workspace account registry becomes the source for multi-account operations.</div>
+<div class="notice">Gmail access tokens are stored encrypted inside the workspace account registry. OAuth client credentials are used only when connecting or reconnecting an account.</div>
 </main></div><div class="toast" id="toast"></div>
 <script>
 function showToast(message){const t=document.getElementById("toast");t.textContent=message;t.classList.add("show");clearTimeout(window.__toast);window.__toast=setTimeout(()=>t.classList.remove("show"),2800)}
