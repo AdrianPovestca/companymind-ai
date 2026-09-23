@@ -2387,6 +2387,9 @@ def get_campaigns():
 
     try:
 
+        auth = current_auth()
+        workspace_id = auth["workspace_id"]
+
         init_campaign_db()
 
         conn = get_connection()
@@ -2399,6 +2402,8 @@ def get_campaigns():
                 subject,
                 body,
                 sender_email,
+                account_id,
+                workspace_id,
                 recipient_count,
                 speed_setting,
                 scheduled_at,
@@ -2407,8 +2412,10 @@ def get_campaigns():
                 status,
                 created_at
             FROM campaigns
+            WHERE workspace_id = ?
             ORDER BY created_at DESC
-            """
+            """,
+            (workspace_id,),
         ).fetchall()
 
         campaigns_data = []
@@ -2746,6 +2753,22 @@ def create_campaign():
 
     try:
 
+        auth = current_auth()
+        workspace_id = auth["workspace_id"]
+        gmail_account = get_default_gmail_account(workspace_id)
+
+        if not gmail_account or gmail_account.get("status") != "connected":
+            return jsonify({
+                "ok": False,
+                "error": "Connect a Gmail account before creating a campaign.",
+            }), 400
+
+        if sender_email.lower() != str(gmail_account.get("email", "")).lower():
+            return jsonify({
+                "ok": False,
+                "error": "Sender email must match the selected Gmail account.",
+            }), 400
+
         init_campaign_db()
 
         campaign_id = str(
@@ -2768,6 +2791,7 @@ def create_campaign():
                 subject,
                 body,
                 sender_email,
+                workspace_id,
                 account_id,
                 recipient_count,
                 speed_setting,
@@ -2782,7 +2806,7 @@ def create_campaign():
                 subject,
                 body,
                 sender_email,
-                (get_default_gmail_account(current_auth()["workspace_id"]) or {}).get("id"),
+                gmail_account["id"],
                 len(normalized),
                 speed_setting,
                 scheduled_at,
@@ -3021,6 +3045,9 @@ def campaign_details(campaign_id):
 
     try:
 
+        auth = current_auth()
+        workspace_id = auth["workspace_id"]
+
         init_campaign_db()
 
         conn = get_connection()
@@ -3033,6 +3060,8 @@ def campaign_details(campaign_id):
                 subject,
                 body,
                 sender_email,
+                account_id,
+                workspace_id,
                 recipient_count,
                 speed_setting,
                 scheduled_at,
@@ -3042,8 +3071,9 @@ def campaign_details(campaign_id):
                 created_at
             FROM campaigns
             WHERE id = ?
+              AND workspace_id = ?
             """,
-            (campaign_id,),
+            (campaign_id, workspace_id),
         ).fetchone()
 
         if not row:
