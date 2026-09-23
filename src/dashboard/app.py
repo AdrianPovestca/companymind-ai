@@ -2798,7 +2798,7 @@ def create_campaign():
                 scheduled_at,
                 status
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 campaign_id,
@@ -2806,6 +2806,7 @@ def create_campaign():
                 subject,
                 body,
                 sender_email,
+                workspace_id,
                 gmail_account["id"],
                 len(normalized),
                 speed_setting,
