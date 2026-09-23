@@ -2329,6 +2329,253 @@ html.dark .settings-tab.active,body.dark .settings-tab.active{
             }
         </style>
 
+
+<style id="platremo-visual-system-4">
+
+/* ============================================================
+   PLATREMO VISUAL SYSTEM 4.0
+   Dense enterprise shell + real collapsible navigation rail.
+============================================================ */
+:root{
+    --pr-rail-expanded:296px;
+    --pr-rail-collapsed:78px;
+    --pr-shell-ease:cubic-bezier(.22,.8,.24,1);
+}
+html,body{overflow-x:hidden}
+.sidebar{
+    width:var(--pr-rail-expanded)!important;
+    flex-basis:var(--pr-rail-expanded)!important;
+    position:relative;
+    transition:
+        width 300ms var(--pr-shell-ease),
+        flex-basis 300ms var(--pr-shell-ease),
+        padding 300ms var(--pr-shell-ease),
+        background-color 320ms ease,
+        border-color 320ms ease,
+        box-shadow 320ms ease!important;
+}
+.app.collapsed .sidebar,
+.app.sidebar-collapsed .sidebar{
+    width:var(--pr-rail-collapsed)!important;
+    flex-basis:var(--pr-rail-collapsed)!important;
+    padding-left:10px!important;
+    padding-right:10px!important;
+}
+.collapse-button{
+    position:absolute!important;
+    right:-13px!important;
+    top:82px!important;
+    bottom:auto!important;
+    z-index:80!important;
+    width:28px!important;
+    height:28px!important;
+    border:1px solid rgba(255,255,255,.16)!important;
+    background:#2a3740!important;
+    color:#f4f3ed!important;
+    box-shadow:0 8px 22px rgba(8,13,16,.22)!important;
+    transition:
+        transform 220ms var(--pr-shell-ease),
+        background 180ms ease,
+        box-shadow 180ms ease!important;
+}
+.collapse-button:hover{
+    background:#344651!important;
+    transform:scale(1.06)!important;
+}
+.collapse-button svg{
+    transition:transform 260ms var(--pr-shell-ease)!important;
+}
+.app.collapsed .collapse-button svg,
+.app.sidebar-collapsed .collapse-button svg{
+    transform:rotate(180deg)!important;
+}
+.brand{
+    transition:padding 300ms var(--pr-shell-ease),gap 220ms ease;
+}
+.app.collapsed .brand,
+.app.sidebar-collapsed .brand{
+    justify-content:center!important;
+    padding-left:0!important;
+    padding-right:0!important;
+}
+.app.collapsed .brand-name,
+.app.sidebar-collapsed .brand-name,
+.app.collapsed .brand-subtitle,
+.app.sidebar-collapsed .brand-subtitle,
+.app.collapsed .brand-sub,
+.app.sidebar-collapsed .brand-sub,
+.app.collapsed .brand-copy,
+.app.sidebar-collapsed .brand-copy,
+.app.collapsed .profile-copy,
+.app.sidebar-collapsed .profile-copy,
+.app.collapsed .nav-label,
+.app.sidebar-collapsed .nav-label,
+.app.collapsed .nav-badge,
+.app.sidebar-collapsed .nav-badge{
+    opacity:0!important;
+    transform:translateX(-10px)!important;
+    pointer-events:none!important;
+}
+.app.collapsed .nav-item,
+.app.sidebar-collapsed .nav-item,
+.app.collapsed .nav-link,
+.app.sidebar-collapsed .nav-link{
+    justify-content:center!important;
+    gap:0!important;
+    padding-left:0!important;
+    padding-right:0!important;
+    font-size:0!important;
+}
+.app.collapsed .nav-item > span:not(.nav-icon),
+.app.sidebar-collapsed .nav-item > span:not(.nav-icon),
+.app.collapsed .nav-link > span:not(.nav-icon),
+.app.sidebar-collapsed .nav-link > span:not(.nav-icon){
+    display:none!important;
+}
+.app.collapsed .nav-icon,
+.app.sidebar-collapsed .nav-icon{
+    margin:0!important;
+    width:20px!important;
+}
+.app.collapsed .profile,
+.app.sidebar-collapsed .profile{
+    justify-content:center!important;
+    padding-left:0!important;
+    padding-right:0!important;
+}
+.app.collapsed .main,
+.app.sidebar-collapsed .main{
+    transition:
+        margin-left 300ms var(--pr-shell-ease),
+        width 300ms var(--pr-shell-ease),
+        padding 260ms ease!important;
+}
+body.page-dashboard .main,
+body.page-email-agent .main,
+body.page-notifications .main,
+body.page-history .main{
+    margin-left:var(--pr-rail-expanded)!important;
+}
+body.page-dashboard .app.collapsed .main,
+body.page-dashboard .app.sidebar-collapsed .main,
+body.page-email-agent .app.collapsed .main,
+body.page-email-agent .app.sidebar-collapsed .main,
+body.page-notifications .app.collapsed .main,
+body.page-notifications .app.sidebar-collapsed .main,
+body.page-history .app.collapsed .main,
+body.page-history .app.sidebar-collapsed .main{
+    margin-left:var(--pr-rail-collapsed)!important;
+}
+body.page-dashboard .content{
+    width:min(1540px,100%)!important;
+    padding:42px 42px 70px!important;
+}
+body.page-dashboard .welcome{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:30px;
+    padding-bottom:26px;
+    margin-bottom:24px!important;
+    border-bottom:1px solid var(--pr-line);
+}
+body.page-dashboard .welcome h1{
+    font-size:clamp(38px,3.2vw,52px)!important;
+    letter-spacing:-2.2px!important;
+}
+body.page-dashboard .welcome p{
+    max-width:680px;
+    font-size:13px;
+}
+body.page-dashboard .welcome::after{
+    content:"WORKSPACE OVERVIEW";
+    flex:0 0 auto;
+    color:var(--pr-muted);
+    font-size:9px;
+    font-weight:800;
+    letter-spacing:1.7px;
+    padding-bottom:6px;
+}
+body.page-dashboard .stats-grid{
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    gap:0!important;
+    overflow:hidden;
+    border:1px solid var(--pr-line);
+    border-radius:18px;
+    background:var(--pr-surface);
+    box-shadow:var(--pr-shadow);
+    margin-bottom:22px;
+}
+body.page-dashboard .stat-card{
+    min-height:132px!important;
+    border:0!important;
+    border-radius:0!important;
+    border-right:1px solid var(--pr-line)!important;
+    background:transparent!important;
+    box-shadow:none!important;
+    padding:21px 23px!important;
+}
+body.page-dashboard .stat-card:last-child{border-right:0!important}
+body.page-dashboard .stat-card:hover{
+    transform:none!important;
+    background:var(--pr-surface-2)!important;
+    box-shadow:none!important;
+}
+body.page-dashboard .stat-label{margin-top:16px}
+body.page-dashboard .stat-value{font-size:34px}
+body.page-dashboard .dashboard-grid{
+    grid-template-columns:minmax(0,1fr) 338px!important;
+    gap:22px!important;
+}
+body.page-dashboard .card{
+    border-radius:18px!important;
+    box-shadow:var(--pr-shadow)!important;
+}
+body.page-dashboard .agent-card{
+    padding:27px!important;
+    border-color:rgba(45,67,84,.16)!important;
+    background:
+        radial-gradient(circle at 92% 0,rgba(254,215,165,.32),transparent 28%),
+        linear-gradient(145deg,var(--pr-surface),rgba(238,241,238,.76))!important;
+}
+body.page-dashboard .agent-top{align-items:center}
+body.page-dashboard .agent-name{font-size:23px}
+body.page-dashboard .agent-description{font-size:11px}
+body.page-dashboard .agent-meta{margin-top:27px}
+body.page-dashboard .button-primary{
+    min-width:132px;
+    height:42px;
+    border-radius:12px;
+}
+body.page-dashboard .right-column{gap:16px}
+body.page-dashboard .right-column .card{
+    box-shadow:none!important;
+    border-radius:16px!important;
+}
+body.page-dashboard .card-header{padding:20px 21px 0}
+body.page-dashboard .quick-grid{padding:16px}
+body.page-dashboard .quick-action{min-height:76px}
+body.page-dashboard .miri-card{padding:21px}
+@media(max-width:900px){
+    .collapse-button{display:grid!important}
+    body.page-dashboard .main,
+    body.page-email-agent .main,
+    body.page-notifications .main,
+    body.page-history .main{margin-left:var(--pr-rail-collapsed)!important}
+    body.page-dashboard .content{padding:30px 24px 50px!important}
+    body.page-dashboard .welcome{display:block}
+    body.page-dashboard .welcome::after{display:none}
+}
+@media(max-width:700px){
+    .sidebar{display:none!important}
+    body.page-dashboard .main,
+    body.page-email-agent .main,
+    body.page-notifications .main,
+    body.page-history .main{margin-left:0!important}
+    .collapse-button{display:none!important}
+}
+
+</style>
 </head>
 
 <body>
@@ -3948,5 +4195,42 @@ html.dark .settings-tab.active,body.dark .settings-tab.active{
 })();
 </script>
 
+
+<script>
+(function(){
+    const app=document.querySelector('.app');
+    const sidebar=document.querySelector('.sidebar');
+    if(!app||!sidebar)return;
+    let toggle=sidebar.querySelector('.collapse-button');
+    if(!toggle){
+        toggle=document.createElement('button');
+        toggle.type='button';
+        toggle.className='collapse-button';
+        toggle.setAttribute('aria-label','Collapse sidebar');
+        toggle.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 7-5 5 5 5"/></svg>';
+        sidebar.appendChild(toggle);
+    }
+    const key='platremo-sidebar';
+    const apply=(collapsed)=>{
+        app.classList.toggle('sidebar-collapsed',collapsed);
+        app.classList.toggle('collapsed',collapsed);
+        toggle.setAttribute('aria-label',collapsed?'Expand sidebar':'Collapse sidebar');
+        toggle.title=collapsed?'Expand sidebar':'Collapse sidebar';
+    };
+    let saved=false;
+    try{saved=localStorage.getItem(key)==='collapsed';}catch(e){}
+    apply(saved);
+    if(!toggle.dataset.platremoCollapseBound){
+        toggle.dataset.platremoCollapseBound='1';
+        toggle.addEventListener('click',function(e){
+            e.preventDefault();
+            e.stopPropagation();
+            const next=!app.classList.contains('sidebar-collapsed')&&!app.classList.contains('collapsed');
+            apply(next);
+            try{localStorage.setItem(key,next?'collapsed':'expanded');}catch(e){}
+        });
+    }
+})();
+</script>
 </body>
 </html>
