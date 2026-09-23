@@ -1958,6 +1958,55 @@ a,
 }
 
     </style>
+
+<style id="platremo-campaigns-redesign">
+/* Campaigns: workflow-first visual language */
+.page-header{margin-bottom:32px}
+.page-header .subtitle{max-width:680px}
+.create-btn{height:40px;border-radius:10px;box-shadow:none}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-bottom:28px;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.stat-card{min-height:84px;border:0;border-radius:0;box-shadow:none;background:transparent;padding:15px 18px;position:relative}
+.stat-card:not(:last-child)::after{content:"";position:absolute;right:0;top:18px;bottom:18px;width:1px;background:var(--border)}
+.stat-card:first-child{background:transparent;color:var(--dark)}
+.stat-card:first-child .stat-label,.stat-card:first-child .stat-description{color:var(--muted)}
+.stat-label{margin-bottom:8px;font-size:8px}
+.stat-value{font-size:22px}
+.stat-description{font-size:9px}
+.toolbar{padding:0 0 11px;border-bottom:1px solid var(--border);margin-bottom:0}
+.tabs{background:transparent;padding:0;gap:16px}
+.tab{height:32px;padding:0 1px;border-radius:0;border-bottom:2px solid transparent}
+.tab.active{background:transparent;color:var(--dark);box-shadow:none;border-bottom-color:var(--navy)}
+body.dark .tab.active{color:#F8F8F4}
+.toolbar-right{gap:7px}
+.filter{height:32px;border-radius:8px}
+.campaign-panel{border:0;border-radius:0;box-shadow:none;background:transparent;overflow:visible}
+.table-header{padding:11px 8px;border-bottom:1px solid var(--border);grid-template-columns:minmax(220px,1.7fr) .8fr .85fr .9fr .65fr}
+.campaign-row{padding:15px 8px;border-bottom:1px solid var(--border);grid-template-columns:minmax(220px,1.7fr) .8fr .85fr .9fr .65fr}
+.campaign-row:hover{background:var(--surface-2)}
+.campaign-icon{width:34px;height:34px;border-radius:9px}
+.campaign-name{font-size:12px}
+.row-menu{width:30px;height:30px}
+.empty{padding:70px 25px;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+@media(max-width:900px){
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stat-card:nth-child(2)::after{display:none}
+ .stat-card{border-bottom:1px solid var(--border)}
+ .table-header{display:none}
+ .campaign-row{grid-template-columns:1fr auto;gap:10px;padding:16px 4px}
+ .campaign-row>*:not(.campaign-name-wrap):not(.row-menu){grid-column:1}
+ .row-menu{grid-column:2;grid-row:1/5}
+ .campaign-name-wrap{grid-column:1}
+}
+@media(max-width:640px){
+ .page-header{align-items:flex-start;flex-direction:column;gap:16px}
+ .stats{grid-template-columns:1fr 1fr}
+ .stat-card{padding:14px 12px}
+ .stat-card::after{display:none}
+ .toolbar{align-items:flex-start;gap:10px;flex-direction:column}
+ .toolbar-right{width:100%}
+ .filter{flex:1}
+}
+</style>
 </head>
 
 <body>
