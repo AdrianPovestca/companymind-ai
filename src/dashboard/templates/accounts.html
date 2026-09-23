@@ -85,6 +85,12 @@ body{
         transform 280ms var(--platremo-ease);
 }
 
+
+/* PLATREMO NAV TRANSITION */
+@media (prefers-reduced-motion: reduce){
+    body{transition:none !important}
+}
+
 </style>
 </head>
 <body>
@@ -151,5 +157,22 @@ const saved=localStorage.getItem("platremo-theme");if(saved==="dark")document.bo
 document.getElementById("themeToggle").onclick=()=>{document.body.classList.toggle("dark");localStorage.setItem("platremo-theme",document.body.classList.contains("dark")?"dark":"light")};
 const params=new URLSearchParams(location.search);if(params.get("connected")==="1")showToast("Gmail account connected.");
 loadAccounts();
+</script>
+
+<script>
+(function(){
+  if(window.__platremoNavTransition)return;
+  window.__platremoNavTransition=true;
+  document.addEventListener("click",function(event){
+    const link=event.target.closest("a[href]");
+    if(!link)return;
+    if(event.defaultPrevented||link.target==="_blank"||link.hasAttribute("download"))return;
+    const url=new URL(link.href,window.location.href);
+    if(url.origin!==window.location.origin||url.pathname===window.location.pathname)return;
+    event.preventDefault();
+    document.body.classList.add("page-leaving");
+    window.setTimeout(function(){window.location.href=url.href},210);
+  });
+})();
 </script>
 </body></html>
