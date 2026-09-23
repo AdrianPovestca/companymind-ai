@@ -494,6 +494,8 @@ GMAIL_CREDENTIALS_PATH = Path(
     )
 )
 
+GMAIL_OAUTH_STATE_TTL_SECONDS = 10 * 60
+
 def credentials_available(workspace_id=None, account_id=None):
     """
     Report Gmail OAuth readiness.
@@ -1041,6 +1043,7 @@ def connect_gmail_account():
         flow.redirect_uri = redirect_uri
         authorization_url, state = flow.authorization_url(access_type="offline", include_granted_scopes="true", prompt="consent")
         session["gmail_oauth_state"] = state
+        session["gmail_oauth_created_at"] = time.time()
         session["gmail_oauth_workspace_id"] = auth["workspace_id"]
         session["gmail_oauth_user_id"] = auth["user_id"]
         return redirect(authorization_url)
@@ -1055,11 +1058,29 @@ def gmail_oauth_callback():
     if not auth:
         return redirect("/login")
     expected_state = session.get("gmail_oauth_state")
+    created_at = session.get("gmail_oauth_created_at")
     workspace_id = session.get("gmail_oauth_workspace_id")
     oauth_user_id = session.get("gmail_oauth_user_id")
     returned_state = request.args.get("state", "")
+
     if not expected_state or not returned_state or expected_state != returned_state:
         return "Invalid OAuth state.", 400
+
+    try:
+        oauth_age = time.time() - float(created_at)
+    except (TypeError, ValueError):
+        oauth_age = GMAIL_OAUTH_STATE_TTL_SECONDS + 1
+
+    if oauth_age < 0 or oauth_age > GMAIL_OAUTH_STATE_TTL_SECONDS:
+        for key in (
+            "gmail_oauth_state",
+            "gmail_oauth_created_at",
+            "gmail_oauth_workspace_id",
+            "gmail_oauth_user_id",
+        ):
+            session.pop(key, None)
+        return "Gmail OAuth session expired. Please start the connection again.", 400
+
     if not workspace_id or not oauth_user_id:
         return "Gmail OAuth session expired. Please start the connection again.", 400
     if int(workspace_id) != int(auth["workspace_id"]) or int(oauth_user_id) != int(auth["user_id"]):
@@ -1067,7 +1088,12 @@ def gmail_oauth_callback():
 
     # OAuth state is single-use. Consume it before exchanging the code so a
     # replayed callback cannot create/update the Gmail connection twice.
-    for key in ("gmail_oauth_state", "gmail_oauth_workspace_id", "gmail_oauth_user_id"):
+    for key in (
+        "gmail_oauth_state",
+        "gmail_oauth_created_at",
+        "gmail_oauth_workspace_id",
+        "gmail_oauth_user_id",
+    ):
         session.pop(key, None)
 
     if request.args.get("error"):
