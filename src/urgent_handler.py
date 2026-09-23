@@ -91,13 +91,7 @@ def handle_urgent_emails():
         f"email(s) requiring human review."
     )
 
-    # Gmail connector automatically uses:
-    #
-    # GMAIL_CREDENTIALS_JSON / GMAIL_TOKEN_JSON
-    #
-    # when those Railway environment variables exist.
-    #
-    # Otherwise it falls back to the configured files.
+    # Gmail access is resolved from the workspace Gmail account registry.
     gmail = GmailEmailConnector(account_id=account_id, workspace_id=workspace_id)
 
     sent_count = 0
