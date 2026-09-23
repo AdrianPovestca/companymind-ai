@@ -2226,7 +2226,186 @@ a,
     }
 }
 
-    </style>
+    
+/* ============================================================
+   PLATREMO DASHBOARD 2.0
+   Dashboard-specific visual direction:
+   control center, not a generic card grid.
+============================================================ */
+
+body.page-dashboard {
+    --dashboard-line: rgba(45, 67, 84, 0.11);
+}
+
+body.page-dashboard .content {
+    width: min(1420px, 100%);
+    padding: 42px 40px 72px;
+}
+
+body.page-dashboard .welcome {
+    position: relative;
+    margin-bottom: 34px;
+    padding: 4px 0 28px;
+    border-bottom: 1px solid var(--dashboard-line);
+}
+
+body.page-dashboard .welcome::after {
+    content: "WORKSPACE OVERVIEW";
+    position: absolute;
+    right: 0;
+    bottom: 31px;
+    color: var(--text-muted);
+    font-size: 9px;
+    font-weight: 750;
+    letter-spacing: 1.35px;
+}
+
+body.page-dashboard .welcome p {
+    max-width: 620px;
+    line-height: 1.55;
+}
+
+body.page-dashboard .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    margin-bottom: 22px;
+    border-top: 1px solid var(--dashboard-line);
+    border-bottom: 1px solid var(--dashboard-line);
+}
+
+body.page-dashboard .stats .stat {
+    min-height: 112px;
+    padding: 20px 22px;
+    border: 0;
+    border-right: 1px solid var(--dashboard-line);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+body.page-dashboard .stats .stat:last-child {
+    border-right: 0;
+}
+
+body.page-dashboard .stats .stat:hover {
+    transform: none;
+    background: rgba(45, 67, 84, 0.025);
+}
+
+body.page-dashboard .stats .stat-label {
+    color: var(--text-muted);
+    font-size: 9px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: 1.05px;
+}
+
+body.page-dashboard .stats .stat-value {
+    margin-top: 11px;
+    font-size: 28px;
+    letter-spacing: -1px;
+}
+
+body.page-dashboard .dashboard-grid {
+    grid-template-columns: minmax(0, 1.45fr) minmax(300px, .75fr);
+    gap: 18px;
+}
+
+body.page-dashboard .left-column,
+body.page-dashboard .right-column {
+    gap: 18px;
+}
+
+body.page-dashboard .card {
+    border-radius: 16px;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+body.page-dashboard .card:hover {
+    box-shadow: none;
+    transform: none;
+}
+
+body.page-dashboard .agent-card {
+    border-radius: 18px;
+    background:
+        linear-gradient(
+            135deg,
+            rgba(45, 67, 84, 0.055),
+            rgba(254, 215, 165, 0.085)
+        );
+}
+
+body.page-dashboard .activity-card,
+body.page-dashboard .review-card,
+body.page-dashboard .urgent-card,
+body.page-dashboard .miri-card {
+    background: var(--surface);
+}
+
+body.page-dashboard .card-header {
+    padding: 20px 20px 0;
+}
+
+body.page-dashboard .card-title {
+    font-size: 17px;
+}
+
+body.page-dashboard .activity-list,
+body.page-dashboard .review-list,
+body.page-dashboard .urgent-list {
+    border-top: 1px solid var(--dashboard-line);
+    margin-top: 16px;
+}
+
+body.page-dashboard .activity-item,
+body.page-dashboard .review-item,
+body.page-dashboard .urgent-item {
+    border-radius: 0;
+}
+
+body.page-dashboard .miri-card {
+    border-style: dashed;
+    border-color: var(--dashboard-line);
+}
+
+@media (max-width: 980px) {
+    body.page-dashboard .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    body.page-dashboard .welcome::after {
+        display: none;
+    }
+}
+
+@media (max-width: 720px) {
+    body.page-dashboard .content {
+        padding: 28px 18px 50px;
+    }
+
+    body.page-dashboard .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    body.page-dashboard .stats .stat {
+        border-right: 1px solid var(--dashboard-line);
+        border-bottom: 1px solid var(--dashboard-line);
+    }
+
+    body.page-dashboard .stats .stat:nth-child(2n) {
+        border-right: 0;
+    }
+
+    body.page-dashboard .stats .stat:nth-last-child(-n+2) {
+        border-bottom: 0;
+    }
+}
+
+</style>
 </head>
 
 <body>
