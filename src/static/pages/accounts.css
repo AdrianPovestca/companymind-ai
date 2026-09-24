@@ -109,3 +109,5 @@ body.page-settings .settings-nav{position:sticky!important;top:24px!important}
  body.page-dashboard .welcome::after{display:none!important}
 }
 
+/* Extracted inline styles */
+.pr-inline-1 { margin-top:25px }
