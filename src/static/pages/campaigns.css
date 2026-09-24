@@ -2012,3 +2012,14 @@ body.page-settings .settings-nav{position:sticky!important;top:24px!important}
  body.page-dashboard .welcome::after{display:none!important}
 }
 
+/* Extracted inline styles */
+.pr-inline-1 { margin-top: 25px; }
+.pr-inline-2 { margin-top:auto; }
+.pr-inline-3 { min-height: 95px; }
+.pr-inline-4 { display:none; }
+.pr-inline-5 { display:none; }
+.pr-inline-6 { min-width:0; }
+.pr-inline-7 { width:${progress}% }
+.pr-inline-8 { margin-bottom:14px; }
+.pr-inline-9 { padding:25px 0; }
+.pr-inline-10 { padding:25px 0; }
