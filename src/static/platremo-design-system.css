@@ -90,7 +90,6 @@
   --pr-sidebar-width: var(--pr-sidebar);
   --pr-sidebar-open: var(--pr-sidebar);
   --pr-sidebar-closed: var(--pr-sidebar-collapsed);
-  --pr-sidebar-collapsed: var(--pr-sidebar-collapsed);
   --pr-polish-duration: var(--pr-duration);
   --pr-polish-ease: var(--pr-ease);
   --pr-dashboard-line: var(--pr-line);
