@@ -339,7 +339,7 @@
                     id="markAllRead"
                     aria-label="Mark all notifications as read"
                     title="Mark all as read"
-                    style="font-size:10px;width:auto;padding:0 10px;"
+                    class="pr-inline-1"
                 >
                     Read all
                 </button>
@@ -1377,10 +1377,10 @@
                 list.innerHTML = '<div class="empty-state">No new notifications right now.<br>PlatRemo will keep this space updated.</div>';
             } else {
                 list.innerHTML = items.slice(0, 30).map(item => {
-                    const unreadDot = item.unread ? '<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-left:6px;vertical-align:middle"></span>' : "";
+                    const unreadDot = item.unread ? '<span class="pr-inline-2"></span>' : "";
                     const urgentClass = item.type === "urgent_email" || item.type === "campaign_failed" ? "urgent" : "";
                     return '<div class="notification-item ' + (item.unread ? "is-unread" : "") + '" data-notification-id="' + escapeHtml(item.id) + '" data-search="' + escapeHtml(item.title + " " + item.message) + '">' +
-                        '<div class="notification-marker ' + urgentClass + '"><span style="font-size:13px;font-weight:800">' + iconFor(item.type) + '</span></div>' +
+                        '<div class="notification-marker ' + urgentClass + '"><span class="pr-inline-3">' + iconFor(item.type) + '</span></div>' +
                         '<div class="notification-copy"><div class="notification-title">' + escapeHtml(item.title) + unreadDot + '</div>' +
                         '<div class="notification-message">' + escapeHtml(item.message) + '</div></div>' +
                         '<div class="notification-time">' + escapeHtml(formatTime(item.time)) + '</div></div>';
