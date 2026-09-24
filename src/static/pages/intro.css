@@ -21,3 +21,14 @@
         .btn-secondary:hover { background: #444; }
         .diagram { background: #1a1f2e; padding: 40px; border-radius: 8px; margin: 40px 0; text-align: center; }
         code { background: #0f1419; padding: 2px 6px; border-radius: 3px; font-family: 'Courier New', monospace; color: #00d4ff; }
+
+/* Extracted inline styles */
+.pr-inline-1 { color: #888; margin-bottom: 20px; }
+.pr-inline-2 { font-size: 18px; letter-spacing: 2px; }
+.pr-inline-3 { margin-top: 60px; margin-bottom: 30px; font-size: 28px; }
+.pr-inline-4 { margin: 60px 0 30px; font-size: 28px; }
+.pr-inline-5 { margin: 60px 0 30px; font-size: 28px; }
+.pr-inline-6 { background: #1a1f2e; padding: 30px; border-radius: 8px; margin: 40px 0; }
+.pr-inline-7 { margin-bottom: 20px; }
+.pr-inline-8 { display: block; background: #0f1419; padding: 15px; border-radius: 5px; overflow-x: auto; margin: 15px 0; }
+.pr-inline-9 { text-align: center; margin-top: 80px; padding-top: 40px; border-top: 1px solid #333; color: #666; font-size: 14px; }
