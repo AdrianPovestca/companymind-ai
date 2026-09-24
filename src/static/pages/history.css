@@ -1111,7 +1111,6 @@ html.dark table tbody tr:hover { background: rgba(254,215,165,.025); }
     }
 }
 
-
         .account-switcher-avatar { cursor:pointer; transition:transform .18s ease, box-shadow .18s ease; }
         .account-switcher-avatar:hover { transform:translateY(-1px) scale(1.03); box-shadow:0 6px 18px rgba(45,67,84,.16); }
         .account-menu { position:fixed; z-index:9999; width:250px; padding:10px; border:1px solid var(--border,rgba(45,67,84,.12)); border-radius:15px; background:var(--surface,#F8F8F4); box-shadow:0 18px 45px rgba(20,25,35,.18); opacity:0; transform:translateY(6px) scale(.98); pointer-events:none; transition:opacity .16s ease,transform .16s ease; }
@@ -1126,7 +1125,6 @@ html.dark table tbody tr:hover { background: rgba(254,215,165,.025); }
         body.dark .account-menu, body.dark .account-menu-current { background:#292A35; }
         body.dark .account-menu-current { background:rgba(248,248,244,.07); }
         body.dark .account-menu-current strong, body.dark .account-menu-link { color:#F8F8F4; }
-
 
 /* ============================================================
    PLATREMO — PAGE PERSONALITY + SMOOTH TRANSITIONS
@@ -1589,4 +1587,4 @@ body.page-settings .settings-nav{position:sticky!important;top:24px!important}
 /* Extracted inline styles */
 .pr-inline-1 { margin-top: 28px; }
 .pr-inline-2 { display:none; }
-.pr-inline-3 { animation-delay:${Math.min(index * 18, 180)}ms }
+ms }
