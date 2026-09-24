@@ -906,13 +906,7 @@
                             <div class="card-title">
 
                                 <span
-                                    style="
-                                        width:7px;
-                                        height:7px;
-                                        border-radius:50%;
-                                        background:var(--terracotta);
-                                        display:inline-block;
-                                    "
+                                    class="pr-inline-1"
                                 ></span>
 
                                 Urgent Notifications
@@ -1281,10 +1275,10 @@
                     class="account-menu-link"
                     type="button"
                     data-workspace-id="${workspace.workspace_id}"
-                    style="${active ? "background:var(--surface-2,#F1F1EC)" : ""}"
+                    class="pr-inline-2"background:var(--surface-2,#F1F1EC)" : ""}"
                 >
                     ${workspace.workspace_name}
-                    <span style="float:right;color:var(--muted,#73766A);font-size:8px">
+                    <span class="pr-inline-3">
                         ${workspace.role}
                     </span>
                 </button>
@@ -1653,8 +1647,7 @@
 
                         return `
                             <div
-                                class="activity-item"
-                                style="animation-delay:${index * 35}ms"
+                                class="activity-item pr-inline-4"
                             >
                                 <div class="activity-avatar">
                                     ${escapeHtml(initial)}
