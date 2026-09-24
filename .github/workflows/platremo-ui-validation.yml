@@ -47,7 +47,7 @@ jobs:
 
               html = path.read_text(encoding="utf-8")
 
-              if re.search(r"<style\\b", html, re.I):
+              if re.search(r"<style\b", html, re.I):
                   errors.append(f"{name}: inline <style> block remains")
 
               if "platremo-design-system.css" not in html:
@@ -56,22 +56,22 @@ jobs:
               if not re.search(r'data-page="[^"]+"', html):
                   errors.append(f"{name}: missing data-page")
 
-              inline = re.findall(r"\\sstyle\\s*=", html, re.I)
+              inline = re.findall(r"\sstyle\s*=", html, re.I)
               # Dynamic style attributes generated inside JS templates are allowed;
               # actual HTML style attributes are not part of the design-system contract.
-              for m in re.finditer(r"<[^>]+\\sstyle\\s*=", html, re.I):
+              for m in re.finditer(r"<[^>]+\sstyle\s*=", html, re.I):
                   errors.append(f"{name}: HTML inline style remains near offset {m.start()}")
 
           shared = (static / "platremo-design-system.css").read_text(encoding="utf-8")
           if shared.count("{") != shared.count("}"):
               errors.append("Shared design system has unbalanced braces")
 
-          shared_tokens = set(re.findall(r"--([\\w-]+)\\s*:", shared))
+          shared_tokens = set(re.findall(r"--([\w-]+)\s*:", shared))
           for css_path in sorted((static / "pages").glob("*.css")):
               css = css_path.read_text(encoding="utf-8")
               if css.count("{") != css.count("}"):
                   errors.append(f"{css_path}: unbalanced CSS braces")
-              for token in re.findall(r"var\\(--([\\w-]+)\\)", css):
+              for token in re.findall(r"var\(--([\w-]+)\)", css):
                   if token.startswith("pr-") and token not in shared_tokens:
                       errors.append(f"{css_path}: undefined shared token --{token}")
 
@@ -89,7 +89,7 @@ jobs:
           import re, sys
 
           app = Path("src/dashboard/app.py").read_text(encoding="utf-8")
-          routes = set(re.findall(r'@app\\.route\\(\\s*["\']([^"\']+)["\']', app))
+          routes = set(re.findall(r'@app\.route\(\s*["\']([^"\']+)["\']', app))
           expected = {"/dashboard","/history","/campaigns","/review","/email-agent","/notifications","/settings","/accounts","/intro","/login"}
           missing = sorted(expected - routes)
           if missing:
