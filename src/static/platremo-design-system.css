@@ -70,6 +70,35 @@
 
   --pr-ease: cubic-bezier(.2, .8, .2, 1);
   --pr-duration: 180ms;
+  /* Compatibility aliases for page-level component styles. */
+  --pr-background: var(--pr-bg);
+  --pr-page: var(--pr-bg);
+  --pr-surface-solid: var(--pr-surface-raised);
+  --pr-surface-2: var(--pr-surface-soft);
+  --pr-surface2: var(--pr-surface-soft);
+  --pr-text: var(--pr-ink);
+  --pr-text-secondary: var(--pr-muted);
+  --pr-text-muted: var(--pr-muted-2);
+  --pr-white: var(--pr-surface-raised);
+  --pr-white-soft: var(--pr-surface);
+  --pr-black: var(--pr-ink);
+  --pr-border: var(--pr-line);
+  --pr-border-strong: var(--pr-line-strong);
+  --pr-shadow: var(--pr-shadow-sm);
+  --pr-shadow-hover: var(--pr-shadow-md);
+  --pr-transition: var(--pr-duration) var(--pr-ease);
+  --pr-sidebar-width: var(--pr-sidebar);
+  --pr-sidebar-open: var(--pr-sidebar);
+  --pr-sidebar-closed: var(--pr-sidebar-collapsed);
+  --pr-sidebar-collapsed: var(--pr-sidebar-collapsed);
+  --pr-polish-duration: var(--pr-duration);
+  --pr-polish-ease: var(--pr-ease);
+  --pr-dashboard-line: var(--pr-line);
+  --pr-page-glow: rgba(254, 215, 165, .13);
+  --pr-rail: var(--pr-navy-deep);
+  --pr-rail-deep: #18232A;
+  --pr-rail-text: #E8ECE9;
+  --pr-rail-muted: #94A19C;
 }
 
 *,
