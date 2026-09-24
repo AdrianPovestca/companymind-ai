@@ -1164,37 +1164,6 @@
 
 
     /* ================================================================
-       SIDEBAR
-    ================================================================ */
-
-    const app =
-        document.getElementById("app");
-
-    const collapseButton =
-        document.getElementById("collapseButton");
-
-    const savedSidebar =
-        localStorage.getItem("platremo-sidebar");
-
-    if (savedSidebar === "collapsed") {
-        app.classList.add("collapsed");
-    }
-
-    collapseButton.addEventListener("click", () => {
-
-        app.classList.toggle("collapsed");
-
-        localStorage.setItem(
-            "platremo-sidebar",
-            app.classList.contains("collapsed")
-                ? "collapsed"
-                : "expanded"
-        );
-
-    });
-
-
-    /* ================================================================
        TOAST
     ================================================================ */
 
