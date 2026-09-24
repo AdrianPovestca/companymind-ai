@@ -2457,3 +2457,12 @@ body.page-settings .settings-nav{position:sticky!important;top:24px!important}
  body.page-dashboard .welcome::after{display:none!important}
 }
 
+/* Extracted inline styles */
+.pr-inline-1 { width:7px;
+                                        height:7px;
+                                        border-radius:50%;
+                                        background:var(--terracotta);
+                                        display:inline-block; }
+.pr-inline-2 { ${active ? }
+.pr-inline-3 { float:right;color:var(--muted,#73766A);font-size:8px }
+.pr-inline-4 { animation-delay:${index * 35}ms }
