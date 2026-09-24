@@ -1275,10 +1275,10 @@
                     class="account-menu-link"
                     type="button"
                     data-workspace-id="${workspace.workspace_id}"
-                    class="pr-inline-2"background:var(--surface-2,#F1F1EC)" : ""}"
+                    style="${active ? "background:var(--surface-2,#F1F1EC)" : ""}"
                 >
                     ${workspace.workspace_name}
-                    <span class="pr-inline-3">
+                    <span style="float:right;color:var(--muted,#73766A);font-size:8px">
                         ${workspace.role}
                     </span>
                 </button>
