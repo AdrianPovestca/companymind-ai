@@ -46,8 +46,9 @@ jobs:
                   continue
 
               html = path.read_text(encoding="utf-8")
+              html_markup = re.sub(r"<script\b[\\s\\S]*?</script>", "", html, flags=re.I)
 
-              if re.search(r"<style\b", html, re.I):
+              if re.search(r"<style\b", html_markup, re.I):
                   errors.append(f"{name}: inline <style> block remains")
 
               if "platremo-design-system.css" not in html:
@@ -56,10 +57,9 @@ jobs:
               if not re.search(r'data-page="[^"]+"', html):
                   errors.append(f"{name}: missing data-page")
 
-              inline = re.findall(r"\sstyle\s*=", html, re.I)
-              # Dynamic style attributes generated inside JS templates are allowed;
-              # actual HTML style attributes are not part of the design-system contract.
-              for m in re.finditer(r"<[^>]+\sstyle\s*=", html, re.I):
+              # Dynamic styles generated inside JavaScript templates are allowed;
+              # actual HTML markup must not contain inline style attributes.
+              for m in re.finditer(r"<[^>]+\sstyle\s*=", html_markup, re.I):
                   errors.append(f"{name}: HTML inline style remains near offset {m.start()}")
 
           shared = (static / "platremo-design-system.css").read_text(encoding="utf-8")
