@@ -55,8 +55,7 @@
         </div>
 
         <div
-            class="nav-section"
-            style="margin-top: 25px;"
+            class="nav-section pr-inline-1"
         >
 
             <div class="nav-label">
@@ -76,7 +75,7 @@
 
         <div class="sidebar-spacer"></div>
 
-        <a href="/settings" class="nav-item" style="margin-top:auto;"><span class="nav-icon">⚙</span><span>Settings</span></a>
+        <a href="/settings" class="nav-item pr-inline-2"><span class="nav-icon">⚙</span><span>Settings</span></a>
 
 <div class="profile">
 
@@ -431,7 +430,7 @@
                         <textarea
                             class="textarea"
                             id="recipients"
-                            style="min-height: 95px;"
+                            class="pr-inline-3"
                             placeholder="name@example.com&#10;another@example.com"
                         ></textarea>
                         <div class="field-hint">
@@ -439,7 +438,7 @@
                         </div>
                     </div>
 
-                    <div id="csvPanel" style="display:none;">
+                    <div id="csvPanel" class="pr-inline-4">
                         <div class="upload-box">
                             <input id="csvFile" type="file" accept=".csv,text/csv">
                             <div class="field-hint">
@@ -448,7 +447,7 @@
                         </div>
                     </div>
 
-                    <div id="databasePanel" style="display:none;">
+                    <div id="databasePanel" class="pr-inline-5">
                         <button type="button" class="mini-btn" id="loadDatabaseRecipients">Load email contacts</button>
                         <div class="field-hint">
                             Uses unique sender addresses already stored in your email database.
@@ -876,7 +875,7 @@ You can personalize it with:
                 <div class="campaign-name-wrap">
                     <div class="campaign-icon">✦</div>
 
-                    <div style="min-width:0;">
+                    <div class="pr-inline-6">
                         <div class="campaign-name">
                             ${escapeHtml(campaign.name || "Untitled campaign")}
                         </div>
@@ -916,7 +915,7 @@ You can personalize it with:
                     </div>
 
                     <div class="progress">
-                        <div class="progress-bar" style="width:${progress}%"></div>
+                        <div class="progress-bar pr-inline-7"></div>
                     </div>
                 </div>
 
@@ -1057,7 +1056,7 @@ You can personalize it with:
                     </div>
 
                     <div class="field-label">Message</div>
-                    <div class="detail-row" style="margin-bottom:14px;">
+                    <div class="detail-row pr-inline-8">
                         <span>${escapeHtml(campaign.body || "").replace(/\n/g, "<br>")}</span>
                     </div>
 
@@ -1094,7 +1093,7 @@ You can personalize it with:
                         `).join("")}
                     </div>
                 `
-                : '<div class="empty" style="padding:25px 0;"><span>No recipients found.</span></div>';
+                : '<div class="empty pr-inline-9"><span>No recipients found.</span></div>';
 
             openDetailModal(
                 "Recipients",
@@ -1130,7 +1129,7 @@ You can personalize it with:
                         `).join("")}
                     </div>
                 `
-                : '<div class="empty" style="padding:25px 0;"><span>No campaign logs yet.</span></div>';
+                : '<div class="empty pr-inline-10"><span>No campaign logs yet.</span></div>';
 
             openDetailModal(
                 "Sending logs",
