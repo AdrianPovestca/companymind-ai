@@ -46,7 +46,7 @@ jobs:
                   continue
 
               html = path.read_text(encoding="utf-8")
-              html_markup = re.sub(r"<script\b[\\s\\S]*?</script>", "", html, flags=re.I)
+              html_markup = re.sub(r"<script\b[\s\S]*?</script>", "", html, flags=re.I)
 
               if re.search(r"<style\b", html_markup, re.I):
                   errors.append(f"{name}: inline <style> block remains")
