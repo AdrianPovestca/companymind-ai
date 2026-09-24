@@ -1939,3 +1939,7 @@ body.page-settings .settings-nav{position:sticky!important;top:24px!important}
  body.page-dashboard .welcome::after{display:none!important}
 }
 
+/* Extracted inline styles */
+.pr-inline-1 { font-size:10px;width:auto;padding:0 10px; }
+.pr-inline-2 { display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-left:6px;vertical-align:middle }
+.pr-inline-3 { font-size:13px;font-weight:800 }
