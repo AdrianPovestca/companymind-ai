@@ -7,7 +7,6 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='pages/dashboard.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='platremo-design-system.css') }}">
 <style id="platremo-supplied-dashboard-design">
-
         * {
             margin: 0;
             padding: 0;
@@ -850,26 +849,373 @@
             width: 100%;
             height: 100%;
         }
-    
-</style>
+    </style>
 <style id="platremo-dashboard-compat">
-.main-content{min-width:0}
-.activity-list{min-height:120px}
-.activity-list .activity-item{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--border-light);align-items:flex-start}
-.activity-avatar{width:36px;height:36px;border-radius:50%;background:rgba(45,67,84,.10);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--dark-blue);font-weight:600}
-.activity-main{flex:1;min-width:0}.activity-sender{font-size:13px;font-weight:600}.activity-subject{font-size:13px;color:var(--text-secondary);margin-top:4px}.tag{font-size:11px;padding:3px 7px;border-radius:4px;background:#eef0ed;margin-left:6px}.tag.high{background:#fee2e2;color:#b91c1c}.tag.promotion{background:#fff1dc;color:#9e6752}
-.urgent-item{padding:12px 0;border-bottom:1px solid var(--border-light)}.urgent-top{display:flex;justify-content:space-between;gap:10px}.priority{font-size:11px;color:#b45309}.urgent-subject{font-size:13px;margin:5px 0;color:var(--text-secondary)}.urgent-action{font-size:12px;color:var(--dark-blue);text-decoration:none}
-#urgentList{display:block}.status-message{margin-top:16px;padding:12px 14px;border-radius:8px;background:rgba(255,255,255,.12);font-size:13px}.status-message.error{color:#ffd6d6}
-.agent-card .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-@media(max-width:1100px){.header{align-items:flex-start;flex-direction:column;gap:16px}.header-right{width:100%}.search-bar{width:100%}.stats-grid{grid-template-columns:repeat(2,1fr)}.email-agent-section,.bottom-section{grid-template-columns:1fr}}
-@media(max-width:700px){.main-content{margin-left:0!important;padding:20px}.stats-grid{grid-template-columns:1fr}.header-right{flex-wrap:wrap}}
+.main-content{min-width:0}.activity-list{min-height:120px}.activity-list .activity-item{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--border-light);align-items:flex-start}.activity-avatar{width:36px;height:36px;border-radius:50%;background:rgba(45,67,84,.10);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--dark-blue);font-weight:600}.activity-main{flex:1;min-width:0}.activity-sender{font-size:13px;font-weight:600}.activity-subject{font-size:13px;color:var(--text-secondary);margin-top:4px}.tag{font-size:11px;padding:3px 7px;border-radius:4px;background:#eef0ed;margin-left:6px}.tag.high{background:#fee2e2;color:#b91c1c}.tag.promotion{background:#fff1dc;color:#9e6752}.urgent-item{padding:12px 0;border-bottom:1px solid var(--border-light)}.urgent-top{display:flex;justify-content:space-between;gap:10px}.priority{font-size:11px;color:#b45309}.urgent-subject{font-size:13px;margin:5px 0;color:var(--text-secondary)}.urgent-action{font-size:12px;color:var(--dark-blue);text-decoration:none}#urgentList{display:block}.status-message{margin-top:16px;padding:12px 14px;border-radius:8px;background:rgba(255,255,255,.12);font-size:13px}.status-message.error{color:#ffd6d6}.agent-card .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}.account-menu{display:none;position:absolute;left:24px;bottom:82px;width:260px;padding:14px;background:#fff;border:1px solid #E5E7EB;border-radius:12px;box-shadow:0 12px 35px rgba(0,0,0,.12);z-index:500}.account-menu.open{display:block}.account-menu-label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#73766A;margin:8px 0}.account-menu-current{display:flex;gap:10px;align-items:center;padding:8px 0}.account-menu-current span{display:block;font-size:11px;color:#6B7280}.account-menu-dot{width:8px;height:8px;border-radius:50%;background:#10B981;flex:0 0 auto}.account-menu-link{width:100%;text-align:left;border:0;background:transparent;padding:9px;border-radius:7px;cursor:pointer;color:#1F2937}.account-menu-link:hover{background:#F9FAFB}.profile{position:relative}
+@media(max-width:1100px){.header{align-items:flex-start;flex-direction:column;gap:16px}.header-right{width:100%}.search-bar{width:100%}.stats-grid{grid-template-columns:repeat(2,1fr)}.email-agent-section,.bottom-section{grid-template-columns:1fr}}@media(max-width:700px){.main-content{margin-left:0!important;padding:20px}.stats-grid{grid-template-columns:1fr}.header-right{flex-wrap:wrap}}
 </style>
-<style id="platremo-dashboard-runtime-compat">
-.account-menu{display:none;position:absolute;left:24px;bottom:82px;width:260px;padding:14px;background:#fff;border:1px solid #E5E7EB;border-radius:12px;box-shadow:0 12px 35px rgba(0,0,0,.12);z-index:500}
-.account-menu.open{display:block}.account-menu-label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#73766A;margin:8px 0}.account-menu-current{display:flex;gap:10px;align-items:center;padding:8px 0}.account-menu-current span{display:block;font-size:11px;color:#6B7280}.account-menu-dot{width:8px;height:8px;border-radius:50%;background:#10B981;flex:0 0 auto}.account-menu-link{width:100%;text-align:left;border:0;background:transparent;padding:9px;border-radius:7px;cursor:pointer;color:#1F2937}.account-menu-link:hover{background:#F9FAFB}
-html.dark .account-menu{background:#20242c;border-color:rgba(255,255,255,.1)}html.dark .account-menu-link{color:#f4f3ed}html.dark .account-menu-link:hover{background:#282d36}
-.profile{position:relative}
-</style></head>
+</head><body>
+    <div class="container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+            </button>
+            <div class="sidebar-logo">
+                <div class="sidebar-logo-icon">
+                    <svg viewBox="0 0 40 40" fill="none">
+                        <rect x="8" y="8" width="24" height="24" fill="currentColor" rx="4"/>
+                        <circle cx="20" cy="20" r="10" fill="var(--peach)"/>
+                    </svg>
+                </div>
+                <div class="sidebar-logo-text">
+                    <h3>PlatRemo</h3>
+                    <p>AI Email Platform</p>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Workspace</div>
+                    <a href="/dashboard" class="nav-item active">
+                        <span class="nav-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                                <polyline points="9 22 9 12 15 12 15 22"/>
+                            </svg>
+                        </span>
+                        <span>Overview</span>
+                    </a>
+                    <a href="/history" class="nav-item">
+                        <span class="nav-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="8" y1="6" x2="21" y2="6"/>
+                                <line x1="8" y1="12" x2="21" y2="12"/>
+                                <line x1="8" y1="18" x2="21" y2="18"/>
+                                <line x1="3" y1="6" x2="3.01" y2="6"/>
+                                <line x1="3" y1="12" x2="3.01" y2="12"/>
+                                <line x1="3" y1="18" x2="3.01" y2="18"/>
+                            </svg>
+                        </span>
+                        <span>History</span><span class="nav-badge" id="historyBadge">0</span>
+                    </a>
+                    <a href="/campaigns" class="nav-item">
+                        <span class="nav-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                                <polyline points="22 6 12 13 2 6"/>
+                            </svg>
+                        </span>
+                        <span>Campaigns</span>
+                    </a>
+                    <a href="/review" class="nav-item">
+                        <span class="nav-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </span>
+                        <span>Human Review</span><span class="nav-badge" id="reviewBadge">0</span>
+                    </a>
+                    <a href="/email-agent" class="nav-item">
+                        <span class="nav-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
+                            </svg>
+                        </span>
+                        <span>Email Agent</span>
+                    </a>
+                    <a href="/notifications" class="nav-item">
+                        <span class="nav-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                            </svg>
+                        </span>
+                        <span>Notifications</span>
+                        <span class="nav-badge" id="notificationBadge">0</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">AI Agents</div>
+                    <a href="/settings" class="nav-item">
+                        <span class="nav-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="1"/>
+                                <path d="M12 1v6m0 6v6"/>
+                                <path d="M4.22 4.22l4.24 4.24m5.08 5.08l4.24 4.24"/>
+                                <path d="M1 12h6m6 0h6"/>
+                                <path d="M4.22 19.78l4.24-4.24m5.08-5.08l4.24-4.24"/>
+                            </svg>
+                        </span>
+                        <span>Settings</span>
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile profile" id="profileSwitcher" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false">
+                    <div class="user-avatar avatar" id="profileAvatar">AP</div><div class="account-menu" id="accountMenu" role="menu">
+<div class="account-menu-label">Signed in as</div>
+<div class="account-menu-current"><div class="account-menu-dot"></div><div><strong id="menuUserName">Workspace Owner</strong><span id="menuUserEmail">Loading…</span></div></div>
+<div class="account-menu-label">Workspace</div>
+<div id="workspaceList"></div>
+<button class="account-menu-link" type="button" id="settingsLink">Workspace settings</button>
+<button class="account-menu-link" type="button" id="logoutButton">Sign out</button>
+</div>
+                    <div class="user-info">
+                        <p id="profileName">Workspace Owner</p>
+                        <span id="profileWorkspace">My Workspace</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <!-- HEADER -->
+            <div class="header">
+                <div class="header-left">
+                    <h1 id="greetingTitle">Good morning, Adrian.</h1>
+                    <p>Your email operations at a glance. Your AI agent is working behind the scenes.</p>
+                </div>
+                <div class="header-right">
+                    <input id="searchInput" type="search" class="search-bar" placeholder="Search emails, senders, subjects..." autocomplete="off">
+                    <div class="header-icons">
+                        <button class="icon-btn" type="button" onclick="showToast('Notifications are active.')" aria-label="Theme" id="themeToggle">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="5"/>
+                                <line x1="12" y1="1" x2="12" y2="3"/>
+                                <line x1="12" y1="21" x2="12" y2="23"/>
+                                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                                <line x1="1" y1="12" x2="3" y2="12"/>
+                                <line x1="21" y1="12" x2="23" y2="12"/>
+                                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                            </svg>
+                        </button>
+                        <button class="icon-btn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                            </svg>
+                        </button>
+                        <button class="icon-btn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="3"/>
+                                <path d="M12 1v6m0 6v6M4.22 4.22l4.24 4.24m5.08 5.08l4.24 4.24M1 12h6m6 0h6M4.22 19.78l4.24-4.24m5.08-5.08l4.24-4.24"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STATS GRID -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div class="stat-icon emails">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                                <polyline points="22 6 12 13 2 6"/>
+                            </svg>
+                        </div>
+                        <div class="stat-label">Total Emails</div>
+                    </div>
+                    <div class="stat-value" id="total">0</div>
+                    <div class="stat-change positive">↑ +12 today</div>
+                    <svg class="stat-chart" viewBox="0 0 300 40" preserveAspectRatio="none">
+                        <polyline points="0,30 30,25 60,28 90,20 120,22 150,15 180,18 210,12 240,14 270,8 300,10" 
+                                  fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div class="stat-icon urgent">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3.05h16.94a2 2 0 0 0 1.71-3.05L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                                <line x1="12" y1="9" x2="12" y2="13"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                        </div>
+                        <div class="stat-label">Urgent</div>
+                    </div>
+                    <div class="stat-value" id="urgent">0</div>
+                    <div class="stat-change negative">Needs attention</div>
+                    <svg class="stat-chart" viewBox="0 0 300 40" preserveAspectRatio="none">
+                        <polyline points="0,10 30,15 60,12 90,20 120,18 150,25 180,22 210,28 240,26 270,32 300,30" 
+                                  fill="none" stroke="#FF6B6B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div class="stat-icon replies">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                        </div>
+                        <div class="stat-label">Auto Replies</div>
+                    </div>
+                    <div class="stat-value" id="auto">0</div>
+                    <div class="stat-change">This week</div>
+                    <svg class="stat-chart" viewBox="0 0 300 40" preserveAspectRatio="none">
+                        <polyline points="0,35 30,34 60,33 90,34 120,33 150,32 180,33 210,32 240,33 270,32 300,31" 
+                                  fill="none" stroke="#9DA76B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div class="stat-icon review">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                <circle cx="12" cy="7" r="4"/>
+                            </svg>
+                        </div>
+                        <div class="stat-label">Human Review</div>
+                    </div>
+                    <div class="stat-value" id="humanReview">0</div>
+                    <div class="stat-change">Pending</div>
+                    <svg class="stat-chart" viewBox="0 0 300 40" preserveAspectRatio="none">
+                        <polyline points="0,25 30,22 60,24 90,18 120,20 150,15 180,17 210,10 240,12 270,5 300,8" 
+                                  fill="none" stroke="#9E6752" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- EMAIL AGENT & NOTIFICATIONS -->
+            <div class="email-agent-section">
+                <div class="agent-card" id="agent">
+                    <div class="agent-header">
+                        <div class="agent-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 2L15 10H23L17 15L19 23L12 18L5 23L7 15L1 10H9L12 2Z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="agent-title">Email Agent</div>
+                            <div class="agent-status"><span id="agentStatusDot" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#9e6752;margin-right:4px"></span><span id="agentStatus">Stopped</span></div>
+                        </div>
+                    </div>
+                    <p class="agent-description">Your AI email assistant is active and processing messages.</p>
+                    <div class="agent-stats">
+                        <div class="agent-stat">
+                            <span class="agent-stat-value" id="lastRun">—</span>
+                            <span class="agent-stat-label">Last run</span>
+                        </div>
+                        <div class="agent-stat">
+                            <span class="agent-stat-value" id="processed">0 emails</span>
+                            <span class="agent-stat-label">Processed</span>
+                        </div>
+                        <div class="agent-stat">
+                            <span class="agent-stat-value" id="agentStatusText">Ready</span>
+                            <span class="agent-stat-label">Next run</span>
+                        </div>
+                    </div>
+                    <div class="agent-actions">
+                        <button class="btn btn-primary" id="start" type="button" onclick="startAgent()">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display: inline; margin-right: 6px;">
+                                <rect x="4" y="4" width="16" height="16" rx="2"/>
+                            </svg>
+                            Stop Agent
+                        </button>
+                        <button class="btn btn-secondary" id="stop" type="button" onclick="stopAgent()">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; margin-right: 6px;" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M8 6H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+                                <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+                            </svg>
+                            View Logs
+                        </button>
+                    </div>
+                    <div class="status-message" id="notice">Agent is ready. Start it to begin processing emails.</div>
+                </div>
+
+                <div class="notifications-card" id="notifications">
+                    <div class="card-title">
+                        <span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="display: inline; margin-right: 6px; vertical-align: middle;">
+                                <circle cx="12" cy="12" r="10"/>
+                            </svg>
+                            Urgent Notifications
+                        </span>
+                        <a href="#" class="view-all">View all →</a>
+                    </div>
+                    <div id="urgentList"><div class="empty-state">No urgent emails.</div></div><div class="notification-item">
+                        <div class="notification-avatar">R</div>
+                        <div class="notification-content">
+                            <div class="notification-title">Railway</div>
+                            <div class="notification-message">Deployment crashed for web in jubilant-vibrancy!</div>
+                        </div>
+                        <div class="notification-time">2 min ago</div>
+                    </div>
+                    <div class="notification-item">
+                        <div class="notification-avatar" style="background: linear-gradient(135deg, #73766A 0%, #9E6752 100%);">E</div>
+                        <div class="notification-content">
+                            <div class="notification-title">1 email waiting for your review</div>
+                            <div class="notification-message">Check the human review queue.</div>
+                        </div>
+                        <div class="notification-time">5 min ago</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOTTOM SECTION -->
+            <div class="bottom-section">
+                <div class="activity-card">
+                    <div class="card-title">
+                        <span>Recent Activity</span>
+                        <a href="#" class="view-all">View all →</a>
+                    </div>
+                    
+                    <div class="activity-list" id="activityList"><div class="empty-state">Loading activity...</div></div>
+                </div>
+
+                <div class="activity-card">
+                    <div class="card-title">
+                        <span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; margin-right: 6px; vertical-align: middle;" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="2" x2="12" y2="22"/>
+                                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                            </svg>
+                            Email Statistics
+                        </span>
+                        <div class="stats-filter">
+                            <button class="filter-btn active">7 days</button>
+                            <button class="filter-btn">30 days</button>
+                            <button class="filter-btn">90 days</button>
+                        </div>
+                    </div>
+                    <div class="chart-placeholder">
+                        Email volume chart
+                    </div>
+                </div>
+            </div>
+        <input id="miriInput" type="text" style="display:none" aria-hidden="true">
+</main>
+    </div>
+
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+        });
+
+        // Restore sidebar state
+        if (localStorage.getItem('sidebarCollapsed') === 'true') {
+            sidebar.classList.add('collapsed');
+        }
+    </script>
+<div class="toast" id="toast"></div>
+</body>
 <script>
     const $ = (id) =>
         document.getElementById(id);
