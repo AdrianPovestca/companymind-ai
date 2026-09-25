@@ -9,7 +9,286 @@
         <link rel="stylesheet" href="{{ url_for('static', filename='pages/campaigns.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='platremo-design-system.css') }}">
 
-</head>
+<style id="campaign-design-reference">
+/* CAMPAIGNS — visual implementation of supplied design reference */
+body[data-page="campaigns"]{
+    --campaign-primary:#20212B;
+    --campaign-dark-blue:#2D4354;
+    --campaign-sage:#73766A;
+    --campaign-peach:#FED7A5;
+    --campaign-brown:#9E6752;
+    --campaign-bg:#F9FAFB;
+    --campaign-border:#E5E7EB;
+    --campaign-text:#1F2937;
+    --campaign-muted:#6B7280;
+    background:var(--campaign-bg)!important;
+    color:var(--campaign-text)!important;
+}
+body[data-page="campaigns"] .app{min-height:100vh!important}
+body[data-page="campaigns"] .sidebar{
+    width:280px!important;
+    background:#fff!important;
+    color:var(--campaign-text)!important;
+    border-right:1px solid var(--campaign-border)!important;
+    box-shadow:none!important;
+    padding:24px!important;
+    position:fixed!important;
+    inset:0 auto 0 0!important;
+    height:100vh!important;
+    overflow-y:auto!important;
+    display:flex!important;
+    flex-direction:column!important;
+    transition:width .3s cubic-bezier(.4,0,.2,1),padding .3s ease!important;
+    z-index:100!important;
+}
+body[data-page="campaigns"] .sidebar.collapsed{
+    width:80px!important;
+    padding:16px!important;
+    align-items:center!important;
+}
+body[data-page="campaigns"] .brand{
+    display:flex!important;
+    align-items:center!important;
+    gap:12px!important;
+    padding:0 0 16px!important;
+    margin:0 0 32px!important;
+    border-bottom:1px solid var(--campaign-border)!important;
+    color:var(--campaign-text)!important;
+    text-decoration:none!important;
+}
+body[data-page="campaigns"] .brand-mark{
+    width:40px!important;height:40px!important;
+    border-radius:8px!important;
+    background:linear-gradient(135deg,var(--campaign-dark-blue),var(--campaign-primary))!important;
+    color:#fff!important;
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    font-weight:700!important;
+}
+body[data-page="campaigns"] .brand-name{font-size:16px!important;font-weight:600!important;color:var(--campaign-text)!important}
+body[data-page="campaigns"] .sidebar .nav-label{
+    font-size:11px!important;font-weight:600!important;color:var(--campaign-sage)!important;
+    text-transform:uppercase!important;letter-spacing:.5px!important;
+    padding:0 12px!important;margin:0 0 12px!important;
+}
+body[data-page="campaigns"] .sidebar .nav-item{
+    display:flex!important;align-items:center!important;gap:12px!important;
+    padding:12px 16px!important;margin:0 0 4px!important;
+    border-radius:8px!important;color:var(--campaign-text)!important;
+    background:transparent!important;box-shadow:none!important;
+    font-size:14px!important;text-decoration:none!important;
+    transform:none!important;
+}
+body[data-page="campaigns"] .sidebar .nav-item:hover{
+    background:var(--campaign-bg)!important;color:var(--campaign-dark-blue)!important;
+}
+body[data-page="campaigns"] .sidebar .nav-item.active{
+    background:var(--campaign-bg)!important;color:var(--campaign-primary)!important;
+    font-weight:500!important;box-shadow:inset 3px 0 0 var(--campaign-dark-blue)!important;
+}
+body[data-page="campaigns"] .sidebar .nav-icon{width:18px!important;height:18px!important;color:inherit!important}
+body[data-page="campaigns"] .sidebar-spacer{flex:1!important}
+body[data-page="campaigns"] .profile{
+    padding:16px 0 0!important;margin-top:16px!important;
+    border-top:1px solid var(--campaign-border)!important;
+}
+body[data-page="campaigns"] .avatar{
+    width:32px!important;height:32px!important;
+    background:linear-gradient(135deg,var(--campaign-brown),var(--campaign-peach))!important;
+    color:#fff!important;
+}
+body[data-page="campaigns"] .profile-name{color:var(--campaign-text)!important}
+body[data-page="campaigns"] .profile-role{color:var(--campaign-muted)!important}
+body[data-page="campaigns"] .main{
+    margin-left:280px!important;
+    min-height:100vh!important;
+    padding:32px!important;
+    background:var(--campaign-bg)!important;
+    transition:margin-left .3s cubic-bezier(.4,0,.2,1)!important;
+}
+body[data-page="campaigns"] .sidebar.collapsed ~ .main{margin-left:80px!important}
+body[data-page="campaigns"] .topbar{
+    height:auto!important;min-height:48px!important;
+    padding:0 0 24px!important;margin:0 0 32px!important;
+    background:transparent!important;border-bottom:0!important;
+    backdrop-filter:none!important;
+}
+body[data-page="campaigns"] .search{
+    width:340px!important;min-height:40px!important;
+    background:#fff!important;border:1px solid var(--campaign-border)!important;
+    border-radius:12px!important;box-shadow:none!important;
+}
+body[data-page="campaigns"] .top-actions{gap:16px!important}
+body[data-page="campaigns"] .icon-btn{
+    width:40px!important;height:40px!important;border-radius:50%!important;
+    background:#fff!important;border:1px solid var(--campaign-border)!important;
+    color:var(--campaign-muted)!important;box-shadow:none!important;
+}
+body[data-page="campaigns"] .page-header{
+    display:flex!important;align-items:flex-end!important;justify-content:space-between!important;
+    gap:24px!important;margin-bottom:32px!important;
+}
+body[data-page="campaigns"] .page-header h1{
+    font-size:32px!important;font-weight:600!important;letter-spacing:-.5px!important;
+    color:var(--campaign-text)!important;margin:0 0 8px!important;
+}
+body[data-page="campaigns"] .eyebrow{
+    color:var(--campaign-sage)!important;font-size:11px!important;
+    letter-spacing:1.2px!important;text-transform:uppercase!important;
+}
+body[data-page="campaigns"] .subtitle{
+    font-size:15px!important;color:var(--campaign-muted)!important;
+}
+body[data-page="campaigns"] .create-btn{
+    padding:12px 24px!important;border:0!important;border-radius:8px!important;
+    background:linear-gradient(135deg,var(--campaign-dark-blue),var(--campaign-primary))!important;
+    color:#fff!important;font-size:14px!important;font-weight:600!important;
+    box-shadow:none!important;
+}
+body[data-page="campaigns"] .stats{
+    display:grid!important;grid-template-columns:repeat(4,1fr)!important;
+    gap:0!important;margin-bottom:24px!important;
+    background:#fff!important;border:1px solid var(--campaign-border)!important;
+    border-radius:12px!important;overflow:hidden!important;
+}
+body[data-page="campaigns"] .stat-card{
+    border:0!important;border-right:1px solid var(--campaign-border)!important;
+    border-radius:0!important;box-shadow:none!important;background:#fff!important;
+    padding:24px!important;
+}
+body[data-page="campaigns"] .stat-card:last-child{border-right:0!important}
+body[data-page="campaigns"] .stat-label,.campaign-stat-label{
+    color:var(--campaign-muted)!important;font-size:11px!important;
+    font-weight:600!important;text-transform:uppercase!important;letter-spacing:.5px!important;
+}
+body[data-page="campaigns"] .stat-value{font-size:28px!important;font-weight:700!important;color:var(--campaign-text)!important;margin-top:8px!important}
+body[data-page="campaigns"] .stat-description{font-size:12px!important;color:var(--campaign-muted)!important;margin-top:4px!important}
+body[data-page="campaigns"] .toolbar{
+    display:flex!important;align-items:center!important;justify-content:space-between!important;
+    gap:16px!important;margin-bottom:16px!important;
+}
+body[data-page="campaigns"] .tabs{
+    display:flex!important;gap:8px!important;border:0!important;
+}
+body[data-page="campaigns"] .tab{
+    padding:8px 16px!important;border:1px solid var(--campaign-border)!important;
+    border-radius:8px!important;background:#fff!important;color:var(--campaign-text)!important;
+    font-size:13px!important;font-weight:500!important;
+}
+body[data-page="campaigns"] .tab.active{
+    background:var(--campaign-primary)!important;color:#fff!important;
+    border-color:var(--campaign-primary)!important;
+}
+body[data-page="campaigns"] .filter{
+    min-height:36px!important;border:1px solid var(--campaign-border)!important;
+    border-radius:8px!important;background:#fff!important;color:var(--campaign-text)!important;
+    padding:0 12px!important;
+}
+body[data-page="campaigns"] .campaign-panel{
+    background:transparent!important;border:0!important;box-shadow:none!important;
+}
+body[data-page="campaigns"] .table-header{
+    display:none!important;
+}
+body[data-page="campaigns"] #campaignList{
+    display:grid!important;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))!important;
+    gap:24px!important;
+}
+body[data-page="campaigns"] .campaign-card{
+    background:#fff!important;border:1px solid var(--campaign-border)!important;
+    border-radius:12px!important;padding:24px!important;
+    display:flex!important;flex-direction:column!important;gap:16px!important;
+    box-shadow:none!important;transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease!important;
+}
+body[data-page="campaigns"] .campaign-card:hover{
+    border-color:var(--campaign-dark-blue)!important;
+    box-shadow:0 8px 24px rgba(0,0,0,.08)!important;
+    transform:translateY(-2px)!important;
+}
+body[data-page="campaigns"] .campaign-header{
+    display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:12px!important;
+}
+body[data-page="campaigns"] .campaign-title{min-width:0!important;flex:1!important}
+body[data-page="campaigns"] .campaign-name{
+    font-size:16px!important;font-weight:600!important;color:var(--campaign-text)!important;
+    margin-bottom:4px!important;word-break:break-word!important;
+}
+body[data-page="campaigns"] .campaign-date{font-size:12px!important;color:var(--campaign-muted)!important}
+body[data-page="campaigns"] .campaign-status{
+    display:inline-flex!important;align-items:center!important;
+    padding:6px 10px!important;border-radius:6px!important;
+    font-size:11px!important;font-weight:600!important;text-transform:uppercase!important;
+}
+body[data-page="campaigns"] .campaign-status.active{background:rgba(16,185,129,.1)!important;color:#10B981!important}
+body[data-page="campaigns"] .campaign-status.draft{background:rgba(156,163,175,.1)!important;color:var(--campaign-sage)!important}
+body[data-page="campaigns"] .campaign-status.scheduled{background:rgba(59,130,246,.1)!important;color:#3B82F6!important}
+body[data-page="campaigns"] .campaign-status.sending{background:rgba(251,146,60,.1)!important;color:#FB923C!important}
+body[data-page="campaigns"] .campaign-status.completed{background:rgba(59,130,246,.1)!important;color:#3B82F6!important}
+body[data-page="campaigns"] .campaign-recipients{
+    padding:16px!important;background:var(--campaign-bg)!important;border-radius:8px!important;
+    display:flex!important;justify-content:space-between!important;align-items:center!important;
+}
+body[data-page="campaigns"] .recipient-label{font-size:11px!important;color:var(--campaign-muted)!important;font-weight:500!important}
+body[data-page="campaigns"] .recipient-count{font-size:18px!important;font-weight:700!important;color:var(--campaign-text)!important}
+body[data-page="campaigns"] .campaign-stats{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important}
+body[data-page="campaigns"] .stat{display:flex!important;flex-direction:column!important;gap:4px!important}
+body[data-page="campaigns"] .stat-label{font-size:11px!important;color:var(--campaign-muted)!important;font-weight:500!important;text-transform:uppercase!important}
+body[data-page="campaigns"] .stat-value{font-size:16px!important;font-weight:700!important;color:var(--campaign-text)!important}
+body[data-page="campaigns"] .campaign-actions{
+    display:flex!important;justify-content:flex-end!important;gap:8px!important;
+    padding-top:16px!important;border-top:1px solid var(--campaign-border)!important;
+}
+body[data-page="campaigns"] .campaign-actions .row-menu{
+    flex:1!important;min-height:36px!important;
+    border:1px solid var(--campaign-border)!important;background:#fff!important;
+    border-radius:6px!important;color:var(--campaign-text)!important;
+    font-size:13px!important;font-weight:500!important;
+}
+body[data-page="campaigns"] .campaign-actions .row-menu:hover{
+    border-color:var(--campaign-dark-blue)!important;color:var(--campaign-dark-blue)!important;
+    background:var(--campaign-bg)!important;
+}
+body[data-page="campaigns"] .empty{
+    grid-column:1/-1!important;text-align:center!important;padding:64px 32px!important;
+    background:#fff!important;border:1px solid var(--campaign-border)!important;
+    border-radius:12px!important;
+}
+body[data-page="campaigns"] .empty-icon{
+    width:64px!important;height:64px!important;margin:0 auto 24px!important;
+    background:var(--campaign-bg)!important;border-radius:12px!important;
+    display:flex!important;align-items:center!important;justify-content:center!important;
+}
+@media(max-width:1100px){
+    body[data-page="campaigns"] .stats{grid-template-columns:repeat(2,1fr)!important}
+    body[data-page="campaigns"] .stat-card:nth-child(2){border-right:0!important}
+    body[data-page="campaigns"] .stat-card:nth-child(-n+2){border-bottom:1px solid var(--campaign-border)!important}
+}
+@media(max-width:900px){
+    body[data-page="campaigns"] .main{margin-left:80px!important;padding:24px!important}
+    body[data-page="campaigns"] .sidebar{width:80px!important;padding:16px!important}
+    body[data-page="campaigns"] .brand-name,
+    body[data-page="campaigns"] .nav-label,
+    body[data-page="campaigns"] .nav-item>span:not(.nav-icon):not(.nav-badge),
+    body[data-page="campaigns"] .profile>div:not(.avatar){display:none!important}
+}
+@media(max-width:700px){
+    body[data-page="campaigns"] .sidebar{display:none!important}
+    body[data-page="campaigns"] .main{margin-left:0!important;padding:16px!important}
+    body[data-page="campaigns"] .page-header{align-items:flex-start!important;flex-direction:column!important}
+    body[data-page="campaigns"] .toolbar{align-items:stretch!important;flex-direction:column!important}
+    body[data-page="campaigns"] .stats{grid-template-columns:1fr!important}
+    body[data-page="campaigns"] .stat-card{border-right:0!important;border-bottom:1px solid var(--campaign-border)!important}
+    body[data-page="campaigns"] .stat-card:last-child{border-bottom:0!important}
+}
+</style>
+<style id="campaign-sidebar-toggle-style">
+body[data-page="campaigns"] .campaign-sidebar-toggle{
+    position:absolute!important;top:24px!important;right:-12px!important;width:24px!important;height:24px!important;
+    border:1px solid #E5E7EB!important;background:#fff!important;border-radius:50%!important;
+    display:flex!important;align-items:center!important;justify-content:center!important;cursor:pointer!important;z-index:101!important;
+}
+body[data-page="campaigns"] .campaign-sidebar-toggle svg{width:12px!important;height:12px!important;stroke:#1F2937!important;transition:transform .3s ease!important}
+body[data-page="campaigns"] .sidebar.collapsed .campaign-sidebar-toggle svg{transform:rotate(180deg)!important}
+</style></head>
 
 <body data-page="campaigns">
 
@@ -17,7 +296,9 @@
 
     <!-- SIDEBAR -->
 
-    <aside class="sidebar">
+    <aside class="sidebar"><button class="campaign-sidebar-toggle" id="campaignSidebarToggle" type="button" aria-label="Collapse sidebar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+</button>
 
         <a href="/dashboard" class="brand">
             <div class="brand-mark">P</div>
@@ -857,80 +1138,54 @@ You can personalize it with:
         const status = normalizeStatus(campaign.status);
         const statusLabel = status.replace(/_/g, " ");
         const stats = campaignStats(campaign);
-
         const recipients = stats.total;
         const sent = stats.sent;
-
         const progress = recipients > 0
             ? Math.min(100, Math.round((sent / recipients) * 100))
-            : status === "completed"
-                ? 100
-                : 0;
-
+            : status === "completed" ? 100 : 0;
         const schedule = campaign.scheduled_at || campaign.schedule_at;
+        const created = campaign.created_at || campaign.created || campaign.updated_at;
 
         return `
-            <div class="campaign-row" data-campaign-id="${escapeHtml(campaign.id)}">
+            <article class="campaign-card" data-campaign-id="${escapeHtml(campaign.id)}">
+                <div class="campaign-header">
+                    <div class="campaign-title">
+                        <div class="campaign-name">${escapeHtml(campaign.name || "Untitled campaign")}</div>
+                        <div class="campaign-date">${created ? "Created " + escapeHtml(formatDate(created)) : escapeHtml(campaign.subject || "No subject")}</div>
+                    </div>
+                    <div class="campaign-status ${escapeHtml(status)}">${escapeHtml(statusLabel)}</div>
+                </div>
 
-                <div class="campaign-name-wrap">
-                    <div class="campaign-icon">✦</div>
-
-                    <div style="min-width:0;">
-                        <div class="campaign-name">
-                            ${escapeHtml(campaign.name || "Untitled campaign")}
-                        </div>
-
-                        <div class="campaign-meta">
-                            ${escapeHtml(campaign.subject || "No subject")}
-                        </div>
+                <div class="campaign-recipients">
+                    <div class="recipient-info">
+                        <div class="recipient-label">Recipients</div>
+                        <div class="recipient-count">${escapeHtml(recipients)}</div>
+                    </div>
+                    <div class="recipient-info" style="text-align:right;">
+                        <div class="recipient-label">Sent</div>
+                        <div class="recipient-count" style="color:${sent ? "#10B981" : "var(--campaign-sage)"};">${escapeHtml(sent)}</div>
                     </div>
                 </div>
 
-                <div>
-                    <span class="status ${escapeHtml(status)}">
-                        <span class="status-dot"></span>
-                        ${escapeHtml(statusLabel)}
-                    </span>
-                </div>
-
-                <div>
-                    <div class="data">${escapeHtml(recipients)}</div>
-                    <div class="data-muted">recipients</div>
-                </div>
-
-                <div>
-                    <div class="data">
-                        ${schedule ? escapeHtml(formatDate(schedule)) : "Manual"}
+                <div class="campaign-stats">
+                    <div class="stat">
+                        <div class="stat-label">Progress</div>
+                        <div class="stat-value">${progress}%</div>
                     </div>
-
-                    <div class="data-muted">
-                        ${schedule ? "scheduled" : "send manually"}
+                    <div class="stat">
+                        <div class="stat-label">Schedule</div>
+                        <div class="stat-value">${schedule ? escapeHtml(formatDate(schedule)) : "Manual"}</div>
                     </div>
                 </div>
 
-                <div class="progress-wrap">
-                    <div class="progress-top">
-                        <span>${progress}%</span>
-                        <span>${sent}/${recipients}</span>
-                    </div>
-
-                    <div class="progress">
-                        <div class="progress-bar" style="width:${progress}%"></div>
-                    </div>
+                <div class="campaign-actions">
+                    <button class="row-menu" type="button" data-campaign-menu="${escapeHtml(campaign.id)}" title="Campaign options">
+                        Manage campaign ···
+                    </button>
                 </div>
-
-                <button
-                    class="row-menu"
-                    type="button"
-                    title="Campaign options"
-                    data-campaign-menu="${escapeHtml(campaign.id)}"
-                >
-                    ···
-                </button>
-            </div>
+            </article>
         `;
     }
-
     function openModal() {
         resetCreateForm();
         createModal.classList.add("open");
@@ -1940,5 +2195,24 @@ You can personalize it with:
  window.addEventListener('pageshow',()=>{document.body.classList.remove('page-leaving');document.documentElement.style.scrollBehavior='auto'});
 })();
 </script>
-</body>
+<script>
+(function(){
+    const sidebar=document.querySelector('body[data-page="campaigns"] .sidebar');
+    const main=document.querySelector('body[data-page="campaigns"] .main');
+    const toggle=document.getElementById('campaignSidebarToggle');
+    if(!sidebar||!main||!toggle)return;
+    const apply=collapsed=>{
+        sidebar.classList.toggle('collapsed',collapsed);
+        toggle.setAttribute('aria-label',collapsed?'Expand sidebar':'Collapse sidebar');
+    };
+    let collapsed=false;
+    try{collapsed=localStorage.getItem('platremo-sidebar')==='collapsed';}catch(e){}
+    apply(collapsed);
+    toggle.addEventListener('click',()=>{
+        collapsed=!sidebar.classList.contains('collapsed');
+        apply(collapsed);
+        try{localStorage.setItem('platremo-sidebar',collapsed?'collapsed':'expanded');}catch(e){}
+    });
+})();
+</script></body>
 </html>
