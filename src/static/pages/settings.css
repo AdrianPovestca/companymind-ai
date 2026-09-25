@@ -1,0 +1,681 @@
+/* PlatRemo settings page styles. */
+
+:root{
+ --bg:#20212B;--panel:#262731;--panel2:#2B2C37;--text:#F8F8F4;--muted:#92948B;
+ --line:rgba(248,248,244,.09);--navy:#2D4354;--cream:#FED7A5;--terr:#9E6752;
+ --plum:#534145;--success:#73766A;--danger:#B16F5A;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:13px}
+button,input,select{font:inherit}
+a{color:inherit;text-decoration:none}
+.app{min-height:100vh;display:flex}
+.sidebar{width:296px;flex:0 0 296px;border-right:1px solid var(--line);padding:24px 18px 18px;display:flex;flex-direction:column;background:#1E1F28}
+.brand{display:flex;align-items:center;gap:12px;padding:3px 11px 30px}
+.logo{width:39px;height:39px;border-radius:12px;background:#314B60;display:grid;place-items:center;font-weight:800;font-size:17px}
+.brand-name{font-family:Georgia,serif;font-size:20px;font-weight:700;letter-spacing:-.3px}
+.brand-sub{display:block;font-size:8px;letter-spacing:1.5px;color:#777970;margin-top:2px}
+.nav-label{padding:0 12px 8px;color:#70726A;font-size:9px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase}
+.nav{margin-bottom:24px}
+.nav-link{height:42px;display:flex;align-items:center;gap:12px;padding:0 12px;border-radius:12px;color:#A8A9A1;font-weight:650;font-size:12px;margin:2px 0}
+.nav-link:hover{background:rgba(248,248,244,.055);color:var(--text)}
+.nav-link.active{background:#33343F;color:var(--cream)}
+.nav-icon{width:18px;text-align:center;font-size:14px}
+.nav-spacer{flex:1}
+.profile{border-top:1px solid var(--line);padding:16px 10px 2px;display:flex;align-items:center;gap:10px}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--cream);color:var(--plum);display:grid;place-items:center;font-weight:850;font-size:11px}
+.profile-name{font-size:11px;font-weight:750}.profile-plan{font-size:9px;color:#74766E;margin-top:2px}
+.main{flex:1;min-width:0}
+.topbar{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 42px}
+.search{width:360px;height:39px;border:1px solid var(--line);background:rgba(248,248,244,.035);border-radius:11px;color:var(--muted);display:flex;align-items:center;padding:0 13px;font-size:11px}
+.search span{opacity:.65;margin-right:9px}
+.top-actions{display:flex;gap:8px}.icon-btn{width:39px;height:39px;border:1px solid var(--line);background:rgba(248,248,244,.035);border-radius:11px;color:#A5A69E;cursor:pointer}
+.page{max-width:1120px;padding:42px 52px 80px}
+.eyebrow{color:var(--terr);font-size:9px;font-weight:850;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px}
+h1{font-family:Georgia,serif;font-size:42px;letter-spacing:-1.5px;margin:0}
+.subtitle{color:var(--muted);font-size:12px;margin:9px 0 34px}
+.settings-layout{display:grid;grid-template-columns:190px minmax(0,720px);gap:48px;align-items:start}
+.settings-nav{position:sticky;top:28px}
+.settings-group{margin:0 0 22px}
+.settings-group-title{font-size:8px;color:#6F716A;font-weight:850;letter-spacing:1.2px;text-transform:uppercase;padding:0 11px 7px}
+.settings-tab{width:100%;border:0;background:transparent;color:#969890;text-align:left;padding:9px 11px;border-radius:8px;font-size:11px;font-weight:650;cursor:pointer}
+.settings-tab:hover{color:var(--text);background:rgba(248,248,244,.04)}
+.settings-tab.active{color:var(--text);background:#30313B}
+.section{display:none}.section.active{display:block}
+.section-title{font-family:Georgia,serif;font-size:23px;letter-spacing:-.5px;margin:0 0 5px}
+.section-desc{font-size:11px;color:var(--muted);margin:0 0 20px}
+.surface{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden;margin-bottom:16px}
+.surface-head{padding:17px 19px;border-bottom:1px solid var(--line)}
+.surface-head strong{font-size:11px}.surface-head span{display:block;font-size:9px;color:var(--muted);margin-top:4px}
+.row{min-height:68px;padding:14px 19px;display:flex;align-items:center;gap:20px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row-copy{flex:1;min-width:0}.row-title{font-size:11px;font-weight:720}.row-desc{font-size:9px;color:var(--muted);line-height:1.45;margin-top:4px;max-width:520px}
+.control{flex:0 0 auto}.select,.input{height:36px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);padding:0 10px;font-size:10px;outline:0}.input{width:210px}.select:focus,.input:focus{border-color:#536B7B}
+.btn{height:35px;padding:0 13px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:10px;font-weight:720;cursor:pointer}.btn:hover{border-color:rgba(248,248,244,.2);background:#31323E}
+.btn.primary{background:var(--navy);border-color:transparent}.btn.primary:hover{background:#35556C}
+.btn.danger{color:#D28A75}
+.toggle{width:38px;height:22px;border:0;border-radius:99px;background:#55565E;position:relative;cursor:pointer;padding:0}.toggle:after{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;border-radius:50%;background:#F8F8F4;transition:.18s}.toggle.on{background:var(--navy)}.toggle.on:after{transform:translateX(16px)}
+.account{display:flex;align-items:center;gap:13px}.account-avatar{width:38px;height:38px;border-radius:50%;background:var(--cream);color:var(--plum);display:grid;place-items:center;font-weight:850;font-size:11px}.account-email{font-size:10px;color:var(--muted);margin-top:3px}
+.badge{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:99px;background:rgba(254,215,165,.12);color:var(--cream);font-size:8px;font-weight:850;letter-spacing:.5px}
+.savebar{display:flex;justify-content:flex-end;gap:8px;padding:16px 0 0}
+.notice{padding:12px 14px;border:1px solid rgba(254,215,165,.14);background:rgba(254,215,165,.045);border-radius:10px;color:#B9B9B0;font-size:9px;line-height:1.5;margin-bottom:16px}
+.toast{position:fixed;right:25px;bottom:25px;padding:11px 14px;background:#F8F8F4;color:#20212B;border-radius:10px;font-size:10px;font-weight:750;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:none}
+.mobile-menu{display:none}
+@media(max-width:900px){.sidebar{width:225px;flex-basis:225px}.topbar{padding:0 24px}.page{padding:34px 28px}.settings-layout{grid-template-columns:170px 1fr;gap:28px}}
+@media(max-width:700px){.sidebar{display:none}.topbar{height:64px;padding:0 16px}.search{width:220px}.page{padding:28px 16px}.settings-layout{display:block}.settings-nav{position:static;display:flex;overflow:auto;gap:4px;margin-bottom:25px;padding-bottom:3px}.settings-group{display:contents}.settings-group-title{display:none}.settings-tab{white-space:nowrap;width:auto}.row{align-items:flex-start;flex-wrap:wrap}.control{margin-left:32px}.input{width:100%}h1{font-size:35px}}
+
+/* ============================================================
+   PLATREMO — PAGE PERSONALITY + SMOOTH TRANSITIONS
+   Shared interaction layer. Each route gets its own visual mood.
+============================================================ */
+
+html {
+    background: var(--background, #f8f8f4);
+}
+
+body {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+        opacity 240ms cubic-bezier(.22,.61,.36,1),
+        transform 240ms cubic-bezier(.22,.61,.36,1),
+        background 420ms ease,
+        color 420ms ease;
+}
+
+body.page-leaving {
+    opacity: 0;
+    transform: translateY(5px);
+    pointer-events: none;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: .72;
+    transition: opacity 420ms ease, background 420ms ease;
+    background:
+        radial-gradient(
+            circle at 84% 4%,
+            var(--page-glow, rgba(254,215,165,.13)),
+            transparent 28%
+        );
+}
+
+html.dark body::before {
+    opacity: .46;
+}
+
+body.page-history {
+    --page-glow: rgba(115,118,106,.17);
+}
+
+body.page-campaigns {
+    --page-glow: rgba(158,103,82,.16);
+}
+
+body.page-review {
+    --page-glow: rgba(83,65,69,.18);
+}
+
+body.page-email-agent {
+    --page-glow: rgba(45,67,84,.17);
+}
+
+body.page-notifications {
+    --page-glow: rgba(254,215,165,.20);
+}
+
+body.page-settings {
+    --page-glow: rgba(83,65,69,.13);
+}
+
+body.page-dashboard {
+    --page-glow: rgba(254,215,165,.13);
+}
+
+/* Page-specific visual identity without breaking the shared system. */
+body.page-history .content > .welcome h1,
+body.page-history .page-title {
+    color: var(--olive, #73766a);
+}
+
+body.page-campaigns .content > .welcome h1,
+body.page-campaigns .page-title {
+    color: var(--terracotta, #9e6752);
+}
+
+body.page-review .content > .welcome h1,
+body.page-review .page-title {
+    color: var(--plum, #534145);
+}
+
+body.page-email-agent .content > .welcome h1,
+body.page-email-agent .page-title {
+    color: var(--navy, #2d4354);
+}
+
+body.page-notifications .content > .welcome h1,
+body.page-notifications .page-title {
+    color: var(--terracotta, #9e6752);
+}
+
+body.page-settings .content > .welcome h1,
+body.page-settings .page-title {
+    color: var(--plum, #534145);
+}
+
+html.dark body.page-history .content > .welcome h1,
+html.dark body.page-history .page-title {
+    color: var(--olive, #b4b5ae);
+}
+
+html.dark body.page-campaigns .content > .welcome h1,
+html.dark body.page-campaigns .page-title {
+    color: var(--peach, #fed7a5);
+}
+
+html.dark body.page-review .content > .welcome h1,
+html.dark body.page-review .page-title {
+    color: #d7c5c9;
+}
+
+html.dark body.page-email-agent .content > .welcome h1,
+html.dark body.page-email-agent .page-title {
+    color: #b9c9d4;
+}
+
+html.dark body.page-notifications .content > .welcome h1,
+html.dark body.page-notifications .page-title {
+    color: var(--peach, #fed7a5);
+}
+
+html.dark body.page-settings .content > .welcome h1,
+html.dark body.page-settings .page-title {
+    color: #d7c5c9;
+}
+
+/* Slightly different active-nav language per section. */
+body.page-history .nav-item.active {
+    box-shadow: inset 3px 0 0 var(--olive, #73766a);
+}
+
+body.page-campaigns .nav-item.active {
+    box-shadow: inset 3px 0 0 var(--terracotta, #9e6752);
+}
+
+body.page-review .nav-item.active {
+    box-shadow: inset 3px 0 0 var(--plum, #534145);
+}
+
+body.page-email-agent .nav-item.active {
+    box-shadow: inset 3px 0 0 var(--navy, #2d4354);
+}
+
+body.page-notifications .nav-item.active {
+    box-shadow: inset 3px 0 0 var(--peach, #fed7a5);
+}
+
+body.page-settings .nav-item.active {
+    box-shadow: inset 3px 0 0 var(--plum, #534145);
+}
+
+/* Theme changes feel intentional instead of snapping. */
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+    transition-duration: 420ms !important;
+    transition-timing-function: cubic-bezier(.22,.61,.36,1) !important;
+}
+
+/* Keep interactive controls tactile. */
+button,
+a,
+.nav-item,
+.card,
+.stat-card,
+.icon-button,
+.theme-toggle,
+.search {
+    -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body,
+    body::before,
+    html.theme-transition *,
+    html.theme-transition *::before,
+    html.theme-transition *::after {
+        transition-duration: 1ms !important;
+    }
+
+    body.page-leaving {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+    
+/* ============================================================
+   PLATREMO SETTINGS — configuration workspace
+   Keep navigation quiet; make the active setting unmistakable.
+============================================================ */
+.settings-layout{
+    grid-template-columns: 205px minmax(0, 760px);
+    gap: 56px;
+}
+.settings-nav{
+    padding-right: 12px;
+    border-right: 1px solid var(--line);
+}
+.settings-group{
+    margin-bottom: 26px;
+}
+.settings-group-title{
+    padding-left: 9px;
+    color:#6F716A;
+}
+.settings-tab{
+    position:relative;
+    padding:10px 12px;
+    border-radius:8px;
+    transition:background .16s ease,color .16s ease,transform .16s ease;
+}
+.settings-tab:hover{
+    transform:translateX(2px);
+    background:rgba(248,248,244,.035);
+}
+.settings-tab.active{
+    background:transparent;
+    color:var(--text);
+    font-weight:750;
+}
+.settings-tab.active::before{
+    content:"";
+    position:absolute;
+    left:-13px;
+    top:7px;
+    bottom:7px;
+    width:2px;
+    border-radius:2px;
+    background:var(--cream);
+}
+.section-title{
+    font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:20px;
+    font-weight:720;
+    letter-spacing:-.4px;
+}
+.section-desc{
+    max-width:650px;
+    line-height:1.55;
+    margin-bottom:22px;
+}
+.surface{
+    border-radius:12px;
+    background:rgba(38,39,49,.72);
+    box-shadow:none;
+    margin-bottom:14px;
+}
+.surface-head{
+    padding:15px 18px;
+}
+.row{
+    min-height:64px;
+    padding:13px 18px;
+}
+.row:hover{
+    background:rgba(248,248,244,.018);
+}
+.row-title{
+    font-size:11px;
+}
+.row-desc{
+    max-width:590px;
+}
+.savebar{
+    padding-top:12px;
+}
+.notice{
+    border-radius:9px;
+    margin-bottom:14px;
+}
+@media(max-width:900px){
+    .settings-layout{grid-template-columns:175px minmax(0,1fr);gap:30px}
+}
+@media(max-width:700px){
+    .settings-nav{
+        border-right:0;
+        border-bottom:1px solid var(--line);
+        padding-right:0;
+        padding-bottom:8px;
+    }
+    .settings-tab.active::before{
+        left:8px;
+        right:8px;
+        top:auto;
+        bottom:-9px;
+        width:auto;
+        height:2px;
+    }
+}
+
+
+/* TEAM — people management inside Settings */
+#team .surface:first-of-type{
+    border-radius:14px;
+    background:transparent;
+    border-color:var(--line);
+}
+#team .surface:first-of-type .surface-head{
+    padding:16px 18px 12px;
+    background:rgba(248,248,244,.018);
+}
+#teamMembers .row{
+    min-height:72px;
+    padding:12px 18px;
+}
+#teamMembers .account{
+    min-width:0;
+}
+#teamMembers .account-avatar{
+    width:36px;
+    height:36px;
+    flex:0 0 36px;
+    font-size:10px;
+}
+#teamMembers .account-email{
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+#teamMembers .member-role{
+    min-width:104px;
+}
+#teamMembers .remove-member{
+    opacity:.72;
+}
+#teamMembers .row:hover .remove-member{
+    opacity:1;
+}
+#team > .surface:nth-of-type(2){
+    border-style:dashed;
+    background:rgba(248,248,244,.012);
+}
+#team > .surface:nth-of-type(2) .surface-head{
+    border-bottom:0;
+}
+#team .savebar{
+    padding:12px 18px 16px;
+    border-top:1px solid var(--line);
+}
+#teamNotice{
+    margin-top:4px;
+    max-width:680px;
+}
+
+
+/* PLAN & USAGE — commercial/workspace overview */
+#plan .surface{
+    overflow:hidden;
+    border-radius:14px;
+    background:transparent;
+}
+#plan .row{
+    min-height:76px;
+    padding:15px 18px;
+}
+#plan .row:first-child{
+    min-height:88px;
+    background:rgba(248,248,244,.022);
+}
+#plan .row:first-child .row-title{
+    font-size:16px;
+    font-weight:700;
+}
+#plan .row:first-child .badge{
+    letter-spacing:.08em;
+}
+#plan .row + .row{
+    border-top:1px solid var(--line);
+}
+#plan .row-copy{
+    min-width:0;
+}
+#plan .row-desc{
+    max-width:620px;
+}
+#plan .row .btn{
+    min-width:76px;
+}
+
+
+/* SECURITY & DATA — trust and sensitive actions */
+#security > .surface:first-of-type{
+    border-radius:14px;
+    overflow:hidden;
+    background:transparent;
+}
+#security > .surface:first-of-type .row{
+    min-height:74px;
+    padding:14px 18px;
+}
+#security > .surface:first-of-type .row + .row{
+    border-top:1px solid var(--line);
+}
+#security > .surface:first-of-type .row:nth-child(2) .btn{
+    border-color:rgba(180,150,80,.28);
+}
+#security > .surface:nth-of-type(2){
+    margin-top:20px;
+    border-color:rgba(190,80,80,.28);
+    background:rgba(190,80,80,.025);
+    border-radius:14px;
+}
+#security > .surface:nth-of-type(2) .surface-head{
+    padding:15px 18px;
+    color:#c56b6b;
+}
+#security > .surface:nth-of-type(2) .surface-head span{
+    color:var(--muted);
+}
+#security > .surface:nth-of-type(2) .row{
+    padding:15px 18px;
+}
+#security #deleteWorkspace{
+    min-width:132px;
+}
+
+
+/* GENERAL — workspace identity and regional defaults */
+#general > .surface{
+    border-radius:14px;
+    overflow:hidden;
+    background:transparent;
+}
+#general > .surface .row{
+    min-height:78px;
+    padding:15px 18px;
+}
+#general > .surface .row + .row{
+    border-top:1px solid var(--line);
+}
+#general #workspaceName{
+    min-width:220px;
+}
+#general .savebar{
+    justify-content:flex-end;
+    padding-top:14px;
+}
+
+
+/* APPEARANCE — visual preferences */
+#appearance > .surface{
+    border-radius:14px;
+    overflow:hidden;
+    background:transparent;
+}
+#appearance > .surface .row{
+    min-height:78px;
+    padding:15px 18px;
+}
+#appearance > .surface .row + .row{
+    border-top:1px solid var(--line);
+}
+#appearance #theme{
+    min-width:150px;
+}
+#appearance .toggle{
+    width:42px;
+    height:24px;
+}
+
+
+/* EMAIL AGENT SETTINGS — automation controls */
+#agent > .surface{
+    border-radius:14px;
+    overflow:hidden;
+    background:transparent;
+}
+#agent > .surface .row{
+    min-height:78px;
+    padding:15px 18px;
+}
+#agent > .surface .row + .row{
+    border-top:1px solid var(--line);
+}
+#agent > .surface .row:first-child{
+    background:rgba(248,248,244,.018);
+}
+#agent > .surface .row:nth-child(3) .row-title{
+    font-weight:700;
+}
+#agent > .notice{
+    margin-top:12px;
+    max-width:760px;
+}
+#agent .toggle{
+    width:42px;
+    height:24px;
+}
+
+
+/* CAMPAIGNS SETTINGS — sending defaults */
+#campaigns > .surface{
+    border-radius:14px;
+    overflow:hidden;
+    background:transparent;
+}
+#campaigns > .surface .row{
+    min-height:78px;
+    padding:15px 18px;
+}
+#campaigns > .surface .row + .row{
+    border-top:1px solid var(--line);
+}
+#campaigns > .surface .row:first-child{
+    background:rgba(248,248,244,.018);
+}
+#campaigns #campaignSpeed{
+    min-width:150px;
+}
+#campaigns .savebar{
+    justify-content:flex-end;
+}
+#campaigns .toggle{
+    width:42px;
+    height:24px;
+}
+
+
+/* NOTIFICATIONS SETTINGS — attention routing */
+#notifications > .surface{
+    border-radius:14px;
+    overflow:hidden;
+    background:transparent;
+}
+#notifications > .surface .row{
+    min-height:78px;
+    padding:15px 18px;
+}
+#notifications > .surface .row + .row{
+    border-top:1px solid var(--line);
+}
+#notifications > .surface .row:first-child{
+    background:rgba(248,248,244,.018);
+}
+#notifications > .surface .row:first-child .row-title{
+    font-weight:700;
+}
+#notifications .toggle{
+    width:42px;
+    height:24px;
+}
+
+/* Shared shell removed: provided by platremo-design-system.css */
+
+/* Final alignment corrections */
+.sidebar .brand,.sidebar .brand-copy,.sidebar .logo{flex-shrink:0}
+.sidebar .brand{min-height:64px!important;padding:5px 12px 20px!important;gap:12px!important}
+.sidebar .brand-mark,.sidebar .logo{width:38px!important;height:38px!important;flex:0 0 38px!important;border-radius:11px!important}
+.sidebar .brand-name{font-size:21px!important;line-height:1!important}
+.sidebar .nav-label,.sidebar .sidebar-label{padding:0 12px 8px!important}
+.sidebar .nav-item,.sidebar .nav-link{height:43px!important;min-height:43px!important;margin:2px 0!important;padding:0 12px!important;border-radius:10px!important;font-size:12px!important}
+.sidebar .nav{gap:0!important}
+.sidebar .nav-icon{width:20px!important;height:20px!important;flex:0 0 20px!important}
+.sidebar .profile{min-height:60px!important}
+body.page-dashboard .welcome{
+  position:relative!important;
+  display:block!important;
+  padding:0 0 26px!important;
+  margin-bottom:24px!important;
+  border-bottom:1px solid var(--pr-line)!important;
+}
+body.page-dashboard .welcome .eyebrow{margin-bottom:10px!important}
+body.page-dashboard .welcome h1{
+  display:block!important;
+  max-width:760px!important;
+  font-size:clamp(38px,3.2vw,52px)!important;
+  line-height:1.02!important;
+  letter-spacing:-2.2px!important;
+}
+body.page-dashboard .welcome p{
+  display:block!important;
+  max-width:650px!important;
+  margin-top:12px!important;
+  padding-right:260px!important;
+  font-size:13px!important;
+  line-height:1.55!important;
+}
+body.page-dashboard .welcome::after{
+  position:absolute!important;
+  right:0!important;
+  bottom:31px!important;
+  content:"WORKSPACE OVERVIEW"!important;
+  color:var(--pr-muted)!important;
+  font-size:9px!important;
+  font-weight:800!important;
+  letter-spacing:1.7px!important;
+}
+body.page-review .overview-card.highlight{
+  background:#30495b!important;
+  color:#fff!important;
+  border-color:transparent!important;
+}
+body.page-review .overview-card.highlight .overview-title,
+body.page-review .overview-card.highlight .overview-value{color:#fff!important}
+body.page-review .overview-card.highlight .overview-description{color:rgba(255,255,255,.68)!important}
+body.page-settings .settings-layout{grid-template-columns:190px minmax(0,760px)!important;gap:44px!important}
+body.page-settings .page{padding-top:42px!important}
+body.page-settings .settings-nav{position:sticky!important;top:24px!important}
+@media(max-width:900px){
+ body.page-dashboard .welcome p{padding-right:0!important}
+ body.page-dashboard .welcome::after{display:none!important}
+}
+
+/* Extracted inline styles */
+.pr-inline-1 { display:flex;gap:8px;align-items:center }
