@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='pages/accounts.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='platremo-design-system.css') }}">
 
+<link rel="stylesheet" href="{{ url_for('static', filename='platremo-app-shell.css') }}">
 </head>
 <body data-page="accounts">
 <div class="app">
@@ -86,4 +87,5 @@ loadAccounts();
  window.addEventListener('pageshow',()=>{document.body.classList.remove('page-leaving');document.documentElement.style.scrollBehavior='auto'});
 })();
 </script>
+<script src="{{ url_for('static', filename='platremo-app-shell.js') }}" defer></script>
 </body></html>
