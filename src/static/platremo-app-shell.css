@@ -31,6 +31,11 @@
   --pr-speed: 220ms;
   --pr-shadow-sm: 0 1px 2px rgba(32,33,43,.03), 0 8px 24px rgba(32,33,43,.035);
   --pr-shadow-md: 0 12px 36px rgba(32,33,43,.07);
+  --pr-dark-page: #20212B;
+  --pr-dark-surface: #2B2D37;
+  --pr-dark-surface-2: #31333E;
+  --pr-dark-border: rgba(248,248,244,.10);
+  --pr-dark-border-strong: rgba(248,248,244,.16);
 }
 
 /* ---------- Base ---------- */
@@ -84,7 +89,9 @@ a {
   inset: 0 auto 0 0 !important;
   width: var(--pr-rail-width) !important;
   min-width: var(--pr-rail-width) !important;
-  height: 100dvh !important;
+  height: 100vh !important;
+  min-height: 100vh !important;
+  max-height: 100vh !important;
   margin: 0 !important;
   padding: 20px 10px 16px !important;
   display: flex !important;
@@ -512,6 +519,35 @@ a {
   font-size: 9px !important;
   white-space: nowrap !important;
 }
+
+/* ---------- Navigation text/icon state ---------- */
+
+.app > .sidebar .nav-item > .nav-text,
+.container#app > .sidebar .nav-link > .nav-text {
+  min-width: 0 !important;
+  opacity: 0 !important;
+  max-width: 0 !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  transition:
+    opacity var(--pr-speed) var(--pr-ease),
+    max-width var(--pr-speed) var(--pr-ease) !important;
+}
+
+.app > .sidebar:hover .nav-item > .nav-text,
+.container#app > .sidebar:hover .nav-link > .nav-text,
+.app > .sidebar:focus-within .nav-item > .nav-text,
+.container#app > .sidebar:focus-within .nav-link > .nav-text {
+  opacity: 1 !important;
+  max-width: 170px !important;
+}
+
+.app > .sidebar .nav-item[title],
+.container#app > .sidebar .nav-link[title] {
+  cursor: pointer !important;
+}
+
+/* ---------- Theme surfaces ---------- */
 
 /* ---------- Page chrome ---------- */
 
@@ -1053,16 +1089,17 @@ body.page-leaving {
   }
 }
 
-/* Existing dark mode remains available, but follows the same hierarchy. */
+/* ---------- Unified dark mode ---------- */
+
 html.dark,
 body.dark {
-  --pr-page: #20212B;
-  --pr-white: #2A2B35;
-  --pr-ink: #F8F8F4;
-  --pr-muted: #A2A49C;
-  --pr-muted-light: #85877F;
-  --pr-border: rgba(248,248,244,.09);
-  --pr-border-strong: rgba(248,248,244,.15);
+  --pr-page: var(--pr-dark-page);
+  --pr-white: var(--pr-dark-surface);
+  --pr-ink: #F7F6F0;
+  --pr-muted: #A9AAA2;
+  --pr-muted-light: #81837B;
+  --pr-border: var(--pr-dark-border);
+  --pr-border-strong: var(--pr-dark-border-strong);
 }
 
 html.dark body,
@@ -1071,39 +1108,110 @@ body.dark {
   color: var(--pr-ink) !important;
 }
 
+html.dark .app,
+html.dark .container#app,
+body.dark .app,
+body.dark .container#app,
 html.dark .app > .main,
 html.dark .app > .main-content,
 body.dark .app > .main,
 body.dark .app > .main-content {
   background: var(--pr-page) !important;
+  color: var(--pr-ink) !important;
 }
 
 html.dark .app > .main > .topbar,
-body.dark .app > .main > .topbar,
+html.dark .app > .main-content > .topbar,
 html.dark .container#app > .main-content > .header,
-body.dark .container#app > .main-content > .header {
-  background: rgba(32,33,43,.88) !important;
+html.dark .container#app > .main > .topbar,
+body.dark .app > .main > .topbar,
+body.dark .app > .main-content > .topbar,
+body.dark .container#app > .main-content > .header,
+body.dark .container#app > .main > .topbar {
+  background: rgba(32,33,43,.94) !important;
+  border-color: var(--pr-border) !important;
+}
+
+html.dark .page-head h1,
+html.dark .page-header h1,
+html.dark .container#app .header-left h1,
+body.dark .page-head h1,
+body.dark .page-header h1,
+body.dark .container#app .header-left h1 {
+  color: #F7F6F0 !important;
+}
+
+html.dark .page-head .subtitle,
+html.dark .page-header .subtitle,
+html.dark .container#app .header-left p,
+body.dark .page-head .subtitle,
+body.dark .page-header .subtitle,
+body.dark .container#app .header-left p,
+html.dark .section-meta,
+html.dark .card-subtitle,
+body.dark .section-meta,
+body.dark .card-subtitle {
+  color: #A9AAA2 !important;
 }
 
 html.dark .card,
 html.dark .stat-card,
+html.dark .agent-card,
+html.dark .activity-list,
+html.dark .urgent-card,
+html.dark .miri-card,
+html.dark .workflow-card,
+html.dark .info-box,
+html.dark .notifications-card,
+html.dark .activity-card,
+html.dark .overview-card,
 html.dark .surface,
-html.dark .panel,
 html.dark .table-shell,
 html.dark .data-table-wrap,
+html.dark .filter-bar,
+html.dark .panel,
 body.dark .card,
 body.dark .stat-card,
+body.dark .agent-card,
+body.dark .activity-list,
+body.dark .urgent-card,
+body.dark .miri-card,
+body.dark .workflow-card,
+body.dark .info-box,
+body.dark .notifications-card,
+body.dark .activity-card,
+body.dark .overview-card,
 body.dark .surface,
-body.dark .panel,
 body.dark .table-shell,
-body.dark .data-table-wrap {
-  background: #2A2B35 !important;
-  border-color: var(--pr-border) !important;
+body.dark .data-table-wrap,
+body.dark .filter-bar,
+body.dark .panel {
+  background: var(--pr-dark-surface) !important;
+  border-color: var(--pr-dark-border) !important;
+  color: var(--pr-ink) !important;
 }
 
-html.dark thead th,
-body.dark thead th {
-  background: #252630 !important;
+html.dark .search,
+html.dark .search-bar,
+html.dark .icon-button,
+html.dark .icon-btn,
+html.dark .theme-toggle,
+body.dark .search,
+body.dark .search-bar,
+body.dark .icon-button,
+body.dark .icon-btn,
+body.dark .theme-toggle {
+  background: var(--pr-dark-surface) !important;
+  border-color: var(--pr-dark-border-strong) !important;
+  color: #D8D8D0 !important;
+}
+
+html.dark .search input,
+html.dark .search-bar,
+body.dark .search input,
+body.dark .search-bar {
+  color: #F7F6F0 !important;
+  background: transparent !important;
 }
 
 html.dark input,
@@ -1112,6 +1220,188 @@ html.dark textarea,
 body.dark input,
 body.dark select,
 body.dark textarea {
-  background: #2A2B35 !important;
+  background: var(--pr-dark-surface) !important;
+  color: #F7F6F0 !important;
+  border-color: var(--pr-dark-border-strong) !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder,
+body.dark input::placeholder,
+body.dark textarea::placeholder {
+  color: #81837B !important;
+}
+
+html.dark thead th,
+body.dark thead th {
+  background: var(--pr-dark-surface-2) !important;
+  color: #A9AAA2 !important;
+  border-color: var(--pr-dark-border) !important;
+}
+
+html.dark tbody td,
+body.dark tbody td {
+  color: #F1F0EA !important;
+  border-color: var(--pr-dark-border) !important;
+}
+
+html.dark tbody tr:hover td,
+body.dark tbody tr:hover td {
+  background: rgba(254,215,165,.035) !important;
+}
+
+html.dark .btn-secondary,
+html.dark .button-secondary,
+body.dark .btn-secondary,
+body.dark .button-secondary {
+  background: var(--pr-dark-surface) !important;
+  border-color: var(--pr-dark-border-strong) !important;
+  color: #F7F6F0 !important;
+}
+
+html.dark .notice,
+body.dark .notice {
+  background: rgba(45,67,84,.20) !important;
+  border-color: var(--pr-dark-border) !important;
+}
+
+html.dark .settings-nav,
+body.dark .settings-nav {
+  background: var(--pr-dark-surface) !important;
+  border-color: var(--pr-dark-border) !important;
+}
+
+html.dark .settings-tab,
+body.dark .settings-tab {
+  color: #A9AAA2 !important;
+}
+
+html.dark .settings-tab.active,
+body.dark .settings-tab.active {
+  color: #F7F6F0 !important;
+}
+
+html.dark .settings-tab.active::before,
+body.dark .settings-tab.active::before {
+  background: var(--pr-peach) !important;
+}
+
+html.dark .empty-state,
+body.dark .empty-state {
+  color: #A9AAA2 !important;
+}
+
+html.dark .card-title,
+html.dark .section-title,
+body.dark .card-title,
+body.dark .section-title {
+  color: #F7F6F0 !important;
+}
+
+html.dark .stat-label,
+body.dark .stat-label {
+  color: #A9AAA2 !important;
+}
+
+html.dark .sidebar,
+body.dark .sidebar {
+  background: var(--pr-brand-dark) !important;
   color: #F8F8F4 !important;
 }
+
+html.dark .sidebar .nav-item,
+html.dark .sidebar .nav-link,
+body.dark .sidebar .nav-item,
+body.dark .sidebar .nav-link {
+  color: rgba(248,248,244,.64) !important;
+}
+
+html.dark .sidebar .nav-item:hover,
+html.dark .sidebar .nav-link:hover,
+body.dark .sidebar .nav-item:hover,
+body.dark .sidebar .nav-link:hover {
+  background: rgba(255,255,255,.07) !important;
+  color: #F8F8F4 !important;
+}
+
+html.dark .sidebar .nav-item.active,
+html.dark .sidebar .nav-link.active,
+body.dark .sidebar .nav-item.active,
+body.dark .sidebar .nav-link.active {
+  background: rgba(254,215,165,.13) !important;
+  color: var(--pr-peach) !important;
+}
+
+html.dark .sidebar .nav-section-title,
+html.dark .sidebar .nav-label,
+body.dark .sidebar .nav-section-title,
+body.dark .sidebar .nav-label {
+  color: rgba(248,248,244,.42) !important;
+}
+
+html.dark .sidebar .profile,
+html.dark .sidebar .sidebar-footer,
+body.dark .sidebar .profile,
+body.dark .sidebar .sidebar-footer {
+  border-color: rgba(255,255,255,.08) !important;
+}
+
+html.dark .sidebar .profile-role,
+html.dark .sidebar .user-info span,
+body.dark .sidebar .profile-role,
+body.dark .sidebar .user-info span {
+  color: rgba(248,248,244,.42) !important;
+}
+
+html.dark .sidebar .avatar,
+body.dark .sidebar .avatar {
+  background: var(--pr-blue) !important;
+  color: #F8F8F4 !important;
+}
+
+/* Keep the warm brand accent visible in dark mode without introducing new colors. */
+html.dark .eyebrow,
+body.dark .eyebrow {
+  color: var(--pr-peach) !important;
+}
+
+html.dark .stat-icon.emails,
+body.dark .stat-icon.emails {
+  background: rgba(45,67,84,.24) !important;
+  color: #B8CBD7 !important;
+}
+
+html.dark .stat-icon.urgent,
+body.dark .stat-icon.urgent {
+  background: rgba(158,103,82,.20) !important;
+  color: var(--pr-peach) !important;
+}
+
+html.dark .stat-icon.replies,
+body.dark .stat-icon.replies {
+  background: rgba(115,118,106,.18) !important;
+  color: #C4C7BA !important;
+}
+
+html.dark .stat-icon.review,
+body.dark .stat-icon.review {
+  background: rgba(83,65,69,.28) !important;
+  color: #D8C8CA !important;
+}
+
+/* Page-specific legacy dark surfaces: bring them back into the same palette. */
+html.dark[data-page="history"] .history-card,
+html.dark[data-page="history"] .history-header,
+html.dark[data-page="history"] .history-search,
+html.dark[data-page="history"] .history-icon-btn,
+html.dark[data-page="history"] .history-theme-toggle,
+body.dark[data-page="history"] .history-card,
+body.dark[data-page="history"] .history-header,
+body.dark[data-page="history"] .history-search,
+body.dark[data-page="history"] .history-icon-btn,
+body.dark[data-page="history"] .history-theme-toggle {
+  background: var(--pr-dark-surface) !important;
+  border-color: var(--pr-dark-border) !important;
+  color: #F7F6F0 !important;
+}
+
