@@ -4120,3 +4120,530 @@ body.dark .settings-tab.active {
     width: 100% !important;
   }
 }
+
+
+/* =====================================================================
+   PLATREMO CANONICAL SIDEBAR CONTRACT
+   One shell across Dashboard → Settings.
+   Closed = icon rail. Hover/focus = labels. No collapse control.
+   ===================================================================== */
+
+:root {
+  --pr-shell-rail: 72px;
+  --pr-shell-expanded: 248px;
+}
+
+html, body {
+  overflow-x: hidden;
+}
+
+.app > .sidebar,
+.container#app > .sidebar {
+  position: fixed !important;
+  inset: 0 auto 0 0 !important;
+  z-index: 1000 !important;
+  width: var(--pr-shell-rail) !important;
+  min-width: var(--pr-shell-rail) !important;
+  max-width: var(--pr-shell-rail) !important;
+  height: 100vh !important;
+  margin: 0 !important;
+  padding: 16px 12px !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  overflow: hidden !important;
+  background: var(--ui-surface, #fff) !important;
+  color: var(--ui-text, #101828) !important;
+  border-right: 1px solid var(--ui-border, #E4E7EC) !important;
+  box-shadow: none !important;
+  transition: width .18s ease, max-width .18s ease, min-width .18s ease,
+              transform .18s ease, background-color .18s ease !important;
+}
+
+.app > .sidebar:hover,
+.app > .sidebar:focus-within,
+.container#app > .sidebar:hover,
+.container#app > .sidebar:focus-within {
+  width: var(--pr-shell-expanded) !important;
+  min-width: var(--pr-shell-expanded) !important;
+  max-width: var(--pr-shell-expanded) !important;
+  align-items: stretch !important;
+  padding: 16px 12px !important;
+}
+
+/* The shell expands over the content. The content never jumps when the
+   pointer enters the rail. */
+.app > .main,
+.container#app > .main-content,
+.container#app > .main {
+  margin-left: var(--pr-shell-rail) !important;
+  width: calc(100% - var(--pr-shell-rail)) !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* Brand: logo stays visible in the rail, wordmark appears only when open. */
+.app > .sidebar .brand,
+.container#app > .sidebar .brand,
+.container#app > .sidebar .sidebar-logo {
+  width: 48px !important;
+  min-width: 48px !important;
+  height: 48px !important;
+  margin: 0 0 18px !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  flex: 0 0 48px !important;
+  overflow: hidden !important;
+  border-radius: 10px !important;
+  text-decoration: none !important;
+}
+
+.app > .sidebar:hover .brand,
+.app > .sidebar:focus-within .brand,
+.container#app > .sidebar:hover .brand,
+.container#app > .sidebar:focus-within .brand,
+.container#app > .sidebar:hover .sidebar-logo,
+.container#app > .sidebar:focus-within .sidebar-logo {
+  width: 100% !important;
+  justify-content: flex-start !important;
+}
+
+.app > .sidebar .brand-mark,
+.container#app > .sidebar .brand-mark,
+.container#app > .sidebar .sidebar-logo-icon,
+.container#app > .sidebar .logo {
+  width: 40px !important;
+  min-width: 40px !important;
+  height: 40px !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 40px !important;
+  border-radius: 9px !important;
+}
+
+.app > .sidebar .brand-copy,
+.app > .sidebar .brand-name,
+.app > .sidebar .brand-subtitle,
+.app > .sidebar .brand-sub,
+.container#app > .sidebar .brand-copy,
+.container#app > .sidebar .brand-name,
+.container#app > .sidebar .brand-subtitle,
+.container#app > .sidebar .brand-sub,
+.container#app > .sidebar .sidebar-logo-text {
+  display: none !important;
+  min-width: 0 !important;
+  white-space: nowrap !important;
+  opacity: 0 !important;
+}
+
+.app > .sidebar:hover .brand-copy,
+.app > .sidebar:hover .brand-name,
+.app > .sidebar:hover .brand-subtitle,
+.app > .sidebar:hover .brand-sub,
+.container#app > .sidebar:hover .brand-copy,
+.container#app > .sidebar:hover .brand-name,
+.container#app > .sidebar:hover .brand-subtitle,
+.container#app > .sidebar:hover .brand-sub,
+.container#app > .sidebar:hover .sidebar-logo-text,
+.app > .sidebar:focus-within .brand-copy,
+.app > .sidebar:focus-within .brand-name,
+.app > .sidebar:focus-within .brand-subtitle,
+.app > .sidebar:focus-within .brand-sub,
+.container#app > .sidebar:focus-within .brand-copy,
+.container#app > .sidebar:focus-within .brand-name,
+.container#app > .sidebar:focus-within .brand-subtitle,
+.container#app > .sidebar:focus-within .brand-sub,
+.container#app > .sidebar:focus-within .sidebar-logo-text {
+  display: block !important;
+  opacity: 1 !important;
+}
+
+/* Section headings are labels, not icons: hidden in the closed rail. */
+.app > .sidebar .sidebar-label,
+.app > .sidebar .nav-label,
+.app > .sidebar .nav-section-title,
+.container#app > .sidebar .sidebar-label,
+.container#app > .sidebar .nav-label,
+.container#app > .sidebar .nav-section-title {
+  display: none !important;
+  white-space: nowrap !important;
+}
+
+.app > .sidebar:hover .sidebar-label,
+.app > .sidebar:hover .nav-label,
+.app > .sidebar:hover .nav-section-title,
+.container#app > .sidebar:hover .sidebar-label,
+.container#app > .sidebar:hover .nav-label,
+.container#app > .sidebar:hover .nav-section-title,
+.app > .sidebar:focus-within .sidebar-label,
+.app > .sidebar:focus-within .nav-label,
+.app > .sidebar:focus-within .nav-section-title,
+.container#app > .sidebar:focus-within .sidebar-label,
+.container#app > .sidebar:focus-within .nav-label,
+.container#app > .sidebar:focus-within .nav-section-title {
+  display: block !important;
+}
+
+/* Navigation itself remains available in both states. */
+.app > .sidebar .nav,
+.app > .sidebar .sidebar-nav,
+.container#app > .sidebar .nav,
+.container#app > .sidebar .sidebar-nav {
+  width: 100% !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.app > .sidebar .nav-section,
+.container#app > .sidebar .nav-section {
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 0 14px !important;
+}
+
+.app > .sidebar .nav-item,
+.app > .sidebar .nav-link,
+.container#app > .sidebar .nav-item,
+.container#app > .sidebar .nav-link {
+  width: 48px !important;
+  min-width: 48px !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 11px !important;
+  box-sizing: border-box !important;
+  border: 1px solid transparent !important;
+  border-radius: 9px !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
+  color: var(--ui-text-secondary, #475467) !important;
+  transition: background .16s ease, color .16s ease, border-color .16s ease !important;
+}
+
+.app > .sidebar:hover .nav-item,
+.app > .sidebar:hover .nav-link,
+.container#app > .sidebar:hover .nav-item,
+.container#app > .sidebar:hover .nav-link,
+.app > .sidebar:focus-within .nav-item,
+.app > .sidebar:focus-within .nav-link,
+.container#app > .sidebar:focus-within .nav-item,
+.container#app > .sidebar:focus-within .nav-link {
+  width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  justify-content: flex-start !important;
+  padding: 0 12px !important;
+}
+
+.app > .sidebar .nav-item:hover,
+.app > .sidebar .nav-link:hover,
+.container#app > .sidebar .nav-item:hover,
+.container#app > .sidebar .nav-link:hover {
+  background: var(--ui-accent, #EEF2F6) !important;
+  color: var(--ui-text, #101828) !important;
+}
+
+.app > .sidebar .nav-item.active,
+.app > .sidebar .nav-link.active,
+.container#app > .sidebar .nav-item.active,
+.container#app > .sidebar .nav-link.active {
+  background: var(--ui-accent, #EEF2F6) !important;
+  color: var(--ui-text, #101828) !important;
+  border-left: 2px solid var(--ui-blue, #2D4354) !important;
+}
+
+.app > .sidebar .nav-icon,
+.container#app > .sidebar .nav-icon {
+  width: 20px !important;
+  min-width: 20px !important;
+  height: 20px !important;
+  flex: 0 0 20px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 17px !important;
+  line-height: 1 !important;
+  color: currentColor !important;
+}
+
+.app > .sidebar .nav-icon svg,
+.container#app > .sidebar .nav-icon svg {
+  width: 18px !important;
+  height: 18px !important;
+  display: block !important;
+}
+
+.app > .sidebar .nav-text,
+.app > .sidebar .nav-item > span:not(.nav-icon):not(.nav-badge):not(.badge),
+.app > .sidebar .nav-link > span:not(.nav-icon):not(.nav-badge):not(.badge),
+.container#app > .sidebar .nav-text,
+.container#app > .sidebar .nav-item > span:not(.nav-icon):not(.nav-badge):not(.badge),
+.container#app > .sidebar .nav-link > span:not(.nav-icon):not(.nav-badge):not(.badge) {
+  display: none !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  font-size: 13px !important;
+  font-weight: 550 !important;
+}
+
+.app > .sidebar:hover .nav-text,
+.app > .sidebar:hover .nav-item > span:not(.nav-icon):not(.nav-badge):not(.badge),
+.app > .sidebar:hover .nav-link > span:not(.nav-icon):not(.nav-badge):not(.badge),
+.container#app > .sidebar:hover .nav-text,
+.container#app > .sidebar:hover .nav-item > span:not(.nav-icon):not(.nav-badge):not(.badge),
+.container#app > .sidebar:hover .nav-link > span:not(.nav-icon):not(.nav-badge):not(.badge),
+.app > .sidebar:focus-within .nav-text,
+.app > .sidebar:focus-within .nav-item > span:not(.nav-icon):not(.nav-badge):not(.badge),
+.app > .sidebar:focus-within .nav-link > span:not(.nav-icon):not(.nav-badge):not(.badge),
+.container#app > .sidebar:focus-within .nav-text,
+.container#app > .sidebar:focus-within .nav-item > span:not(.nav-icon):not(.nav-badge):not(.badge),
+.container#app > .sidebar:focus-within .nav-link > span:not(.nav-icon):not(.nav-badge):not(.badge) {
+  display: inline !important;
+}
+
+.app > .sidebar .nav-badge,
+.app > .sidebar .badge,
+.container#app > .sidebar .nav-badge,
+.container#app > .sidebar .badge {
+  display: none !important;
+  margin-left: auto !important;
+}
+
+.app > .sidebar:hover .nav-badge,
+.app > .sidebar:hover .badge,
+.container#app > .sidebar:hover .nav-badge,
+.container#app > .sidebar:hover .badge,
+.app > .sidebar:focus-within .nav-badge,
+.app > .sidebar:focus-within .badge,
+.container#app > .sidebar:focus-within .nav-badge,
+.container#app > .sidebar:focus-within .badge {
+  display: inline-flex !important;
+}
+
+/* Bottom area: only avatar in the rail; full identity when open. */
+.app > .sidebar .sidebar-spacer,
+.container#app > .sidebar .sidebar-spacer {
+  flex: 1 1 auto !important;
+  min-height: 16px !important;
+}
+
+.app > .sidebar .profile,
+.container#app > .sidebar .user-profile,
+.container#app > .sidebar .user-profile.profile {
+  width: 48px !important;
+  min-width: 48px !important;
+  height: 44px !important;
+  margin: 12px auto 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  border-top: 1px solid var(--ui-border, #E4E7EC) !important;
+}
+
+.app > .sidebar:hover .profile,
+.app > .sidebar:hover .user-profile,
+.container#app > .sidebar:hover .profile,
+.container#app > .sidebar:hover .user-profile,
+.app > .sidebar:focus-within .profile,
+.app > .sidebar:focus-within .user-profile,
+.container#app > .sidebar:focus-within .profile,
+.container#app > .sidebar:focus-within .user-profile {
+  width: 100% !important;
+  justify-content: flex-start !important;
+  padding: 10px 4px 0 !important;
+}
+
+.app > .sidebar .profile-copy,
+.app > .sidebar .profile-name,
+.app > .sidebar .profile-plan,
+.app > .sidebar .profile-role,
+.app > .sidebar .user-info,
+.container#app > .sidebar .profile-copy,
+.container#app > .sidebar .profile-name,
+.container#app > .sidebar .profile-plan,
+.container#app > .sidebar .profile-role,
+.container#app > .sidebar .user-info {
+  display: none !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+}
+
+.app > .sidebar:hover .profile-copy,
+.app > .sidebar:hover .profile-name,
+.app > .sidebar:hover .profile-plan,
+.app > .sidebar:hover .profile-role,
+.app > .sidebar:hover .user-info,
+.container#app > .sidebar:hover .profile-copy,
+.container#app > .sidebar:hover .profile-name,
+.container#app > .sidebar:hover .profile-plan,
+.container#app > .sidebar:hover .profile-role,
+.container#app > .sidebar:hover .user-info,
+.app > .sidebar:focus-within .profile-copy,
+.app > .sidebar:focus-within .profile-name,
+.app > .sidebar:focus-within .profile-plan,
+.app > .sidebar:focus-within .profile-role,
+.app > .sidebar:focus-within .user-info,
+.container#app > .sidebar:focus-within .profile-copy,
+.container#app > .sidebar:focus-within .profile-name,
+.container#app > .sidebar:focus-within .profile-plan,
+.container#app > .sidebar:focus-within .profile-role,
+.container#app > .sidebar:focus-within .user-info {
+  display: block !important;
+}
+
+.app > .sidebar .avatar,
+.container#app > .sidebar .avatar,
+.container#app > .sidebar .user-avatar {
+  width: 36px !important;
+  min-width: 36px !important;
+  height: 36px !important;
+  flex: 0 0 36px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 50% !important;
+}
+
+/* Collapse buttons are not part of the product shell. */
+.app > .sidebar .sidebar-toggle,
+.app > .sidebar .campaign-sidebar-toggle,
+.app > .sidebar .collapse-button,
+.container#app > .sidebar .sidebar-toggle,
+.container#app > .sidebar .campaign-sidebar-toggle,
+.container#app > .sidebar .collapse-button {
+  display: none !important;
+}
+
+/* Scroll-away behavior stays intact. */
+.app > .sidebar.is-scroll-hidden,
+.container#app > .sidebar.is-scroll-hidden {
+  transform: translateX(calc(-1 * var(--pr-shell-expanded))) !important;
+  pointer-events: none !important;
+}
+
+/* Dark shell. */
+html.dark .app > .sidebar,
+body.dark .app > .sidebar,
+html.dark .container#app > .sidebar,
+body.dark .container#app > .sidebar {
+  background: #18181B !important;
+  border-right-color: #27272A !important;
+  color: #FAFAFA !important;
+}
+
+html.dark .app > .sidebar .nav-item,
+html.dark .app > .sidebar .nav-link,
+body.dark .app > .sidebar .nav-item,
+body.dark .app > .sidebar .nav-link,
+html.dark .container#app > .sidebar .nav-item,
+body.dark .container#app > .sidebar .nav-item,
+html.dark .container#app > .sidebar .nav-link,
+body.dark .container#app > .sidebar .nav-link {
+  color: #A1A1AA !important;
+}
+
+html.dark .app > .sidebar .nav-item:hover,
+html.dark .app > .sidebar .nav-item.active,
+html.dark .app > .sidebar .nav-link:hover,
+html.dark .app > .sidebar .nav-link.active,
+body.dark .app > .sidebar .nav-item:hover,
+body.dark .app > .sidebar .nav-item.active,
+body.dark .app > .sidebar .nav-link:hover,
+body.dark .app > .sidebar .nav-link.active,
+html.dark .container#app > .sidebar .nav-item:hover,
+html.dark .container#app > .sidebar .nav-item.active,
+html.dark .container#app > .sidebar .nav-link:hover,
+html.dark .container#app > .sidebar .nav-link.active,
+body.dark .container#app > .sidebar .nav-item:hover,
+body.dark .container#app > .sidebar .nav-item.active,
+body.dark .container#app > .sidebar .nav-link:hover,
+body.dark .container#app > .sidebar .nav-link.active {
+  background: #27272A !important;
+  color: #FAFAFA !important;
+  border-left-color: #9FB6C6 !important;
+}
+
+/* All page-specific legacy sidebar rules lose to the canonical shell. */
+body[data-page="history"] .sidebar,
+body[data-page="campaigns"] .sidebar,
+body[data-page="review"] .sidebar,
+body[data-page="email-agent"] .sidebar,
+body[data-page="notifications"] .sidebar,
+body[data-page="settings"] .sidebar,
+body[data-page="accounts"] .sidebar {
+  width: var(--pr-shell-rail) !important;
+  min-width: var(--pr-shell-rail) !important;
+  max-width: var(--pr-shell-rail) !important;
+  padding: 16px 12px !important;
+}
+
+body[data-page="history"] .sidebar:hover,
+body[data-page="campaigns"] .sidebar:hover,
+body[data-page="review"] .sidebar:hover,
+body[data-page="email-agent"] .sidebar:hover,
+body[data-page="notifications"] .sidebar:hover,
+body[data-page="settings"] .sidebar:hover,
+body[data-page="accounts"] .sidebar:hover,
+body[data-page="history"] .sidebar:focus-within,
+body[data-page="campaigns"] .sidebar:focus-within,
+body[data-page="review"] .sidebar:focus-within,
+body[data-page="email-agent"] .sidebar:focus-within,
+body[data-page="notifications"] .sidebar:focus-within,
+body[data-page="settings"] .sidebar:focus-within,
+body[data-page="accounts"] .sidebar:focus-within {
+  width: var(--pr-shell-expanded) !important;
+  min-width: var(--pr-shell-expanded) !important;
+  max-width: var(--pr-shell-expanded) !important;
+}
+
+@media (max-width: 760px) {
+  .app > .sidebar,
+  .container#app > .sidebar,
+  body[data-page="history"] .sidebar,
+  body[data-page="campaigns"] .sidebar,
+  body[data-page="review"] .sidebar,
+  body[data-page="email-agent"] .sidebar,
+  body[data-page="notifications"] .sidebar,
+  body[data-page="settings"] .sidebar,
+  body[data-page="accounts"] .sidebar {
+    width: 64px !important;
+    min-width: 64px !important;
+    max-width: 64px !important;
+  }
+
+  .app > .main,
+  .container#app > .main-content,
+  .container#app > .main {
+    margin-left: 64px !important;
+    width: calc(100% - 64px) !important;
+  }
+
+  .app > .sidebar:hover,
+  .container#app > .sidebar:hover,
+  body[data-page] .sidebar:hover {
+    width: 232px !important;
+    min-width: 232px !important;
+    max-width: 232px !important;
+  }
+}
