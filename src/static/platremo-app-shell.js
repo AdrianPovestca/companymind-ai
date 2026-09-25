@@ -18,7 +18,7 @@
   };
 
   const routeMeta = (href) => {
-    const path = (href || "").split("?")[0].replace(/\\/+$/, "") || "/";
+    const path = (href || "").split("?")[0].replace(/\/+$/, "") || "/";
     const map = {
       "/": ["dashboard", "Overview"],
       "/dashboard": ["dashboard", "Overview"],
