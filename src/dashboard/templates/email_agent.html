@@ -9,6 +9,7 @@
         <link rel="stylesheet" href="{{ url_for('static', filename='pages/email-agent.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='platremo-design-system.css') }}">
 
+<link rel="stylesheet" href="{{ url_for('static', filename='platremo-app-shell.css') }}">
 </head>
 
 <body data-page="email-agent">
@@ -1865,5 +1866,6 @@ document.body.classList.add("email-agent-page");
  window.addEventListener('pageshow',()=>{document.body.classList.remove('page-leaving');document.documentElement.style.scrollBehavior='auto'});
 })();
 </script>
+<script src="{{ url_for('static', filename='platremo-app-shell.js') }}" defer></script>
 </body>
 </html>
