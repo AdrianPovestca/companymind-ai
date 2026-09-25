@@ -1325,37 +1325,25 @@ body{background:#F9FAFB!important;color:#1F2937!important;font-family:-apple-sys
        SIDEBAR
     ================================================================ */
 
-    const app =
-        $("app");
+    const app = $("app");
+    const sidebar = $("sidebar");
+    const sidebarToggle = $("sidebarToggle");
 
-    const collapsed =
-        localStorage.getItem(
-            "platremo-sidebar"
-        ) === "collapsed";
-
-    if (collapsed) {
-        app.classList.add(
-            "collapsed"
-        );
+    function applySidebarState(collapsed) {
+        app.classList.toggle("collapsed", collapsed);
+        sidebar.classList.toggle("collapsed", collapsed);
+        sidebarToggle.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
+        sidebarToggle.title = collapsed ? "Expand sidebar" : "Collapse sidebar";
     }
 
-    $("collapseButton").addEventListener(
-        "click",
-        () => {
-            app.classList.toggle(
-                "collapsed"
-            );
+    const sidebarSaved = localStorage.getItem("sidebarCollapsed") === "true";
+    applySidebarState(sidebarSaved);
 
-            localStorage.setItem(
-                "platremo-sidebar",
-                app.classList.contains(
-                    "collapsed"
-                )
-                    ? "collapsed"
-                    : "expanded"
-            );
-        }
-    );
+    sidebarToggle.addEventListener("click", () => {
+        const next = !app.classList.contains("collapsed");
+        applySidebarState(next);
+        localStorage.setItem("sidebarCollapsed", next ? "true" : "false");
+    });
 
     /* ================================================================
        IDENTITY / WORKSPACE
@@ -2415,5 +2403,5 @@ body{background:#F9FAFB!important;color:#1F2937!important;font-family:-apple-sys
     });
 })();
 </script>
-<script id="platremo-supplied-sidebar-bridge">(function(){const a=document.getElementById('app'),s=document.getElementById('sidebar'),t=document.getElementById('sidebarToggle');if(!a||!s||!t)return;t.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();const c=!a.classList.contains('collapsed');a.classList.toggle('collapsed',c);try{localStorage.setItem('platremo-sidebar-v4',c?'collapsed':'expanded')}catch(_){} });})();</script>
+
 </html>
