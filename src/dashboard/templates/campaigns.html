@@ -288,7 +288,8 @@ body[data-page="campaigns"] .campaign-sidebar-toggle{
 }
 body[data-page="campaigns"] .campaign-sidebar-toggle svg{width:12px!important;height:12px!important;stroke:#1F2937!important;transition:transform .3s ease!important}
 body[data-page="campaigns"] .sidebar.collapsed .campaign-sidebar-toggle svg{transform:rotate(180deg)!important}
-</style></head>
+</style><link rel="stylesheet" href="{{ url_for('static', filename='platremo-app-shell.css') }}">
+</head>
 
 <body data-page="campaigns">
 
@@ -2214,5 +2215,6 @@ You can personalize it with:
         try{localStorage.setItem('platremo-sidebar',collapsed?'collapsed':'expanded');}catch(e){}
     });
 })();
-</script></body>
+</script><script src="{{ url_for('static', filename='platremo-app-shell.js') }}" defer></script>
+</body>
 </html>
