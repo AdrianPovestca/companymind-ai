@@ -1078,3 +1078,7 @@ body.page-dashboard .welcome { margin-top:0 !important; }
     margin-left:16px !important; margin-right:16px !important;
   }
 }
+
+
+/* Desktop shell is intentionally fixed-width and expanded; remove the legacy collapse affordance. */
+.collapse-button { display:none !important; }
