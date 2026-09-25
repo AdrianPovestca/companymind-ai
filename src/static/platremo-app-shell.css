@@ -1405,3 +1405,1172 @@ body.dark[data-page="history"] .history-theme-toggle {
   color: #F7F6F0 !important;
 }
 
+
+
+/* ==========================================================================
+   PLATREMO HUB — FINAL PRODUCT UI SYSTEM
+   Senior UI/UX pass: typography, hierarchy, surfaces, navigation, status,
+   tables, empty states, header chrome, settings, and light/dark tokens.
+   Presentation only. No business logic.
+   ========================================================================== */
+
+:root {
+  --ui-bg: #F9FAFB;
+  --ui-surface: #FFFFFF;
+  --ui-surface-subtle: #F8FAFC;
+  --ui-border: #E4E7EC;
+  --ui-border-strong: #D0D5DD;
+  --ui-text: #101828;
+  --ui-text-secondary: #475467;
+  --ui-text-muted: #667085;
+  --ui-text-faint: #98A2B3;
+  --ui-accent: #EEF2F6;
+  --ui-accent-strong: #E2E8F0;
+  --ui-primary: #20212B;
+  --ui-blue: #2D4354;
+  --ui-peach: #FED7A5;
+  --ui-danger-bg: rgba(239,68,68,.08);
+  --ui-danger: #DC2626;
+  --ui-success-bg: rgba(16,185,129,.08);
+  --ui-success: #059669;
+  --ui-warning-bg: rgba(245,158,11,.10);
+  --ui-warning: #D97706;
+  --ui-radius: 12px;
+  --ui-radius-sm: 8px;
+  --ui-shadow: 0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.05);
+  --ui-shadow-hover: 0 4px 12px rgba(16,24,40,.07);
+  --ui-grid: 8px;
+}
+
+html.dark,
+body.dark {
+  --ui-bg: #09090B;
+  --ui-surface: #18181B;
+  --ui-surface-subtle: #1F1F23;
+  --ui-border: #27272A;
+  --ui-border-strong: #3F3F46;
+  --ui-text: #FAFAFA;
+  --ui-text-secondary: #D4D4D8;
+  --ui-text-muted: #A1A1AA;
+  --ui-text-faint: #71717A;
+  --ui-accent: #27272A;
+  --ui-accent-strong: #3F3F46;
+  --ui-primary: #F4F4F5;
+  --ui-blue: #9FB6C6;
+  --ui-peach: #FED7A5;
+  --ui-shadow: 0 1px 2px rgba(0,0,0,.28), 0 8px 24px rgba(0,0,0,.16);
+  --ui-shadow-hover: 0 8px 24px rgba(0,0,0,.24);
+}
+
+html,
+body {
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+
+body,
+.app,
+.container#app,
+.main,
+.main-content {
+  background: var(--ui-bg) !important;
+  color: var(--ui-text) !important;
+}
+
+body {
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+}
+
+/* ---------- Main shell ---------- */
+
+.app > .sidebar,
+.container#app > .sidebar {
+  width: var(--pr-rail-width) !important;
+  min-width: var(--pr-rail-width) !important;
+  height: 100vh !important;
+  min-height: 100vh !important;
+  max-height: 100vh !important;
+  padding: 16px 10px !important;
+  background: var(--ui-surface) !important;
+  border-right: 1px solid var(--ui-border) !important;
+  box-shadow: none !important;
+  overflow-x: hidden !important;
+}
+
+.app > .sidebar:hover,
+.container#app > .sidebar:hover,
+.app > .sidebar:focus-within,
+.container#app > .sidebar:focus-within {
+  width: var(--pr-expanded-width) !important;
+  min-width: var(--pr-expanded-width) !important;
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+}
+
+.app > .sidebar .brand,
+.container#app > .sidebar .brand {
+  min-height: 40px !important;
+  margin: 0 0 20px !important;
+  padding: 0 4px 16px !important;
+  border-bottom: 1px solid var(--ui-border) !important;
+  gap: 10px !important;
+  color: var(--ui-text) !important;
+}
+
+.app > .sidebar .brand-mark,
+.container#app > .sidebar .logo,
+.app > .sidebar .logo {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  border-radius: 9px !important;
+  background: var(--ui-primary) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+
+html.dark .app > .sidebar .brand-mark,
+html.dark .container#app > .sidebar .logo,
+body.dark .app > .sidebar .brand-mark,
+body.dark .container#app > .sidebar .logo {
+  background: #F4F4F5 !important;
+  color: #18181B !important;
+}
+
+.app > .sidebar .brand-name,
+.container#app > .sidebar .brand-name {
+  font-size: 14px !important;
+  font-weight: 650 !important;
+  letter-spacing: -.01em !important;
+  color: var(--ui-text) !important;
+}
+
+.app > .sidebar .brand-sub,
+.app > .sidebar .brand-subtitle,
+.container#app > .sidebar .brand-sub,
+.container#app > .sidebar .brand-subtitle {
+  color: var(--ui-text-faint) !important;
+  font-size: 10px !important;
+  letter-spacing: .08em !important;
+  text-transform: uppercase !important;
+}
+
+.app > .sidebar .nav-label,
+.container#app > .sidebar .sidebar-label,
+.container#app > .sidebar .nav-section-title {
+  margin: 16px 8px 6px !important;
+  padding: 0 !important;
+  color: var(--ui-text-faint) !important;
+  font-size: 10px !important;
+  font-weight: 650 !important;
+  letter-spacing: .08em !important;
+  text-transform: uppercase !important;
+}
+
+.app > .sidebar .nav,
+.app > .sidebar .nav-section,
+.container#app > .sidebar .nav,
+.container#app > .sidebar .nav-section {
+  gap: 2px !important;
+  margin-bottom: 8px !important;
+}
+
+.app > .sidebar .nav-item,
+.app > .sidebar .nav-link,
+.container#app > .sidebar .nav-item,
+.container#app > .sidebar .nav-link {
+  position: relative !important;
+  min-height: 40px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 9px 10px !important;
+  border-radius: 9px !important;
+  gap: 11px !important;
+  background: transparent !important;
+  color: var(--ui-text-muted) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  transition: background-color .2s ease, color .2s ease, box-shadow .2s ease !important;
+}
+
+.app > .sidebar .nav-item:hover,
+.app > .sidebar .nav-link:hover,
+.container#app > .sidebar .nav-item:hover,
+.container#app > .sidebar .nav-link:hover {
+  background: color-mix(in srgb, var(--ui-accent) 70%, transparent) !important;
+  color: var(--ui-text) !important;
+}
+
+.app > .sidebar .nav-item.active,
+.app > .sidebar .nav-link.active,
+.container#app > .sidebar .nav-item.active,
+.container#app > .sidebar .nav-link.active {
+  background: var(--ui-accent) !important;
+  color: var(--ui-text) !important;
+  font-weight: 650 !important;
+  box-shadow: inset 2px 0 0 var(--ui-blue) !important;
+}
+
+.app > .sidebar .nav-icon,
+.container#app > .sidebar .nav-icon {
+  width: 20px !important;
+  min-width: 20px !important;
+  height: 20px !important;
+  color: currentColor !important;
+  display: grid !important;
+  place-items: center !important;
+  font-size: 16px !important;
+}
+
+.app > .sidebar .nav-icon svg,
+.container#app > .sidebar .nav-icon svg {
+  width: 18px !important;
+  height: 18px !important;
+  display: block !important;
+}
+
+.app > .sidebar .nav-badge,
+.container#app > .sidebar .nav-badge {
+  margin-left: auto !important;
+  min-width: 20px !important;
+  padding: 2px 6px !important;
+  border: 1px solid var(--ui-border) !important;
+  border-radius: 999px !important;
+  background: var(--ui-surface-subtle) !important;
+  color: var(--ui-text-muted) !important;
+  font-size: 10px !important;
+  font-weight: 650 !important;
+  text-align: center !important;
+}
+
+/* Rail state: icon only. Labels reappear on hover. */
+.app > .sidebar .nav-text,
+.container#app > .sidebar .nav-text {
+  opacity: 0 !important;
+  max-width: 0 !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  transition: opacity .2s ease, max-width .2s ease !important;
+}
+
+.app > .sidebar:hover .nav-text,
+.container#app > .sidebar:hover .nav-text,
+.app > .sidebar:focus-within .nav-text,
+.container#app > .sidebar:focus-within .nav-text {
+  opacity: 1 !important;
+  max-width: 180px !important;
+}
+
+.app > .sidebar:not(:hover) .nav-item,
+.container#app > .sidebar:not(:hover) .nav-item,
+.app > .sidebar:not(:hover) .nav-link,
+.container#app > .sidebar:not(:hover) .nav-link {
+  justify-content: center !important;
+}
+
+.app > .sidebar:not(:hover) .nav-label,
+.app > .sidebar:not(:hover) .sidebar-label,
+.container#app > .sidebar:not(:hover) .nav-label,
+.container#app > .sidebar:not(:hover) .sidebar-label {
+  opacity: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+
+.app > .sidebar .profile,
+.container#app > .sidebar .profile {
+  min-height: 48px !important;
+  margin-top: auto !important;
+  padding: 10px 4px 0 !important;
+  border-top: 1px solid var(--ui-border) !important;
+  gap: 9px !important;
+}
+
+.app > .sidebar .avatar,
+.container#app > .sidebar .avatar,
+.app > .sidebar .user-avatar {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  border: 1px solid var(--ui-border) !important;
+  border-radius: 50% !important;
+  background: var(--ui-accent) !important;
+  color: var(--ui-text) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+}
+
+.app > .sidebar .profile-name,
+.app > .sidebar .user-info p,
+.container#app > .sidebar .profile-name {
+  color: var(--ui-text) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+
+.app > .sidebar .profile-role,
+.app > .sidebar .profile-plan,
+.app > .sidebar .user-info span,
+.container#app > .sidebar .profile-role {
+  color: var(--ui-text-muted) !important;
+  font-size: 11px !important;
+}
+
+.app > .sidebar:not(:hover) .profile > div:not(.avatar),
+.container#app > .sidebar:not(:hover) .profile > div:not(.avatar),
+.app > .sidebar:not(:hover) .user-info {
+  opacity: 0 !important;
+  width: 0 !important;
+  max-width: 0 !important;
+  overflow: hidden !important;
+}
+
+/* Kill every legacy collapse control visually; JS also removes it. */
+.sidebar-toggle,
+.collapse-button,
+.campaign-sidebar-toggle {
+  display: none !important;
+}
+
+/* ---------- Main content geometry ---------- */
+
+.app > .main,
+.app > .main-content,
+.container#app > .main,
+.container#app > .main-content {
+  margin-left: var(--pr-rail-width) !important;
+  min-width: 0 !important;
+  background: var(--ui-bg) !important;
+  color: var(--ui-text) !important;
+  transition: margin-left .2s ease, width .2s ease !important;
+}
+
+.app > .main > .topbar,
+.app > .main-content > .topbar,
+.container#app > .main-content > .header,
+.container#app > .main > .topbar {
+  height: 64px !important;
+  min-height: 64px !important;
+  margin: 0 !important;
+  padding: 0 32px !important;
+  border-bottom: 1px solid var(--ui-border) !important;
+  background: color-mix(in srgb, var(--ui-bg) 88%, transparent) !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+.app > .main > .content,
+.app > .main > .page-content,
+.app > .main > .page,
+.container#app > .main-content {
+  max-width: 1200px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding: 32px !important;
+}
+
+.container#app > .main-content > .header {
+  max-width: none !important;
+  margin-left: -32px !important;
+  margin-right: -32px !important;
+  padding-left: 32px !important;
+  padding-right: 32px !important;
+}
+
+/* When the rail scrolls away, content legitimately occupies the viewport. */
+.app:has(> .sidebar.is-scroll-hidden) > .main,
+.app:has(> .sidebar.is-scroll-hidden) > .main-content,
+.container#app:has(> .sidebar.is-scroll-hidden) > .main,
+.container#app:has(> .sidebar.is-scroll-hidden) > .main-content {
+  margin-left: 0 !important;
+  width: 100% !important;
+}
+
+/* ---------- Header controls ---------- */
+
+.search,
+.search-bar {
+  height: 40px !important;
+  min-height: 40px !important;
+  width: min(360px, 36vw) !important;
+  border: 1px solid var(--ui-border) !important;
+  border-radius: 8px !important;
+  background: var(--ui-surface) !important;
+  color: var(--ui-text-muted) !important;
+  box-shadow: var(--ui-shadow) !important;
+}
+
+.search input,
+.search-bar input {
+  color: var(--ui-text) !important;
+  font-size: 13px !important;
+}
+
+.search input::placeholder,
+.search-bar::placeholder,
+.search-bar input::placeholder {
+  color: var(--ui-text-faint) !important;
+}
+
+.icon-btn,
+.icon-button,
+.theme-toggle,
+.history-theme-toggle,
+.history-icon-btn {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  border: 1px solid var(--ui-border) !important;
+  border-radius: 8px !important;
+  background: var(--ui-surface) !important;
+  color: var(--ui-text-muted) !important;
+  box-shadow: var(--ui-shadow) !important;
+  transition: all .2s ease !important;
+}
+
+.icon-btn:hover,
+.icon-button:hover,
+.theme-toggle:hover,
+.history-theme-toggle:hover,
+.history-icon-btn:hover {
+  background: var(--ui-accent) !important;
+  border-color: var(--ui-border-strong) !important;
+  color: var(--ui-text) !important;
+}
+
+/* ---------- Typography ---------- */
+
+.page-head,
+.page-header,
+.container#app .header-left {
+  max-width: none !important;
+  margin: 0 0 24px !important;
+}
+
+.page-head h1,
+.page-header h1,
+.container#app .header-left h1,
+.app .page > h1 {
+  margin: 0 !important;
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-size: 24px !important;
+  line-height: 32px !important;
+  font-weight: 700 !important;
+  letter-spacing: -.025em !important;
+  color: var(--ui-text) !important;
+}
+
+.page-head .subtitle,
+.page-header .subtitle,
+.container#app .header-left p,
+.app .page > .subtitle {
+  max-width: 760px !important;
+  margin-top: 4px !important;
+  font-size: 14px !important;
+  line-height: 20px !important;
+  font-weight: 400 !important;
+  color: var(--ui-text-muted) !important;
+}
+
+.eyebrow {
+  margin-bottom: 4px !important;
+  font-size: 11px !important;
+  line-height: 16px !important;
+  font-weight: 600 !important;
+  letter-spacing: .04em !important;
+  text-transform: uppercase !important;
+  color: var(--ui-text-muted) !important;
+}
+
+.section-title,
+.card-title,
+.panel-title,
+.overview-title {
+  font-family: inherit !important;
+  font-size: 14px !important;
+  line-height: 20px !important;
+  font-weight: 600 !important;
+  color: var(--ui-text) !important;
+}
+
+.section-desc,
+.section-meta,
+.card-subtitle,
+.panel-subtitle,
+.overview-description {
+  color: var(--ui-text-muted) !important;
+  font-size: 13px !important;
+  line-height: 20px !important;
+}
+
+.stat-value,
+.overview-value {
+  font-family: inherit !important;
+  font-size: 28px !important;
+  line-height: 36px !important;
+  font-weight: 650 !important;
+  letter-spacing: -.025em !important;
+  color: var(--ui-text) !important;
+}
+
+/* Kill serif/display typography left by legacy page styles. */
+.page h1,
+.page h2,
+.page h3,
+.page-header h1,
+.page-head h1,
+.detail-subject,
+.history-page-title,
+.history-header h1,
+.campaigns-title,
+.settings-title {
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+
+/* ---------- Cards / surfaces ---------- */
+
+.card,
+.stat-card,
+.agent-card,
+.activity-list,
+.urgent-card,
+.miri-card,
+.workflow-card,
+.info-box,
+.notifications-card,
+.activity-card,
+.overview-card,
+.surface,
+.table-shell,
+.data-table-wrap,
+.filter-bar,
+.panel,
+.ai-analysis {
+  border: 1px solid color-mix(in srgb, var(--ui-border) 78%, transparent) !important;
+  border-radius: var(--ui-radius) !important;
+  background: var(--ui-surface) !important;
+  box-shadow: var(--ui-shadow) !important;
+  color: var(--ui-text) !important;
+}
+
+.card:hover,
+.stat-card:hover,
+.overview-card:hover {
+  border-color: var(--ui-border-strong) !important;
+  box-shadow: var(--ui-shadow-hover) !important;
+  transform: none !important;
+}
+
+.card,
+.notifications-card,
+.activity-card,
+.overview-card,
+.surface,
+.panel {
+  padding: 24px !important;
+}
+
+.stat-card {
+  padding: 16px !important;
+  min-height: 132px !important;
+}
+
+.stats-grid,
+.overview {
+  gap: 16px !important;
+}
+
+.stat-card-header {
+  margin-bottom: 8px !important;
+}
+
+.stat-label,
+.overview-title {
+  font-size: 13px !important;
+  line-height: 18px !important;
+  color: var(--ui-text-muted) !important;
+  font-weight: 500 !important;
+}
+
+.stat-icon {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 8px !important;
+  background: var(--ui-accent) !important;
+  color: var(--ui-text-secondary) !important;
+}
+
+/* Keep one deliberate premium product surface instead of multiple gradients. */
+.agent-card {
+  border-color: transparent !important;
+  background: #20212B !important;
+  color: #F9FAFB !important;
+  box-shadow: 0 12px 28px rgba(32,33,43,.12) !important;
+}
+
+.agent-card::before {
+  display: none !important;
+}
+
+html.dark .agent-card,
+body.dark .agent-card {
+  background: #18181B !important;
+  border-color: #3F3F46 !important;
+  box-shadow: none !important;
+}
+
+.agent-title,
+.agent-description,
+.agent-stat-value {
+  color: inherit !important;
+}
+
+.agent-description {
+  font-size: 13px !important;
+  line-height: 20px !important;
+}
+
+.agent-stat-value {
+  font-size: 20px !important;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn,
+.button,
+button.btn {
+  min-height: 36px !important;
+  padding: 8px 14px !important;
+  border-radius: 8px !important;
+  font-family: inherit !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  transition: all .2s ease !important;
+}
+
+.btn.primary,
+.btn-primary,
+.button-primary {
+  border: 1px solid var(--ui-primary) !important;
+  background: var(--ui-primary) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+
+.btn.primary:hover,
+.btn-primary:hover,
+.button-primary:hover {
+  background: var(--ui-blue) !important;
+  border-color: var(--ui-blue) !important;
+  transform: translateY(-1px) !important;
+}
+
+.btn:not(.primary):not(.danger),
+.btn-secondary,
+.button-secondary {
+  border: 1px solid var(--ui-border-strong) !important;
+  background: var(--ui-surface) !important;
+  color: var(--ui-text) !important;
+}
+
+.btn:not(.primary):not(.danger):hover,
+.btn-secondary:hover,
+.button-secondary:hover {
+  background: var(--ui-accent) !important;
+  border-color: var(--ui-border-strong) !important;
+}
+
+.btn.danger {
+  border: 1px solid rgba(220,38,38,.20) !important;
+  background: var(--ui-danger-bg) !important;
+  color: var(--ui-danger) !important;
+}
+
+/* ---------- Status / badges ---------- */
+
+.badge,
+.status,
+.status-badge,
+.chip,
+[class*="status-"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  width: fit-content !important;
+  min-height: 22px !important;
+  padding: 2px 10px !important;
+  border: 1px solid var(--ui-border) !important;
+  border-radius: 999px !important;
+  background: var(--ui-surface-subtle) !important;
+  color: var(--ui-text-secondary) !important;
+  font-size: 11px !important;
+  line-height: 16px !important;
+  font-weight: 600 !important;
+}
+
+.badge.urgent,
+.badge.needs-attention,
+.status.urgent,
+.status.needs-attention,
+.status-badge.urgent,
+.status-badge.needs-attention,
+.chip.high {
+  background: var(--ui-danger-bg) !important;
+  border-color: rgba(220,38,38,.18) !important;
+  color: var(--ui-danger) !important;
+}
+
+.badge.ready,
+.badge.success,
+.status.ready,
+.status.success,
+.status-badge.ready,
+.status-badge.success {
+  background: var(--ui-success-bg) !important;
+  border-color: rgba(5,150,105,.18) !important;
+  color: var(--ui-success) !important;
+}
+
+.badge.pending,
+.status.pending,
+.status-badge.pending {
+  background: var(--ui-warning-bg) !important;
+  border-color: rgba(217,119,6,.18) !important;
+  color: var(--ui-warning) !important;
+}
+
+/* ---------- Tables ---------- */
+
+.table-shell,
+.data-table-wrap {
+  overflow: hidden !important;
+  padding: 0 !important;
+}
+
+table {
+  width: 100% !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+}
+
+thead th {
+  padding: 12px 16px !important;
+  background: var(--ui-surface-subtle) !important;
+  border-bottom: 1px solid var(--ui-border) !important;
+  color: var(--ui-text-muted) !important;
+  font-size: 11px !important;
+  line-height: 16px !important;
+  font-weight: 600 !important;
+  text-align: left !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+tbody td {
+  padding: 14px 16px !important;
+  border-bottom: 1px solid var(--ui-border) !important;
+  color: var(--ui-text-secondary) !important;
+  font-size: 13px !important;
+  line-height: 20px !important;
+  vertical-align: middle !important;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0 !important;
+}
+
+tbody tr:hover td {
+  background: color-mix(in srgb, var(--ui-accent) 45%, transparent) !important;
+}
+
+/* Action columns should visually settle to the right. */
+table th:last-child,
+table td:last-child {
+  text-align: right !important;
+}
+
+/* ---------- Inputs / filters ---------- */
+
+input,
+select,
+textarea,
+.input,
+.select,
+.search,
+.search-bar {
+  font-family: inherit !important;
+}
+
+input,
+select,
+textarea,
+.input,
+.select {
+  min-height: 38px !important;
+  border: 1px solid var(--ui-border-strong) !important;
+  border-radius: 8px !important;
+  background: var(--ui-surface) !important;
+  color: var(--ui-text) !important;
+  font-size: 13px !important;
+  box-shadow: none !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+.input:focus,
+.select:focus {
+  outline: none !important;
+  border-color: var(--ui-blue) !important;
+  box-shadow: 0 0 0 3px rgba(45,67,84,.10) !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--ui-text-faint) !important;
+}
+
+.filter-bar {
+  padding: 16px !important;
+  box-shadow: none !important;
+}
+
+/* ---------- Empty states ---------- */
+
+.empty-state,
+.empty-list,
+.detail-empty,
+.loading,
+.empty {
+  color: var(--ui-text-muted) !important;
+}
+
+.empty-state,
+.empty-list {
+  min-height: 220px !important;
+  padding: 32px 24px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+.empty-icon,
+.empty-list-icon {
+  width: 48px !important;
+  height: 48px !important;
+  margin: 0 0 12px !important;
+  border: 1px solid var(--ui-border) !important;
+  border-radius: 12px !important;
+  background: var(--ui-accent) !important;
+  color: var(--ui-text-muted) !important;
+  display: grid !important;
+  place-items: center !important;
+  font-size: 20px !important;
+}
+
+.empty-state h3,
+.empty-list h3,
+.empty-title {
+  margin: 0 0 4px !important;
+  color: var(--ui-text) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+}
+
+.empty-state p,
+.empty-list p,
+.empty-subtitle {
+  max-width: 420px !important;
+  margin: 0 0 16px !important;
+  color: var(--ui-text-muted) !important;
+  font-size: 13px !important;
+}
+
+/* ---------- Settings: one unified secondary tab bar, not a second sidebar ---------- */
+
+.settings-layout {
+  display: block !important;
+  max-width: 1120px !important;
+}
+
+.settings-nav {
+  position: sticky !important;
+  top: 80px !important;
+  z-index: 10 !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 4px !important;
+  margin: 0 0 24px !important;
+  padding: 6px !important;
+  border: 1px solid var(--ui-border) !important;
+  border-radius: 10px !important;
+  background: color-mix(in srgb, var(--ui-surface) 94%, transparent) !important;
+  box-shadow: var(--ui-shadow) !important;
+}
+
+.settings-group {
+  display: contents !important;
+}
+
+.settings-group-title {
+  display: none !important;
+}
+
+.settings-tab {
+  min-height: 34px !important;
+  padding: 7px 11px !important;
+  border: 0 !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  color: var(--ui-text-muted) !important;
+  font-size: 12px !important;
+  font-weight: 550 !important;
+  white-space: nowrap !important;
+  transition: all .2s ease !important;
+}
+
+.settings-tab:hover {
+  background: var(--ui-accent) !important;
+  color: var(--ui-text) !important;
+}
+
+.settings-tab.active {
+  background: var(--ui-primary) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+
+.settings-tab.active::before {
+  display: none !important;
+}
+
+.settings-content {
+  min-width: 0 !important;
+}
+
+.settings-content .section {
+  animation: none !important;
+}
+
+.settings-content .surface {
+  overflow: hidden !important;
+}
+
+.settings-content .row {
+  min-height: 64px !important;
+  padding: 16px 0 !important;
+  border-color: var(--ui-border) !important;
+}
+
+.settings-content .row:first-child {
+  padding-top: 0 !important;
+}
+
+.settings-content .row:last-child {
+  padding-bottom: 0 !important;
+  border-bottom: 0 !important;
+}
+
+.settings-content .row-title {
+  color: var(--ui-text) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+
+.settings-content .row-desc,
+.settings-content .account-email {
+  color: var(--ui-text-muted) !important;
+  font-size: 12px !important;
+}
+
+.settings-content .surface-head {
+  padding-bottom: 16px !important;
+  border-bottom: 1px solid var(--ui-border) !important;
+}
+
+.settings-content .surface-head strong {
+  color: var(--ui-text) !important;
+  font-size: 14px !important;
+}
+
+.settings-content .savebar {
+  padding-top: 16px !important;
+}
+
+/* ---------- Review / detail surfaces ---------- */
+
+.review-layout > .panel,
+.review-layout > .detail,
+.ai-analysis,
+.message-text {
+  border-color: var(--ui-border) !important;
+  background: var(--ui-surface) !important;
+  color: var(--ui-text) !important;
+  box-shadow: var(--ui-shadow) !important;
+}
+
+.panel-header {
+  padding: 16px !important;
+  background: var(--ui-surface-subtle) !important;
+  border-color: var(--ui-border) !important;
+}
+
+.review-item {
+  background: var(--ui-surface) !important;
+  border-color: var(--ui-border) !important;
+}
+
+.review-item:hover,
+.review-item.active {
+  background: var(--ui-accent) !important;
+}
+
+.sender,
+.detail-subject,
+.analysis-value,
+.message-text {
+  color: var(--ui-text) !important;
+}
+
+.subject,
+.preview,
+.sender-meta,
+.analysis-key {
+  color: var(--ui-text-muted) !important;
+}
+
+/* ---------- Responsive 8px grid ---------- */
+
+@media (max-width: 900px) {
+  .app > .main > .content,
+  .app > .main > .page-content,
+  .app > .main > .page,
+  .container#app > .main-content {
+    padding: 24px !important;
+  }
+
+  .settings-nav {
+    top: 64px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .app > .main > .content,
+  .app > .main > .page-content,
+  .app > .main > .page,
+  .container#app > .main-content {
+    padding: 24px 16px !important;
+  }
+
+  .app > .main > .topbar,
+  .app > .main-content > .topbar,
+  .container#app > .main-content > .header {
+    padding: 0 16px !important;
+  }
+
+  .search,
+  .search-bar {
+    width: min(260px, 58vw) !important;
+  }
+
+  .settings-nav {
+    position: static !important;
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+  }
+}
+
+/* ---------- Dark mode component contract ---------- */
+
+html.dark .card,
+html.dark .stat-card,
+html.dark .surface,
+html.dark .panel,
+html.dark .overview-card,
+html.dark .notifications-card,
+html.dark .activity-card,
+html.dark .table-shell,
+html.dark .data-table-wrap,
+html.dark .filter-bar,
+html.dark .ai-analysis,
+html.dark .message-text,
+body.dark .card,
+body.dark .stat-card,
+body.dark .surface,
+body.dark .panel,
+body.dark .overview-card,
+body.dark .notifications-card,
+body.dark .activity-card,
+body.dark .table-shell,
+body.dark .data-table-wrap,
+body.dark .filter-bar,
+body.dark .ai-analysis,
+body.dark .message-text {
+  background: #18181B !important;
+  border-color: #27272A !important;
+  color: #FAFAFA !important;
+}
+
+html.dark thead th,
+body.dark thead th {
+  background: #1F1F23 !important;
+  color: #A1A1AA !important;
+  border-color: #27272A !important;
+}
+
+html.dark tbody td,
+body.dark tbody td {
+  color: #D4D4D8 !important;
+  border-color: #27272A !important;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea,
+html.dark .input,
+html.dark .select,
+body.dark input,
+body.dark select,
+body.dark textarea,
+body.dark .input,
+body.dark .select {
+  background: #18181B !important;
+  color: #FAFAFA !important;
+  border-color: #3F3F46 !important;
+}
+
+html.dark .settings-nav,
+body.dark .settings-nav {
+  background: #18181B !important;
+  border-color: #27272A !important;
+}
+
+html.dark .settings-tab,
+body.dark .settings-tab {
+  color: #A1A1AA !important;
+}
+
+html.dark .settings-tab:hover,
+body.dark .settings-tab:hover {
+  background: #27272A !important;
+  color: #FAFAFA !important;
+}
+
+html.dark .settings-tab.active,
+body.dark .settings-tab.active {
+  background: #F4F4F5 !important;
+  color: #18181B !important;
+}
+
+html.dark .empty-icon,
+html.dark .empty-list-icon,
+body.dark .empty-icon,
+body.dark .empty-list-icon {
+  background: #27272A !important;
+  border-color: #3F3F46 !important;
+  color: #A1A1AA !important;
+}
