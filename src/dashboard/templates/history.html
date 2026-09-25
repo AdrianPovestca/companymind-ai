@@ -8,6 +8,7 @@
         <link rel="stylesheet" href="{{ url_for('static', filename='pages/history.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='platremo-design-system.css') }}">
 
+<link rel="stylesheet" href="{{ url_for('static', filename='platremo-app-shell.css') }}">
 </head>
 
 <body data-page="history">
@@ -938,5 +939,6 @@ body[data-page="history"] .sidebar.collapsed + .main{margin-left:80px!important;
  window.addEventListener('pageshow',()=>{document.body.classList.remove('page-leaving');document.documentElement.style.scrollBehavior='auto'});
 })();
 </script>
+<script src="{{ url_for('static', filename='platremo-app-shell.js') }}" defer></script>
 </body>
 </html>
