@@ -930,6 +930,7 @@ body{background:#F9FAFB!important;color:#1F2937!important;font-family:-apple-sys
 @media(max-width:1100px){.stats-grid{grid-template-columns:repeat(2,1fr)!important}.email-agent-section,.bottom-section{grid-template-columns:1fr!important}}
 @media(max-width:700px){.sidebar{width:80px!important;padding:16px!important}.sidebar-logo-text,.nav-section-title,.nav-item span:not(.nav-badge),.user-info,.sidebar-footer{display:none!important}.main-content{margin-left:80px!important;padding:20px!important}.header{align-items:flex-start;flex-direction:column}.header-right,.search-bar{width:100%!important}.stats-grid{grid-template-columns:1fr!important}}
 </style>
+<link rel="stylesheet" href="{{ url_for('static', filename='platremo-app-shell.css') }}">
 </head><body>
     <div class="container" id="app">
         <!-- SIDEBAR -->
@@ -1275,6 +1276,7 @@ body{background:#F9FAFB!important;color:#1F2937!important;font-family:-apple-sys
         }
     </script>
 <div class="toast" id="toast"></div>
+<script src="{{ url_for('static', filename='platremo-app-shell.js') }}" defer></script>
 </body>
 <script>
     const $ = (id) =>
