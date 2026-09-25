@@ -1,12 +1,4 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PlatRemo · Dashboard</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='pages/dashboard.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='platremo-design-system.css') }}">
-<style id="platremo-supplied-dashboard-design">
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>PlatRemo · Dashboard</title><link rel="stylesheet" href="{{ url_for('static', filename='pages/dashboard.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='platremo-design-system.css') }}"><style id="platremo-supplied-dashboard-design">
         * {
             margin: 0;
             padding: 0;
@@ -849,12 +841,9 @@
             width: 100%;
             height: 100%;
         }
-    </style>
-<style id="platremo-dashboard-compat">
-.main-content{min-width:0}.activity-list{min-height:120px}.activity-list .activity-item{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--border-light);align-items:flex-start}.activity-avatar{width:36px;height:36px;border-radius:50%;background:rgba(45,67,84,.10);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--dark-blue);font-weight:600}.activity-main{flex:1;min-width:0}.activity-sender{font-size:13px;font-weight:600}.activity-subject{font-size:13px;color:var(--text-secondary);margin-top:4px}.tag{font-size:11px;padding:3px 7px;border-radius:4px;background:#eef0ed;margin-left:6px}.tag.high{background:#fee2e2;color:#b91c1c}.tag.promotion{background:#fff1dc;color:#9e6752}.urgent-item{padding:12px 0;border-bottom:1px solid var(--border-light)}.urgent-top{display:flex;justify-content:space-between;gap:10px}.priority{font-size:11px;color:#b45309}.urgent-subject{font-size:13px;margin:5px 0;color:var(--text-secondary)}.urgent-action{font-size:12px;color:var(--dark-blue);text-decoration:none}#urgentList{display:block}.status-message{margin-top:16px;padding:12px 14px;border-radius:8px;background:rgba(255,255,255,.12);font-size:13px}.status-message.error{color:#ffd6d6}.agent-card .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}.account-menu{display:none;position:absolute;left:24px;bottom:82px;width:260px;padding:14px;background:#fff;border:1px solid #E5E7EB;border-radius:12px;box-shadow:0 12px 35px rgba(0,0,0,.12);z-index:500}.account-menu.open{display:block}.account-menu-label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#73766A;margin:8px 0}.account-menu-current{display:flex;gap:10px;align-items:center;padding:8px 0}.account-menu-current span{display:block;font-size:11px;color:#6B7280}.account-menu-dot{width:8px;height:8px;border-radius:50%;background:#10B981;flex:0 0 auto}.account-menu-link{width:100%;text-align:left;border:0;background:transparent;padding:9px;border-radius:7px;cursor:pointer;color:#1F2937}.account-menu-link:hover{background:#F9FAFB}.profile{position:relative}
-@media(max-width:1100px){.header{align-items:flex-start;flex-direction:column;gap:16px}.header-right{width:100%}.search-bar{width:100%}.stats-grid{grid-template-columns:repeat(2,1fr)}.email-agent-section,.bottom-section{grid-template-columns:1fr}}@media(max-width:700px){.main-content{margin-left:0!important;padding:20px}.stats-grid{grid-template-columns:1fr}.header-right{flex-wrap:wrap}}
-</style>
-</head><body>
+    </style><style id="platremo-dashboard-compat">
+.main-content{min-width:0}.activity-list{min-height:120px}.activity-list .activity-item{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--border-light);align-items:flex-start}.activity-avatar{width:36px;height:36px;border-radius:50%;background:rgba(45,67,84,.10);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--dark-blue);font-weight:600}.activity-main{flex:1;min-width:0}.activity-sender{font-size:13px;font-weight:600}.activity-subject{font-size:13px;color:var(--text-secondary);margin-top:4px}.tag{font-size:11px;padding:3px 7px;border-radius:4px;background:#eef0ed;margin-left:6px}.tag.high{background:#fee2e2;color:#b91c1c}.tag.promotion{background:#fff1dc;color:#9e6752}.urgent-item{padding:12px 0;border-bottom:1px solid var(--border-light)}.urgent-top{display:flex;justify-content:space-between;gap:10px}.priority{font-size:11px;color:#b45309}.urgent-subject{font-size:13px;margin:5px 0;color:var(--text-secondary)}.urgent-action{font-size:12px;color:var(--dark-blue);text-decoration:none}#urgentList{display:block}.status-message{margin-top:16px;padding:12px 14px;border-radius:8px;background:rgba(255,255,255,.12);font-size:13px}.status-message.error{color:#ffd6d6}.agent-card .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}.account-menu{display:none;position:absolute;left:24px;bottom:82px;width:260px;padding:14px;background:#fff;border:1px solid #E5E7EB;border-radius:12px;box-shadow:0 12px 35px rgba(0,0,0,.12);z-index:500}.account-menu.open{display:block}.account-menu-label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#73766A;margin:8px 0}.account-menu-current{display:flex;gap:10px;align-items:center;padding:8px 0}.account-menu-current span{display:block;font-size:11px;color:#6B7280}.account-menu-dot{width:8px;height:8px;border-radius:50%;background:#10B981;flex:0 0 auto}.account-menu-link{width:100%;text-align:left;border:0;background:transparent;padding:9px;border-radius:7px;cursor:pointer;color:#1F2937}.account-menu-link:hover{background:#F9FAFB}.profile{position:relative}@media(max-width:1100px){.header{align-items:flex-start;flex-direction:column;gap:16px}.header-right{width:100%}.search-bar{width:100%}.stats-grid{grid-template-columns:repeat(2,1fr)}.email-agent-section,.bottom-section{grid-template-columns:1fr}}@media(max-width:700px){.main-content{margin-left:0!important;padding:20px}.stats-grid{grid-template-columns:1fr}.header-right{flex-wrap:wrap}}
+</style></head><body>
     <div class="container" id="app">
         <!-- SIDEBAR -->
         <aside class="sidebar" id="sidebar">
@@ -956,23 +945,7 @@
                 </div>
             </nav>
 
-            <div class="sidebar-footer">
-                <div class="user-profile profile" id="profileSwitcher" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false">
-                    <div class="user-avatar avatar" id="profileAvatar">AP</div><div class="account-menu" id="accountMenu" role="menu">
-<div class="account-menu-label">Signed in as</div>
-<div class="account-menu-current"><div class="account-menu-dot"></div><div><strong id="menuUserName">Workspace Owner</strong><span id="menuUserEmail">Loading…</span></div></div>
-<div class="account-menu-label">Workspace</div>
-<div id="workspaceList"></div>
-<button class="account-menu-link" type="button" id="settingsLink">Workspace settings</button>
-<button class="account-menu-link" type="button" id="logoutButton">Sign out</button>
-</div>
-                    <div class="user-info">
-                        <p id="profileName">Workspace Owner</p>
-                        <span id="profileWorkspace">My Workspace</span>
-                    </div>
-                </div>
-            </div>
-        </aside>
+            <div class="sidebar-footer"><div class="user-profile profile" id="profileSwitcher" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false"><div class="user-avatar avatar" id="profileAvatar">AP</div><div class="user-info"><p id="profileName">Workspace Owner</p><span id="profileWorkspace">My Workspace</span></div></div><div class="account-menu" id="accountMenu" role="menu"><div class="account-menu-label">Signed in as</div><div class="account-menu-current"><div class="account-menu-dot"></div><div><strong id="menuUserName">Workspace Owner</strong><span id="menuUserEmail">Loading…</span></div></div><div class="account-menu-label">Workspace</div><div id="workspaceList"></div><button class="account-menu-link" type="button" id="settingsLink">Workspace settings</button><button class="account-menu-link" type="button" id="logoutButton">Sign out</button></div></div></aside>
 
         <!-- MAIN CONTENT -->
         <main class="main-content">
@@ -985,7 +958,7 @@
                 <div class="header-right">
                     <input id="searchInput" type="search" class="search-bar" placeholder="Search emails, senders, subjects..." autocomplete="off">
                     <div class="header-icons">
-                        <button class="icon-btn" type="button" onclick="showToast('Notifications are active.')" aria-label="Theme" id="themeToggle">
+                        <button class="icon-btn" type="button" aria-label="Toggle theme" id="themeToggle">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <circle cx="12" cy="12" r="5"/>
                                 <line x1="12" y1="1" x2="12" y2="3"/>
@@ -1162,7 +1135,8 @@
                         </div>
                         <div class="notification-time">5 min ago</div>
                     </div>
-                <div class="review-mini" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-light)"><div class="card-title" style="margin-bottom:8px"><span>Human Review</span><a href="/review" class="view-all">View all →</a></div><div id="reviewList"><div class="empty-state">No emails waiting for review.</div></div></div></div>
+                <div class="review-mini" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-light)"><div class="card-title" style="margin-bottom:8px"><span>Human Review</span><a href="/review" class="view-all">View all →</a></div><div id="reviewList"><div class="empty-state">No emails waiting for review.</div></div></div>
+                </div>
             </div>
 
             <!-- BOTTOM SECTION -->
@@ -1196,8 +1170,7 @@
                     </div>
                 </div>
             </div>
-        <input id="miriInput" type="text" style="display:none" aria-hidden="true">
-</main>
+        </main>
     </div>
 
     <script>
@@ -1257,6 +1230,42 @@
                 isDark
                     ? "light"
                     : "dark"
+            );
+        }
+    );
+
+    /* ================================================================
+       SIDEBAR
+    ================================================================ */
+
+    const app =
+        $("app");
+
+    const collapsed =
+        localStorage.getItem(
+            "platremo-sidebar"
+        ) === "collapsed";
+
+    if (collapsed) {
+        app.classList.add(
+            "collapsed"
+        );
+    }
+
+    $("collapseButton").addEventListener(
+        "click",
+        () => {
+            app.classList.toggle(
+                "collapsed"
+            );
+
+            localStorage.setItem(
+                "platremo-sidebar",
+                app.classList.contains(
+                    "collapsed"
+                )
+                    ? "collapsed"
+                    : "expanded"
             );
         }
     );
@@ -1595,14 +1604,7 @@
             list.innerHTML = `
                 <div class="empty-state">
                     No processed emails yet.
-                </div><div class="account-menu" id="accountMenu" role="menu" aria-hidden="true">
-<div class="account-menu-label">Signed in as</div>
-<div class="account-menu-current"><div class="account-menu-dot"></div><div><strong id="menuUserName">Workspace Owner</strong><span id="menuUserEmail">Loading…</span></div></div>
-<div class="account-menu-label">Workspace</div>
-<div id="workspaceList"></div>
-<button class="account-menu-link" type="button" id="settingsLink">Workspace settings</button>
-<button class="account-menu-link" type="button" id="logoutButton">Sign out</button>
-</div>
+                </div>
             `;
 
             return;
@@ -2196,29 +2198,135 @@
     );
 </script>
 
-<script id="platremo-canonical-navigation">
-(function(){
- const app=document.querySelector('.app'),sidebar=document.querySelector('.sidebar');if(!app||!sidebar)return;
- const map={'/':'page-dashboard','/dashboard':'page-dashboard','/history':'page-history','/campaigns':'page-campaigns','/review':'page-review','/email-agent':'page-email-agent','/email_agent':'page-email-agent','/notifications':'page-notifications','/settings':'page-settings','/accounts':'page-accounts'};
- const pc=map[window.location.pathname];if(pc)document.body.classList.add(pc);
- let toggle=sidebar.querySelector('.collapse-button');
- if(!toggle){toggle=document.createElement('button');toggle.type='button';toggle.className='collapse-button';toggle.setAttribute('aria-label','Collapse sidebar');toggle.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 7-5 5 5 5"/></svg>';sidebar.appendChild(toggle)}
- const key='platremo-sidebar-v4',apply=c=>{app.classList.toggle('collapsed',c);toggle.setAttribute('aria-label',c?'Expand sidebar':'Collapse sidebar');toggle.title=c?'Expand sidebar':'Collapse sidebar'};
- let c=false;try{c=localStorage.getItem(key)==='collapsed'}catch(e){}apply(c);
- if(!toggle.dataset.bound){toggle.dataset.bound='1';toggle.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const n=!app.classList.contains('collapsed');apply(n);try{localStorage.setItem(key,n?'collapsed':'expanded')}catch(e){}})}
- window.addEventListener('pageshow',()=>{document.body.classList.remove('page-leaving');document.documentElement.style.scrollBehavior='auto'});
+<script>
+(function initAccountSwitcher() {
+    const avatar = document.querySelector(".profile .avatar");
+    if (!avatar) return;
+    avatar.classList.add("account-switcher-avatar");
+    avatar.setAttribute("role","button");
+    avatar.setAttribute("tabindex","0");
+    avatar.setAttribute("aria-label","Switch email account");
+
+    const menu=document.createElement("div");
+    menu.className="account-menu";
+    menu.innerHTML=`
+        <div class="account-menu-label">Connected account</div>
+        <div class="account-menu-current">
+            <span class="account-menu-dot"></span>
+            <div><strong>Adrian Povestca</strong><span>Gmail · Current account</span></div>
+        </div>
+        <button class="account-menu-link" type="button" data-account-action="manage">Manage email accounts</button>
+        <button class="account-menu-link" type="button" data-account-action="switch">Switch account</button>
+    `;
+    document.body.appendChild(menu);
+
+    function closeMenu(){ menu.classList.remove("open"); }
+    function openMenu(){
+        const rect=avatar.getBoundingClientRect();
+        const width=250;
+        const left=Math.min(rect.left,window.innerWidth-width-16);
+        const top=Math.max(16,rect.top-175);
+        menu.style.left=Math.max(16,left)+"px";
+        menu.style.top=top+"px";
+        menu.classList.add("open");
+    }
+    avatar.addEventListener("click",e=>{e.stopPropagation();menu.classList.contains("open")?closeMenu():openMenu();});
+    avatar.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();menu.classList.contains("open")?closeMenu():openMenu();}});
+    menu.addEventListener("click",e=>{
+        const action=e.target.closest("[data-account-action]")?.dataset.accountAction;
+        if(action) window.location.href="/accounts";
+    });
+    document.addEventListener("click",e=>{if(!menu.contains(e.target)&&!avatar.contains(e.target))closeMenu();});
+    window.addEventListener("resize",closeMenu);
 })();
 </script>
-<script id="platremo-supplied-sidebar-bridge">
-(function(){
- const app=document.getElementById('app'),sidebar=document.getElementById('sidebar'),toggle=document.getElementById('sidebarToggle');
- if(!app||!sidebar||!toggle)return;
- toggle.addEventListener('click',function(e){
-   e.preventDefault();e.stopPropagation();
-   const collapsed=!app.classList.contains('collapsed');
-   app.classList.toggle('collapsed',collapsed);
-   try{localStorage.setItem('platremo-sidebar-v4',collapsed?'collapsed':'expanded');localStorage.setItem('sidebarCollapsed',String(collapsed));}catch(_){}
- });
+
+<script>
+(function () {
+    const path = window.location.pathname || "/";
+    const pageMap = {
+        "/": "page-dashboard",
+        "/dashboard": "page-dashboard",
+        "/history": "page-history",
+        "/campaigns": "page-campaigns",
+        "/review": "page-review",
+        "/email-agent": "page-email-agent",
+        "/email_agent": "page-email-agent",
+        "/notifications": "page-notifications",
+        "/settings": "page-settings"
+    };
+
+    const pageClass = pageMap[path];
+    if (pageClass) document.body.classList.add(pageClass);
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /*
+     * Observe the existing theme system instead of replacing its click handler.
+     * This keeps every page's current light/dark logic intact while making the
+     * actual theme change animate smoothly.
+     */
+    let previousDark = document.documentElement.classList.contains("dark");
+
+    const themeObserver = new MutationObserver(function () {
+        const isDark = document.documentElement.classList.contains("dark");
+
+        if (isDark === previousDark) return;
+        previousDark = isDark;
+
+        if (reduceMotion) return;
+
+        document.documentElement.classList.add("theme-transition");
+
+        window.setTimeout(function () {
+            document.documentElement.classList.remove("theme-transition");
+        }, 460);
+    });
+
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["class"]
+    });
+
+    /*
+     * App-level page transition for internal navigation.
+     * External links, downloads, anchors and modified clicks are untouched.
+     */
+    document.addEventListener("click", function (event) {
+        if (reduceMotion) return;
+        if (event.defaultPrevented) return;
+        if (event.button !== 0) return;
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+        const link = event.target.closest("a[href]");
+        if (!link) return;
+
+        const href = link.getAttribute("href");
+        if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:")) return;
+        if (link.target === "_blank" || link.hasAttribute("download")) return;
+
+        let url;
+        try {
+            url = new URL(href, window.location.href);
+        } catch (_) {
+            return;
+        }
+
+        if (url.origin !== window.location.origin) return;
+        if (url.pathname === window.location.pathname && url.search === window.location.search) return;
+
+        event.preventDefault();
+        document.body.classList.add("page-leaving");
+
+        window.setTimeout(function () {
+            window.location.href = url.href;
+        }, 180);
+    }, true);
+
+    window.addEventListener("pageshow", function () {
+        document.body.classList.remove("page-leaving");
+    });
 })();
 </script>
+<script id="platremo-supplied-sidebar-bridge">(function(){const a=document.getElementById('app'),s=document.getElementById('sidebar'),t=document.getElementById('sidebarToggle');if(!a||!s||!t)return;t.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();const c=!a.classList.contains('collapsed');a.classList.toggle('collapsed',c);try{localStorage.setItem('platremo-sidebar-v4',c?'collapsed':'expanded')}catch(_){} });})();</script>
 </html>
