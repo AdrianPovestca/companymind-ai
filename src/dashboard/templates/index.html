@@ -864,7 +864,12 @@
 @media(max-width:1100px){.header{align-items:flex-start;flex-direction:column;gap:16px}.header-right{width:100%}.search-bar{width:100%}.stats-grid{grid-template-columns:repeat(2,1fr)}.email-agent-section,.bottom-section{grid-template-columns:1fr}}
 @media(max-width:700px){.main-content{margin-left:0!important;padding:20px}.stats-grid{grid-template-columns:1fr}.header-right{flex-wrap:wrap}}
 </style>
-</head>
+<style id="platremo-dashboard-runtime-compat">
+.account-menu{display:none;position:absolute;left:24px;bottom:82px;width:260px;padding:14px;background:#fff;border:1px solid #E5E7EB;border-radius:12px;box-shadow:0 12px 35px rgba(0,0,0,.12);z-index:500}
+.account-menu.open{display:block}.account-menu-label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#73766A;margin:8px 0}.account-menu-current{display:flex;gap:10px;align-items:center;padding:8px 0}.account-menu-current span{display:block;font-size:11px;color:#6B7280}.account-menu-dot{width:8px;height:8px;border-radius:50%;background:#10B981;flex:0 0 auto}.account-menu-link{width:100%;text-align:left;border:0;background:transparent;padding:9px;border-radius:7px;cursor:pointer;color:#1F2937}.account-menu-link:hover{background:#F9FAFB}
+html.dark .account-menu{background:#20242c;border-color:rgba(255,255,255,.1)}html.dark .account-menu-link{color:#f4f3ed}html.dark .account-menu-link:hover{background:#282d36}
+.profile{position:relative}
+</style></head>
 <script>
     const $ = (id) =>
         document.getElementById(id);
@@ -1244,7 +1249,14 @@
             list.innerHTML = `
                 <div class="empty-state">
                     No processed emails yet.
-                </div>
+                </div><div class="account-menu" id="accountMenu" role="menu" aria-hidden="true">
+<div class="account-menu-label">Signed in as</div>
+<div class="account-menu-current"><div class="account-menu-dot"></div><div><strong id="menuUserName">Workspace Owner</strong><span id="menuUserEmail">Loading…</span></div></div>
+<div class="account-menu-label">Workspace</div>
+<div id="workspaceList"></div>
+<button class="account-menu-link" type="button" id="settingsLink">Workspace settings</button>
+<button class="account-menu-link" type="button" id="logoutButton">Sign out</button>
+</div>
             `;
 
             return;
