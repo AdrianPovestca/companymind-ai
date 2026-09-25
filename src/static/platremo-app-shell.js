@@ -96,18 +96,22 @@
 
     // One theme controller for every page. Capture phase prevents legacy page
     // handlers from toggling the theme a second time.
-    const themeToggle = document.getElementById("themeToggle");
+    const themeToggles = [
+      document.getElementById("themeToggle"),
+      document.getElementById("themeBtn")
+    ].filter(Boolean);
     let savedTheme = null;
     try { savedTheme = localStorage.getItem("platremo-theme"); } catch (_) {}
     applyTheme(savedTheme === "dark");
-    if (themeToggle && !themeToggle.dataset.platremoThemeBound) {
-      themeToggle.dataset.platremoThemeBound = "1";
-      themeToggle.addEventListener("click", (event) => {
+    themeToggles.forEach((toggle) => {
+      if (toggle.dataset.platremoThemeBound) return;
+      toggle.dataset.platremoThemeBound = "1";
+      toggle.addEventListener("click", (event) => {
         event.preventDefault();
         event.stopImmediatePropagation();
         applyTheme(!document.body.classList.contains("dark"));
       }, true);
-    }
+    });
 
     const scrollTarget =
       app.querySelector(":scope > .main") ||
