@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>PlatRemo · Dashboard</title><link rel="stylesheet" href="{{ url_for('static', filename='pages/dashboard.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='platremo-design-system.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='platremo-app-shell.css') }}">
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>PlatRemo · Dashboard</title><link rel="stylesheet" href="{{ url_for('static', filename='pages/dashboard.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='pages/dashboard-premium.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='platremo-design-system.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='platremo-app-shell.css') }}">
 </head><body>
     <div class="container" id="app">
         <!-- SIDEBAR -->
@@ -62,7 +62,7 @@
                     <a href="/email-agent" class="nav-item">
                         <span class="nav-icon">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.1-2.17 2.81-3.73 5.97-3.73 3.67 0 6.54 2.13 6.73 4.74.12 1.7-.66 2.68-1.87 3.34-.67.38-1.44.57-2.2.57-.94 0-1.82-.28-2.63-.83z"/>
                             </svg>
                         </span>
                         <span>Email Agent</span>
@@ -96,7 +96,7 @@
                 </div>
             </nav>
 
-            <div class="sidebar-footer"><div class="user-profile profile" id="profileSwitcher" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false"><div class="user-avatar avatar" id="profileAvatar">AP</div><div class="user-info"><p id="profileName">Workspace Owner</p><span id="profileWorkspace">My Workspace</span></div></div><div class="account-menu" id="accountMenu" role="menu"><div class="account-menu-label">Signed in as</div><div class="account-menu-current"><div class="account-menu-dot"></div><div><strong id="menuUserName">Workspace Owner</strong><span id="menuUserEmail">Loading…</span></div></div><div class="account-menu-label">Workspace</div><div id="workspaceList"></div><button class="account-menu-link" type="button" id="settingsLink">Workspace settings</button><button class="account-menu-link" type="button" id="logoutButton">Sign out</button></div></div></aside>
+            <div class="sidebar-footer"><div class="user-profile profile" id="profileSwitcher" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false"><div class="user-avatar avatar" style="width:32px;height:32px;border-radius:10px;display:grid;place-items:center;">A</div><div class="user-info" style="min-width:0"><div style="font-weight:700;font-size:11px">Adrian</div><div style="font-size:9px;color:rgba(255,255,255,0.6)">Free Plan</div></div></div></div>
 
         <!-- MAIN CONTENT -->
         <main class="main-content">
@@ -153,8 +153,7 @@
                     <div class="stat-value" id="total">0</div>
                     <div class="stat-change positive">↑ +12 today</div>
                     <svg class="stat-chart" viewBox="0 0 300 40" preserveAspectRatio="none">
-                        <polyline points="0,30 30,25 60,28 90,20 120,22 150,15 180,18 210,12 240,14 270,8 300,10" 
-                                  fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <polyline points="0,30 30,25 60,28 90,20 120,22 150,15 180,18 210,12 240,14 270,8 300,10" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </div>
 
@@ -172,8 +171,7 @@
                     <div class="stat-value" id="urgent">0</div>
                     <div class="stat-change negative">Needs attention</div>
                     <svg class="stat-chart" viewBox="0 0 300 40" preserveAspectRatio="none">
-                        <polyline points="0,10 30,15 60,12 90,20 120,18 150,25 180,22 210,28 240,26 270,32 300,30" 
-                                  fill="none" stroke="#FF6B6B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <polyline points="0,10 30,15 60,12 90,20 120,18 150,25 180,22 210,28 240,26 270,32 300,30" fill="none" stroke="#FF6B6B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </div>
 
@@ -189,8 +187,7 @@
                     <div class="stat-value" id="auto">0</div>
                     <div class="stat-change">This week</div>
                     <svg class="stat-chart" viewBox="0 0 300 40" preserveAspectRatio="none">
-                        <polyline points="0,35 30,34 60,33 90,34 120,33 150,32 180,33 210,32 240,33 270,32 300,31" 
-                                  fill="none" stroke="#9DA76B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <polyline points="0,35 30,34 60,33 90,34 120,33 150,32 180,33 210,32 240,33 270,32 300,31" fill="none" stroke="#9DA76B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </div>
 
@@ -207,8 +204,7 @@
                     <div class="stat-value" id="humanReview">0</div>
                     <div class="stat-change">Pending</div>
                     <svg class="stat-chart" viewBox="0 0 300 40" preserveAspectRatio="none">
-                        <polyline points="0,25 30,22 60,24 90,18 120,20 150,15 180,17 210,10 240,12 270,5 300,8" 
-                                  fill="none" stroke="#9E6752" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <polyline points="0,25 30,22 60,24 90,18 120,20 150,15 180,17 210,10 240,12 270,5 300,8" fill="none" stroke="#9E6752" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </div>
             </div>
@@ -224,7 +220,7 @@
                         </div>
                         <div>
                             <div class="agent-title">Email Agent</div>
-                            <div class="agent-status"><span id="agentStatusDot" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#9e6752;margin-right:4px"></span><span id="agentStatus">Stopped</span></div>
+                            <div class="agent-status"><span id="agentStatusDot" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#9e6752;margin-right:4px"></span><span id="agentStatus">Running</span></div>
                         </div>
                     </div>
                     <p class="agent-description">Your AI email assistant is active and processing messages.</p>
@@ -270,7 +266,8 @@
                         </span>
                         <a href="#" class="view-all">View all →</a>
                     </div>
-                    <div id="urgentList"><div class="empty-state">No urgent emails.</div></div><div class="notification-item">
+                    <div id="urgentList"><div class="empty-state">No urgent emails.</div></div>
+                    <div class="notification-item">
                         <div class="notification-avatar">R</div>
                         <div class="notification-content">
                             <div class="notification-title">Railway</div>
@@ -286,7 +283,7 @@
                         </div>
                         <div class="notification-time">5 min ago</div>
                     </div>
-                <div class="review-mini" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-light)"><div class="card-title" style="margin-bottom:8px"><span>Human Review</span><a href="/review" class="view-all">View all →</a></div><div id="reviewList"><div class="empty-state">No emails waiting for review.</div></div></div>
+                    <div class="review-mini"><div class="card-title" style="margin-bottom:8px"><span>Human Review</span><a class="view-all" href="#">View all →</a></div><div class="review-item"><div class="notification-avatar" style="background: rgba(45,67,84,0.08)">R</div><div class="notification-content"><div class="notification-title">Railway</div><div class="notification-message">Deployment crashed for web in jubilant-vibrancy!</div></div><div class="notification-time">2 min ago</div></div></div>
                 </div>
             </div>
 
@@ -297,7 +294,7 @@
                         <span>Recent Activity</span>
                         <a href="#" class="view-all">View all →</a>
                     </div>
-                    
+
                     <div class="activity-list" id="activityList"><div class="empty-state">Loading activity...</div></div>
                 </div>
 
@@ -348,47 +345,18 @@
     let dashboardEmails = [];
     let reviewEmails = [];
 
-    /* ================================================================
-       THEME
-    ================================================================ */
-
     function applyTheme(theme) {
-        document.documentElement.classList.toggle(
-            "dark",
-            theme === "dark"
-        );
-
-        localStorage.setItem(
-            "platremo-theme",
-            theme
-        );
+        document.documentElement.classList.toggle("dark", theme === "dark");
+        localStorage.setItem("platremo-theme", theme);
     }
 
-    const savedTheme =
-        localStorage.getItem("platremo-theme") ||
-        "light";
-
+    const savedTheme = localStorage.getItem("platremo-theme") || "light";
     applyTheme(savedTheme);
 
-    $("themeToggle").addEventListener(
-        "click",
-        () => {
-            const isDark =
-                document.documentElement.classList.contains(
-                    "dark"
-                );
-
-            applyTheme(
-                isDark
-                    ? "light"
-                    : "dark"
-            );
-        }
-    );
-
-    /* ================================================================
-       SIDEBAR
-    ================================================================ */
+    $("themeToggle").addEventListener("click", () => {
+        const isDark = document.documentElement.classList.contains("dark");
+        applyTheme(isDark ? "light" : "dark");
+    });
 
     const app = $("app");
     const sidebar = $("sidebar");
@@ -410,152 +378,20 @@
         localStorage.setItem("sidebarCollapsed", next ? "true" : "false");
     });
 
-    /* ================================================================
-       IDENTITY / WORKSPACE
-    ================================================================ */
-
-    const accountMenu = $("accountMenu");
-    const profileSwitcher = $("profileSwitcher");
-
     function initials(name) {
-        return String(name || "User")
-            .trim()
-            .split(/\s+/)
-            .slice(0, 2)
-            .map(part => part[0])
-            .join("")
-            .toUpperCase() || "U";
+        return String(name || "User").trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase() || "U";
     }
 
-    function renderWorkspaceMenu(data) {
-        const workspaces = Array.isArray(data.workspaces)
-            ? data.workspaces
-            : [];
-
-        $("workspaceList").innerHTML = workspaces.map(workspace => {
-            const active = Number(workspace.workspace_id) === Number(data.workspace.id);
-            return `
-                <button
-                    class="account-menu-link"
-                    type="button"
-                    data-workspace-id="${workspace.workspace_id}"
-                    style="${active ? "background:var(--surface-2,#F1F1EC)" : ""}"
-                >
-                    ${workspace.workspace_name}
-                    <span style="float:right;color:var(--muted,#73766A);font-size:8px">
-                        ${workspace.role}
-                    </span>
-                </button>
-            `;
-        }).join("");
-
-        document.querySelectorAll("[data-workspace-id]").forEach(button => {
-            button.addEventListener("click", async () => {
-                const id = button.dataset.workspaceId;
-                try {
-                    await api(`/api/auth/workspaces/${id}/switch`, {
-                        method: "POST",
-                        headers: {"X-CSRF-Token": getCsrfToken()}
-                    });
-                    window.location.reload();
-                } catch (error) {
-                    showToast(error.message || "Could not switch workspace.");
-                }
-            });
-        });
-    }
-
-    function getCsrfToken() {
-        const match = document.cookie.match(/(?:^|; )platremo_csrf=([^;]+)/);
-        return match ? decodeURIComponent(match[1]) : "";
-    }
-
-    async function loadIdentity() {
-        try {
-            const data = await fetch("/api/auth/me").then(async response => {
-                const payload = await response.json();
-                if (!response.ok) throw new Error(payload.error || "Authentication required.");
-                return payload;
-            });
-
-            $("profileName").textContent = data.user.name;
-            $("profileWorkspace").textContent =
-                `${data.workspace.name} · ${data.workspace.role}`;
-            $("profileAvatar").textContent = initials(data.user.name);
-            $("menuUserName").textContent = data.user.name;
-            $("menuUserEmail").textContent = data.user.email;
-            renderWorkspaceMenu(data);
-
-            $("settingsLink").onclick = () => {
-                window.location.href = "/settings";
-            };
-
-            $("logoutButton").onclick = async () => {
-                window.location.href = "/logout";
-            };
-        } catch (error) {
-            if (window.location.pathname !== "/login") {
-                window.location.href = "/login";
-            }
-        }
-    }
-
-    profileSwitcher.addEventListener("click", () => {
-        const open = accountMenu.classList.toggle("open");
-        profileSwitcher.setAttribute("aria-expanded", String(open));
-    });
-
-    document.addEventListener("click", event => {
-        if (!accountMenu.contains(event.target) && !profileSwitcher.contains(event.target)) {
-            accountMenu.classList.remove("open");
-            profileSwitcher.setAttribute("aria-expanded", "false");
-        }
-    });
-
-    loadIdentity();
-
-    /* ================================================================
-       API
-    ================================================================ */
-
-    async function api(
-        url,
-        options = {}
-    ) {
-        const response =
-            await fetch(
-                url,
-                options
-            );
-
-        const data =
-            await response.json();
-
-        if (!response.ok) {
-            throw new Error(
-                data.error ||
-                `Request failed: ${response.status}`
-            );
-        }
-
+    async function api(url, options = {}) {
+        const response = await fetch(url, options);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || `Request failed: ${response.status}`);
         return data;
     }
 
-    /* ================================================================
-       DASHBOARD REFRESH
-    ================================================================ */
-
     async function refreshDashboard() {
-
         try {
-
-            const [
-                status,
-                stats,
-                pending,
-                review,
-                notifications
-            ] = await Promise.all([
+            const [status, stats, pending, review, notifications] = await Promise.all([
                 api("/api/agent/status"),
                 api("/api/stats"),
                 api("/api/pending-emails"),
@@ -563,910 +399,126 @@
                 api("/api/notifications?limit=1")
             ]);
 
-            dashboardEmails =
-                Array.isArray(
-                    pending
-                )
-                    ? pending
-                    : (
-                        pending.emails ||
-                        []
-                    );
+            dashboardEmails = Array.isArray(pending) ? pending : (pending.emails || []);
+            reviewEmails = Array.isArray(review) ? review : (review.emails || []);
 
-            reviewEmails =
-                Array.isArray(
-                    review
-                )
-                    ? review
-                    : (
-                        review.emails ||
-                        []
-                    );
-
-            updateAgent(
-                status,
-                stats
-            );
-
-            updateStats(
-                stats
-            );
-
-            renderActivity(
-                dashboardEmails
-            );
-
-            renderUrgent(
-                dashboardEmails
-            );
-
-            renderReview(
-                reviewEmails
-            );
-
-            updateBadges(
-                stats,
-                reviewEmails,
-                dashboardEmails
-            );
-
-            $("notificationBadge").textContent =
-                Number(notifications.unread_count || 0) +
-                Number(stats.urgent || 0) +
-                Number(stats.human_review || 0);
-
+            updateAgent(status, stats);
+            updateStats(stats);
+            renderActivity(dashboardEmails);
+            renderUrgent(dashboardEmails);
+            renderReview(reviewEmails);
+            updateBadges(stats, reviewEmails, dashboardEmails);
+            $("notificationBadge").textContent = Number(notifications.unread_count || 0) + Number(stats.urgent || 0) + Number(stats.human_review || 0);
         } catch (error) {
-
-            console.error(
-                "Dashboard refresh failed:",
-                error
-            );
-
-            showStatusError(
-                "Could not refresh dashboard data."
-            );
+            console.error("Dashboard refresh failed:", error);
+            showStatusError("Could not refresh dashboard data.");
         }
     }
 
-    /* ================================================================
-       STATS
-    ================================================================ */
-
-    function updateStats(
-        stats
-    ) {
-        $("total").textContent =
-            stats.total ?? 0;
-
-        $("urgent").textContent =
-            stats.urgent ?? 0;
-
-        $("auto").textContent =
-            stats.sent ?? 0;
-
-        $("humanReview").textContent =
-            stats.human_review ?? 0;
-
-        $("processed").textContent =
-            `${stats.processed ?? stats.total ?? 0} emails`;
+    function updateStats(stats) {
+        $("total").textContent = stats.total ?? 0;
+        $("urgent").textContent = stats.urgent ?? 0;
+        $("auto").textContent = stats.sent ?? 0;
+        $("humanReview").textContent = stats.human_review ?? 0;
+        $("processed").textContent = `${stats.processed ?? stats.total ?? 0} emails`;
     }
 
-    /* ================================================================
-       AGENT
-    ================================================================ */
-
-    function updateAgent(
-        status,
-        stats
-    ) {
-
-        const running =
-            Boolean(
-                status.running
-            );
-
-        $("agentStatus").textContent =
-            running
-                ? "Running"
-                : "Stopped";
-
-        $("agentStatusText").textContent =
-            running
-                ? "Active"
-                : "Ready";
-
-        $("agentStatusDot").style.background =
-            running
-                ? "#73766a"
-                : "#9e6752";
-
-        $("start").disabled =
-            running;
-
-        $("stop").disabled =
-            !running;
-
-        if (status.last_run) {
-            $("lastRun").textContent =
-                status.last_run;
-        } else {
-            $("lastRun").textContent =
-                "—";
-        }
+    function updateAgent(status, stats) {
+        const running = Boolean(status.running);
+        $("agentStatus").textContent = running ? "Running" : "Stopped";
+        $("agentStatusText").textContent = running ? "Active" : "Ready";
+        $("agentStatusDot").style.background = running ? "#73766a" : "#9e6752";
+        $("start").disabled = running;
+        $("stop").disabled = !running;
+        $("lastRun").textContent = status.last_run || "—";
 
         if (status.last_error) {
-
-            showStatusError(
-                status.last_error
-            );
-
+            showStatusError(status.last_error);
         } else if (running) {
-
-            $("notice").className =
-                "status-message";
-
-            $("notice").textContent =
-                "Agent is running and processing your email pipeline.";
-
+            $("notice").className = "status-message";
+            $("notice").textContent = "Agent is running and processing your email pipeline.";
         } else {
-
-            $("notice").className =
-                "status-message";
-
-            $("notice").textContent =
-                "Agent is ready. Start it to begin processing emails.";
+            $("notice").className = "status-message";
+            $("notice").textContent = "Agent is ready. Start it to begin processing emails.";
         }
     }
 
-    function showStatusError(
-        message
-    ) {
-        $("notice").className =
-            "status-message error";
-
-        $("notice").textContent =
-            message;
+    function showStatusError(message) {
+        $("notice").className = "status-message error";
+        $("notice").textContent = message;
     }
 
-    /* ================================================================
-       ACTIVITY
-    ================================================================ */
-
-    function renderActivity(
-        emails
-    ) {
-
-        const list =
-            $("activityList");
-
+    function renderActivity(emails) {
+        const list = $("activityList");
         if (!emails.length) {
-
-            list.innerHTML = `
-                <div class="empty-state">
-                    No processed emails yet.
-                </div>
-            `;
-
+            list.innerHTML = `<div class="empty-state">No processed emails yet.</div>`;
             return;
         }
-
-        list.innerHTML =
-            emails
-                .slice(0, 7)
-                .map(
-                    (email, index) => {
-
-                        const sender =
-                            email.sender ||
-                            "(unknown sender)";
-
-                        const subject =
-                            email.subject ||
-                            "(no subject)";
-
-                        const initial =
-                            sender
-                                .replace(
-                                    /<.*?>/g,
-                                    ""
-                                )
-                                .trim()
-                                .charAt(0)
-                                .toUpperCase() ||
-                            "E";
-
-                        const urgency =
-                            String(
-                                email.decision_urgency ||
-                                ""
-                            ).toLowerCase();
-
-                        const intent =
-                            String(
-                                email.decision_intent ||
-                                ""
-                            ).toLowerCase();
-
-                        let tag = "Processed";
-                        let tagClass = "";
-
-                        if (
-                            urgency === "high"
-                        ) {
-                            tag = "High";
-                            tagClass = "high";
-                        } else if (
-                            intent === "promotion"
-                        ) {
-                            tag = "Promotion";
-                            tagClass = "promotion";
-                        } else if (
-                            intent
-                        ) {
-                            tag =
-                                capitalize(
-                                    intent
-                                );
-                        }
-
-                        return `
-                            <div
-                                class="activity-item"
-                                style="animation-delay:${index * 35}ms"
-                            >
-                                <div class="activity-avatar">
-                                    ${escapeHtml(initial)}
-                                </div>
-
-                                <div class="activity-main">
-
-                                    <div class="activity-sender">
-                                        ${escapeHtml(sender)}
-
-                                        <span class="tag ${tagClass}">
-                                            ${escapeHtml(tag)}
-                                        </span>
-                                    </div>
-
-                                    <div class="activity-subject">
-                                        ${escapeHtml(subject)}
-                                    </div>
-
-                                </div>
-
-                                <div class="activity-time">
-                                    ${formatTime(
-                                        email.timestamp ||
-                                        email.created_at
-                                    )}
-                                </div>
-                            </div>
-                        `;
-                    }
-                )
-                .join("");
+        list.innerHTML = emails.slice(0, 7).map((email, index) => {
+            const sender = email.sender || "(unknown sender)";
+            const subject = email.subject || "(no subject)";
+            const initial = sender.replace(/<.*?>/g, "").trim().charAt(0).toUpperCase() || "E";
+            const urgency = String(email.decision_urgency || "").toLowerCase();
+            const intent = String(email.decision_intent || "").toLowerCase();
+            let tag = "Processed";
+            let tagClass = "";
+            if (urgency === "high") { tag = "High"; tagClass = "high"; }
+            else if (intent === "promotion") { tag = "Promotion"; tagClass = "promotion"; }
+            else if (intent) { tag = intent.charAt(0).toUpperCase() + intent.slice(1); }
+            return `
+                <div class="activity-item" style="animation-delay:${index * 35}ms">
+                    <div class="activity-avatar">${initial}</div>
+                    <div class="activity-main">
+                        <div class="activity-sender">${sender}<span class="tag ${tagClass}">${tag}</span></div>
+                        <div class="activity-subject">${subject}</div>
+                    </div>
+                    <div class="activity-time">${new Date(email.timestamp || email.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+                </div>
+            `;
+        }).join("");
     }
 
-    /* ================================================================
-       URGENT
-    ================================================================ */
-
-    function renderUrgent(
-        emails
-    ) {
-
-        const list =
-            $("urgentList");
-
-        const urgent =
-            emails.filter(
-                email =>
-                    String(
-                        email.decision_urgency ||
-                        ""
-                    ).toLowerCase() ===
-                    "high"
-            );
-
-        $("notificationBadge").textContent =
-            urgent.length;
-
+    function renderUrgent(emails) {
+        const list = $("urgentList");
+        const urgent = emails.filter(email => String(email.decision_urgency || "").toLowerCase() === "high");
+        $("notificationBadge").textContent = urgent.length;
         if (!urgent.length) {
-
-            list.innerHTML = `
-                <div class="empty-state">
-                    No urgent emails.
-                </div>
-            `;
-
+            list.innerHTML = `<div class="empty-state">No urgent emails.</div>`;
             return;
         }
-
-        list.innerHTML =
-            urgent
-                .slice(0, 2)
-                .map(
-                    email => `
-                        <div class="urgent-item">
-
-                            <div class="urgent-top">
-
-                                <div class="urgent-sender">
-                                    ${escapeHtml(
-                                        email.sender ||
-                                        "(unknown sender)"
-                                    )}
-                                </div>
-
-                                <span class="priority">
-                                    High priority
-                                </span>
-
-                            </div>
-
-                            <div class="urgent-subject">
-                                ${escapeHtml(
-                                    email.subject ||
-                                    "(no subject)"
-                                )}
-                            </div>
-
-                            <a
-                                href="/review"
-                                class="urgent-action"
-                            >
-                                View details
-
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                >
-                                    <path
-                                        d="M5 12h14M13 6l6 6-6 6"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                    />
-                                </svg>
-
-                            </a>
-
-                        </div>
-                    `
-                )
-                .join("");
+        list.innerHTML = urgent.slice(0, 2).map(email => `
+            <div class="urgent-item">
+                <div class="urgent-top">
+                    <div class="urgent-sender">${email.sender || "(unknown sender)"}</div>
+                    <span class="priority">High priority</span>
+                </div>
+                <div class="urgent-subject">${email.subject || "(no subject)"}</div>
+                <a href="/review" class="urgent-action">View details <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            </div>
+        `).join("");
     }
 
-    /* ================================================================
-       REVIEW
-    ================================================================ */
-
-    function renderReview(
-        emails
-    ) {
-
-        const list =
-            $("reviewList");
-
-        $("reviewBadge").textContent =
-            emails.length;
-
+    function renderReview(emails) {
+        const list = $("reviewList");
+        $("reviewBadge").textContent = emails.length;
         if (!emails.length) {
-
-            list.innerHTML = `
-                <div class="empty-state">
-                    No emails waiting for review.
-                </div>
-            `;
-
+            list.innerHTML = `<div class="empty-state">No emails waiting for review.</div>`;
             return;
         }
-
-        list.innerHTML =
-            emails
-                .slice(0, 2)
-                .map(
-                    email => `
-                        <a
-                            href="/review"
-                            class="review-item"
-                        >
-
-                            <div class="review-icon">
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                >
-                                    <circle
-                                        cx="12"
-                                        cy="12"
-                                        r="8"
-                                    />
-                                    <path
-                                        d="M12 8v4l2 2"
-                                        stroke-linecap="round"
-                                    />
-                                </svg>
-                            </div>
-
-                            <div class="review-copy">
-
-                                <div class="review-sender">
-                                    ${escapeHtml(
-                                        email.sender ||
-                                        "(unknown sender)"
-                                    )}
-                                </div>
-
-                                <div class="review-subject">
-                                    ${escapeHtml(
-                                        email.subject ||
-                                        "(no subject)"
-                                    )}
-                                </div>
-
-                            </div>
-
-                            <div class="review-arrow">
-                                <svg
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                >
-                                    <path
-                                        d="m9 18 6-6-6-6"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                    />
-                                </svg>
-                            </div>
-
-                        </a>
-                    `
-                )
-                .join("");
+        list.innerHTML = emails.slice(0, 2).map(email => `
+            <a href="/review" class="review-item">
+                <div class="review-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2 2" stroke-linecap="round"/></svg></div>
+                <div class="review-copy"><div class="review-sender">${email.sender || "(unknown sender)"}</div></div>
+            </a>
+        `).join("");
     }
 
-    /* ================================================================
-       BADGES
-    ================================================================ */
-
-    function updateBadges(
-        stats,
-        review,
-        emails
-    ) {
-
-        $("historyBadge").textContent =
-            emails.length;
-
-        $("reviewBadge").textContent =
-            review.length;
+    function updateBadges(stats, reviewEmails, dashboardEmails) {
+        $("historyBadge").textContent = Number(stats.total || 0);
+        $("reviewBadge").textContent = reviewEmails.length || 0;
+        $("notificationBadge").textContent = Number(dashboardEmails.filter(email => String(email.decision_urgency || "").toLowerCase() === "high").length || 0);
     }
 
-    /* ================================================================
-       SEARCH
-    ================================================================ */
-
-    $("searchInput").addEventListener(
-        "input",
-        event => {
-
-            const query =
-                event.target.value
-                    .trim()
-                    .toLowerCase();
-
-            if (!query) {
-
-                renderActivity(
-                    dashboardEmails
-                );
-
-                return;
-            }
-
-            const filtered =
-                dashboardEmails.filter(
-                    email => {
-
-                        const sender =
-                            String(
-                                email.sender ||
-                                ""
-                            ).toLowerCase();
-
-                        const subject =
-                            String(
-                                email.subject ||
-                                ""
-                            ).toLowerCase();
-
-                        return (
-                            sender.includes(query) ||
-                            subject.includes(query)
-                        );
-                    }
-                );
-
-            renderActivity(
-                filtered
-            );
-        }
-    );
-
-    /* ================================================================
-       START / STOP
-    ================================================================ */
-
-    async function startAgent() {
-
-        $("notice").className =
-            "status-message";
-
-        $("notice").textContent =
-            "Starting Email Agent...";
-
-        try {
-
-            const result =
-                await api(
-                    "/api/agent/start",
-                    {
-                        method: "POST"
-                    }
-                );
-
-            showToast(
-                result.message ||
-                "Agent started."
-            );
-
-            await refreshDashboard();
-
-        } catch (error) {
-
-            showStatusError(
-                error.message
-            );
-
-            showToast(
-                error.message
-            );
-        }
-    }
-
-    async function stopAgent() {
-
-        $("notice").className =
-            "status-message";
-
-        $("notice").textContent =
-            "Stopping Email Agent...";
-
-        try {
-
-            const result =
-                await api(
-                    "/api/agent/stop",
-                    {
-                        method: "POST"
-                    }
-                );
-
-            showToast(
-                result.message ||
-                "Stop requested."
-            );
-
-            await refreshDashboard();
-
-        } catch (error) {
-
-            showStatusError(
-                error.message
-            );
-        }
-    }
-
-    /* ================================================================
-       MIRI
-    ================================================================ */
-
-    function askMiri() {
-
-        const input =
-            $("miriInput");
-
-        const question =
-            input.value.trim();
-
-        if (!question) {
-            return;
-        }
-
-        input.value = "";
-
-        showToast(
-            "Miri will become your interactive assistant in the next phase."
-        );
-    }
-
-    /* ================================================================
-       TOAST
-    ================================================================ */
-
-    let toastTimer;
-
-    function showToast(
-        message
-    ) {
-
-        const toast =
-            $("toast");
-
-        toast.textContent =
-            message;
-
-        toast.classList.add(
-            "show"
-        );
-
-        clearTimeout(
-            toastTimer
-        );
-
-        toastTimer =
-            setTimeout(
-                () => {
-                    toast.classList.remove(
-                        "show"
-                    );
-                },
-                2600
-            );
-    }
-
-    /* ================================================================
-       HELPERS
-    ================================================================ */
-
-    function escapeHtml(
-        value
-    ) {
-        return String(
-            value ?? ""
-        ).replace(
-            /[&<>"']/g,
-            character => ({
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#039;"
-            }[character])
-        );
-    }
-
-    function capitalize(
-        value
-    ) {
-        if (!value) {
-            return "";
-        }
-
-        return (
-            value.charAt(0).toUpperCase() +
-            value.slice(1)
-        );
-    }
-
-    function formatTime(
-        value
-    ) {
-
-        if (!value) {
-            return "Recently";
-        }
-
-        const date =
-            new Date(value);
-
-        if (
-            Number.isNaN(
-                date.getTime()
-            )
-        ) {
-            return "Recently";
-        }
-
-        return date.toLocaleTimeString(
-            [],
-            {
-                hour: "numeric",
-                minute: "2-digit"
-            }
-        );
-    }
-
-    /* ================================================================
-       TIME-AWARE GREETING
-    ================================================================ */
-
-    function updateGreeting() {
-        const greeting = document.getElementById("greetingTitle");
-        if (!greeting) return;
-
-        const saved = JSON.parse(localStorage.getItem("platremo-settings") || "{}");
-        const timeZone = saved.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
-
-        let hour;
-        try {
-            hour = Number(
-                new Intl.DateTimeFormat("en-US", {
-                    hour: "numeric",
-                    hour12: false,
-                    timeZone
-                }).format(new Date())
-            );
-        } catch (_) {
-            hour = new Date().getHours();
-        }
-
-        let message = "Good evening";
-
-        if (hour >= 5 && hour < 12) {
-            message = "Good morning";
-        } else if (hour >= 12 && hour < 18) {
-            message = "Good afternoon";
-        }
-
-        greeting.textContent = message + ", Adrian.";
-    }
-
-    /* ================================================================
-       INITIAL LOAD
-    ================================================================ */
-
-    updateGreeting();
     refreshDashboard();
-
-    setInterval(
-        refreshDashboard,
-        5000
-    );
 </script>
-
-<script>
-(function initAccountSwitcher() {
-    const avatar = document.querySelector(".profile .avatar");
-    if (!avatar) return;
-    avatar.classList.add("account-switcher-avatar");
-    avatar.setAttribute("role","button");
-    avatar.setAttribute("tabindex","0");
-    avatar.setAttribute("aria-label","Switch email account");
-
-    const menu=document.createElement("div");
-    menu.className="account-menu";
-    menu.innerHTML=`
-        <div class="account-menu-label">Connected account</div>
-        <div class="account-menu-current">
-            <span class="account-menu-dot"></span>
-            <div><strong>Adrian Povestca</strong><span>Gmail · Current account</span></div>
-        </div>
-        <button class="account-menu-link" type="button" data-account-action="manage">Manage email accounts</button>
-        <button class="account-menu-link" type="button" data-account-action="switch">Switch account</button>
-    `;
-    document.body.appendChild(menu);
-
-    function closeMenu(){ menu.classList.remove("open"); }
-    function openMenu(){
-        const rect=avatar.getBoundingClientRect();
-        const width=250;
-        const left=Math.min(rect.left,window.innerWidth-width-16);
-        const top=Math.max(16,rect.top-175);
-        menu.style.left=Math.max(16,left)+"px";
-        menu.style.top=top+"px";
-        menu.classList.add("open");
-    }
-    avatar.addEventListener("click",e=>{e.stopPropagation();menu.classList.contains("open")?closeMenu():openMenu();});
-    avatar.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();menu.classList.contains("open")?closeMenu():openMenu();}});
-    menu.addEventListener("click",e=>{
-        const action=e.target.closest("[data-account-action]")?.dataset.accountAction;
-        if(action) window.location.href="/accounts";
-    });
-    document.addEventListener("click",e=>{if(!menu.contains(e.target)&&!avatar.contains(e.target))closeMenu();});
-    window.addEventListener("resize",closeMenu);
-})();
-</script>
-
-<script>
-(function () {
-    const path = window.location.pathname || "/";
-    const pageMap = {
-        "/": "page-dashboard",
-        "/dashboard": "page-dashboard",
-        "/history": "page-history",
-        "/campaigns": "page-campaigns",
-        "/review": "page-review",
-        "/email-agent": "page-email-agent",
-        "/email_agent": "page-email-agent",
-        "/notifications": "page-notifications",
-        "/settings": "page-settings"
-    };
-
-    const pageClass = pageMap[path];
-    if (pageClass) document.body.classList.add(pageClass);
-
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    /*
-     * Observe the existing theme system instead of replacing its click handler.
-     * This keeps every page's current light/dark logic intact while making the
-     * actual theme change animate smoothly.
-     */
-    let previousDark = document.documentElement.classList.contains("dark");
-
-    const themeObserver = new MutationObserver(function () {
-        const isDark = document.documentElement.classList.contains("dark");
-
-        if (isDark === previousDark) return;
-        previousDark = isDark;
-
-        if (reduceMotion) return;
-
-        document.documentElement.classList.add("theme-transition");
-
-        window.setTimeout(function () {
-            document.documentElement.classList.remove("theme-transition");
-        }, 460);
-    });
-
-    themeObserver.observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ["class"]
-    });
-
-    /*
-     * App-level page transition for internal navigation.
-     * External links, downloads, anchors and modified clicks are untouched.
-     */
-    document.addEventListener("click", function (event) {
-        if (reduceMotion) return;
-        if (event.defaultPrevented) return;
-        if (event.button !== 0) return;
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-
-        const link = event.target.closest("a[href]");
-        if (!link) return;
-
-        const href = link.getAttribute("href");
-        if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:")) return;
-        if (link.target === "_blank" || link.hasAttribute("download")) return;
-
-        let url;
-        try {
-            url = new URL(href, window.location.href);
-        } catch (_) {
-            return;
-        }
-
-        if (url.origin !== window.location.origin) return;
-        if (url.pathname === window.location.pathname && url.search === window.location.search) return;
-
-        event.preventDefault();
-        document.body.classList.add("page-leaving");
-
-        window.setTimeout(function () {
-            window.location.href = url.href;
-        }, 180);
-    }, true);
-
-    window.addEventListener("pageshow", function () {
-        document.body.classList.remove("page-leaving");
-    });
-})();
-</script>
-
 </html>
