@@ -123,6 +123,10 @@ body>.app>.main .icon-btn{width:40px!important;height:40px!important;border-radi
 .decision-btn.reject{background:#fff!important;color:#EF4444!important;border:1px solid #E5E7EB!important}
 @media(max-width:1000px){.review-layout{grid-template-columns:1fr!important}.overview{grid-template-columns:1fr!important}}
 @media(max-width:700px){body>.app>.sidebar{width:80px!important;padding:16px!important}body>.app>.sidebar .brand-name,body>.app>.sidebar .nav-label,body>.app>.sidebar .nav-item span:not(.nav-badge),body>.app>.sidebar .profile>div:not(.avatar){display:none!important}body>.app>.main{margin-left:80px!important;padding:20px!important}.page-header{align-items:flex-start!important;flex-direction:column!important}.overview{grid-template-columns:1fr!important}.review-layout>.detail{min-height:500px!important}}
+
+body>.app>.sidebar .collapse-button,body>.app>.sidebar .sidebar-toggle{position:absolute!important;top:24px!important;right:-12px!important;width:24px!important;height:24px!important;background:#fff!important;border:1px solid #E5E7EB!important;border-radius:50%!important;z-index:101!important;color:#1F2937!important;display:flex!important;align-items:center!important;justify-content:center!important}
+body>.app>.sidebar .collapse-button svg,body>.app>.sidebar .sidebar-toggle svg{width:12px!important;height:12px!important;stroke:#1F2937!important;transition:transform .3s ease!important}
+body>.app>.sidebar.collapsed .collapse-button svg,body>.app>.sidebar.collapsed .sidebar-toggle svg{transform:rotate(180deg)}
 </style>
 </head>
 
@@ -188,7 +192,13 @@ body>.app>.main .icon-btn{width:40px!important;height:40px!important;border-radi
             </div>
         </div>
 
-    </aside>
+    
+        <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Collapse sidebar" title="Collapse sidebar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+        </button>
+</aside>
 
     <main class="main">
 
