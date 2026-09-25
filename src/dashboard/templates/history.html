@@ -339,6 +339,23 @@ body.dark[data-page="history"] .history-tabs .tab.active{background:rgba(255,255
 body.dark[data-page="history"] .history-search input{color:#F4F4EF!important}
 
 @keyframes historyRowIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+body[data-page="history"] .collapse-button{
+    display:flex!important;position:absolute!important;top:24px!important;right:-12px!important;width:24px!important;height:24px!important;
+    border:1px solid var(--history-border)!important;border-radius:50%!important;background:#fff!important;color:var(--history-text)!important;
+    align-items:center!important;justify-content:center!important;cursor:pointer!important;z-index:101!important;padding:0!important;
+    box-shadow:none!important;
+}
+body[data-page="history"] .collapse-button svg{width:12px!important;height:12px!important;stroke:currentColor!important}
+body[data-page="history"] .sidebar.collapsed{width:80px!important;min-width:80px!important;max-width:80px!important;padding:16px!important}
+body[data-page="history"] .sidebar.collapsed .brand-copy,
+body[data-page="history"] .sidebar.collapsed .sidebar-label,
+body[data-page="history"] .sidebar.collapsed .nav-item>span:not(.nav-icon):not(.badge),
+body[data-page="history"] .sidebar.collapsed .profile-copy{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+body[data-page="history"] .sidebar.collapsed .brand{justify-content:center!important}
+body[data-page="history"] .sidebar.collapsed .nav-item{justify-content:center!important;padding:0!important;width:48px!important}
+body[data-page="history"] .sidebar.collapsed .badge{display:none!important}
+body[data-page="history"] .sidebar.collapsed + .main{margin-left:80px!important;width:calc(100% - 80px)!important}
 @media(max-width:1100px){
     .history-header{align-items:flex-start;flex-direction:column}
     .history-header-right{width:100%}.history-search{width:min(100%,420px)}
