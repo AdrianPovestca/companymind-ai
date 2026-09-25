@@ -2461,3 +2461,450 @@ body.page-settings .settings-nav{position:sticky!important;top:24px!important}
                                         border-radius:50%;
                                         background:var(--terracotta);
                                         display:inline-block; }
+
+
+/* ============================================================
+   PLATREMO DASHBOARD — REFERENCE MATCH
+   Visual target: 1536x1024 reference supplied by product owner.
+   This is intentionally a real layout pass, not a token-only refactor.
+============================================================ */
+
+body.page-dashboard {
+    --dash-bg: #f7f5ef;
+    --dash-surface: rgba(255,255,252,.82);
+    --dash-border: rgba(27,38,43,.09);
+    --dash-ink: #102333;
+    --dash-muted: #61717c;
+    --dash-navy: #29465a;
+    --dash-warm: #f5dfc4;
+    background: var(--dash-bg);
+    color: var(--dash-ink);
+}
+
+body.page-dashboard .app {
+    background: var(--dash-bg);
+}
+
+body.page-dashboard .sidebar {
+    width: 248px !important;
+    min-width: 248px !important;
+    flex-basis: 248px !important;
+    padding: 20px 12px 14px !important;
+    background: rgba(249,248,244,.96) !important;
+    border-right: 1px solid rgba(28,40,46,.08) !important;
+    box-shadow: none !important;
+}
+
+body.page-dashboard .main {
+    margin-left: 248px !important;
+    min-height: 100dvh;
+    background: var(--dash-bg);
+}
+
+body.page-dashboard .topbar {
+    height: 70px !important;
+    min-height: 70px !important;
+    padding: 0 28px !important;
+    background: rgba(247,245,239,.90) !important;
+    border-bottom: 1px solid rgba(28,40,46,.07) !important;
+}
+
+body.page-dashboard .search {
+    width: 490px !important;
+    max-width: 48vw;
+    height: 40px !important;
+    border-radius: 22px !important;
+    background: rgba(255,255,255,.64) !important;
+    border-color: rgba(28,40,46,.07) !important;
+}
+
+body.page-dashboard .content {
+    width: 100% !important;
+    max-width: none !important;
+    padding: 20px 22px 64px 40px !important;
+}
+
+body.page-dashboard .content > * {
+    max-width: none !important;
+}
+
+body.page-dashboard .welcome {
+    margin-bottom: 20px !important;
+    padding: 0 0 20px !important;
+    border-bottom: 1px solid rgba(28,40,46,.08) !important;
+}
+
+body.page-dashboard .welcome .eyebrow {
+    margin-bottom: 7px !important;
+    color: #71808a !important;
+    font-size: 9px !important;
+    letter-spacing: .13em !important;
+}
+
+body.page-dashboard .welcome h1 {
+    max-width: 760px !important;
+    color: var(--dash-ink) !important;
+    font-family: Georgia, "Times New Roman", serif !important;
+    font-size: 34px !important;
+    line-height: 1.08 !important;
+    letter-spacing: -1.45px !important;
+    font-weight: 500 !important;
+}
+
+body.page-dashboard .welcome p {
+    max-width: 700px !important;
+    margin-top: 7px !important;
+    padding-right: 0 !important;
+    color: #3e5a6c !important;
+    font-size: 13px !important;
+    line-height: 1.45 !important;
+}
+
+body.page-dashboard .welcome::after {
+    right: 0 !important;
+    bottom: 24px !important;
+    color: #778087 !important;
+    font-size: 8px !important;
+    letter-spacing: .18em !important;
+}
+
+body.page-dashboard .dashboard-grid {
+    grid-template-columns: minmax(0, 1fr) 394px !important;
+    gap: 20px !important;
+}
+
+body.page-dashboard .left-column,
+body.page-dashboard .right-column {
+    gap: 18px !important;
+}
+
+body.page-dashboard .stats-grid {
+    grid-template-columns: repeat(4, minmax(0,1fr)) !important;
+    gap: 12px !important;
+}
+
+body.page-dashboard .stat-card {
+    min-height: 154px !important;
+    padding: 15px 17px 14px !important;
+    border: 1px solid var(--dash-border) !important;
+    border-radius: 14px !important;
+    background: rgba(255,255,252,.84) !important;
+    box-shadow: 0 8px 22px rgba(26,37,43,.045) !important;
+}
+
+body.page-dashboard .stat-card:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 12px 28px rgba(26,37,43,.065) !important;
+}
+
+body.page-dashboard .stat-icon {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 50% !important;
+}
+
+body.page-dashboard .stat-trend {
+    color: #61717c !important;
+    font-size: 9px !important;
+}
+
+body.page-dashboard .stat-label {
+    margin-top: 13px !important;
+    color: #173043 !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+}
+
+body.page-dashboard .stat-value {
+    margin-top: 5px !important;
+    color: #102333 !important;
+    font-family: Georgia, "Times New Roman", serif !important;
+    font-size: 27px !important;
+    line-height: 1 !important;
+    letter-spacing: -.7px !important;
+}
+
+body.page-dashboard .agent-card {
+    min-height: 184px !important;
+    padding: 0 !important;
+    border-radius: 16px !important;
+    border: 1px solid rgba(31,54,67,.09) !important;
+    background:
+        radial-gradient(circle at 78% 30%, rgba(254,222,179,.52), transparent 23%),
+        radial-gradient(circle at 66% 15%, rgba(212,226,226,.58), transparent 22%),
+        rgba(255,255,252,.78) !important;
+    box-shadow: 0 10px 28px rgba(31,45,52,.045) !important;
+}
+
+body.page-dashboard .agent-top {
+    padding: 15px 17px 13px !important;
+}
+
+body.page-dashboard .agent-symbol {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 50% !important;
+}
+
+body.page-dashboard .agent-name {
+    color: #102333 !important;
+    font-family: Georgia, "Times New Roman", serif !important;
+    font-size: 19px !important;
+    letter-spacing: -.35px !important;
+}
+
+body.page-dashboard .agent-description {
+    margin-top: 5px !important;
+    color: #60717c !important;
+    font-size: 11px !important;
+}
+
+body.page-dashboard .agent-actions .button {
+    min-height: 40px !important;
+    border-radius: 10px !important;
+}
+
+body.page-dashboard .agent-meta {
+    margin: 0 17px !important;
+    padding: 11px 0 0 !important;
+    border-top: 1px solid rgba(28,40,46,.08) !important;
+}
+
+body.page-dashboard .agent-stat-label {
+    color: #77838a !important;
+    font-size: 8px !important;
+    letter-spacing: .09em !important;
+    text-transform: uppercase !important;
+}
+
+body.page-dashboard .agent-stat-value {
+    color: #153044 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+}
+
+body.page-dashboard .agent-stat-note {
+    color: #7b858b !important;
+    font-size: 8px !important;
+}
+
+body.page-dashboard .activity-card,
+body.page-dashboard .urgent-card,
+body.page-dashboard .review-card,
+body.page-dashboard .miri-card,
+body.page-dashboard .quick-actions {
+    border: 1px solid var(--dash-border) !important;
+    border-radius: 15px !important;
+    background: rgba(255,255,252,.78) !important;
+    box-shadow: 0 8px 24px rgba(26,37,43,.038) !important;
+}
+
+body.page-dashboard .card-header {
+    padding: 18px 18px 0 !important;
+}
+
+body.page-dashboard .card-title {
+    color: #122b3d !important;
+    font-size: 17px !important;
+}
+
+body.page-dashboard .card-link {
+    color: #66767f !important;
+    font-size: 9px !important;
+}
+
+body.page-dashboard .activity-list,
+body.page-dashboard .review-list,
+body.page-dashboard .urgent-list {
+    margin-top: 12px !important;
+}
+
+body.page-dashboard .activity-item {
+    min-height: 58px !important;
+    padding: 9px 17px !important;
+    border-top: 1px solid rgba(28,40,46,.065) !important;
+}
+
+body.page-dashboard .activity-avatar,
+body.page-dashboard .review-icon {
+    width: 32px !important;
+    height: 32px !important;
+}
+
+body.page-dashboard .activity-sender,
+body.page-dashboard .review-sender,
+body.page-dashboard .urgent-sender {
+    color: #173043 !important;
+    font-size: 10px !important;
+}
+
+body.page-dashboard .activity-subject,
+body.page-dashboard .review-subject,
+body.page-dashboard .urgent-subject {
+    color: #667780 !important;
+    font-size: 9px !important;
+}
+
+body.page-dashboard .activity-time {
+    color: #7f898f !important;
+    font-size: 8px !important;
+}
+
+body.page-dashboard .urgent-card {
+    min-height: 210px;
+}
+
+body.page-dashboard .urgent-item {
+    margin: 0 17px !important;
+    padding: 13px 0 !important;
+    border: 1px solid rgba(188,96,70,.16) !important;
+    border-radius: 9px !important;
+    background: rgba(255,248,244,.58) !important;
+}
+
+body.page-dashboard .urgent-item + .urgent-item {
+    margin-top: 10px !important;
+}
+
+body.page-dashboard .quick-grid {
+    gap: 10px !important;
+    padding: 0 17px 17px !important;
+}
+
+body.page-dashboard .quick-action {
+    min-height: 52px !important;
+    border-radius: 10px !important;
+    background: rgba(255,255,255,.52) !important;
+    border: 1px solid rgba(28,40,46,.08) !important;
+}
+
+body.page-dashboard .miri-card {
+    background: linear-gradient(145deg, rgba(255,246,232,.88), rgba(247,244,235,.82)) !important;
+    border-style: solid !important;
+}
+
+body.page-dashboard .miri-top {
+    padding: 15px 17px 0 !important;
+}
+
+body.page-dashboard .miri-avatar {
+    width: 46px !important;
+    height: 46px !important;
+}
+
+body.page-dashboard .miri-title {
+    color: #173043 !important;
+    font-family: Georgia, "Times New Roman", serif !important;
+    font-size: 15px !important;
+}
+
+body.page-dashboard .miri-description {
+    color: #68777e !important;
+    font-size: 9px !important;
+}
+
+body.page-dashboard .miri-input {
+    margin: 10px 17px 17px !important;
+    min-height: 40px !important;
+    border-radius: 10px !important;
+}
+
+body.page-dashboard .sidebar .brand {
+    padding: 3px 8px 25px !important;
+}
+
+body.page-dashboard .sidebar .brand-mark {
+    width: 38px !important;
+    height: 38px !important;
+    background: transparent !important;
+    color: #29465a !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+}
+
+body.page-dashboard .sidebar .brand-name {
+    color: #102333 !important;
+    font-size: 21px !important;
+}
+
+body.page-dashboard .sidebar .brand-subtitle {
+    color: #7a858b !important;
+    font-size: 10px !important;
+    letter-spacing: .02em !important;
+}
+
+body.page-dashboard .sidebar .nav-section + .nav-section {
+    margin-top: 18px !important;
+}
+
+body.page-dashboard .sidebar .nav-label {
+    color: #77838a !important;
+    font-size: 9px !important;
+    letter-spacing: .11em !important;
+}
+
+body.page-dashboard .sidebar .nav-item {
+    height: 38px !important;
+    min-height: 38px !important;
+    margin: 1px 0 !important;
+    border-radius: 10px !important;
+    color: #294253 !important;
+    font-size: 12px !important;
+}
+
+body.page-dashboard .sidebar .nav-item.active {
+    background: rgba(45,67,84,.075) !important;
+    color: #102b3d !important;
+    box-shadow: none !important;
+}
+
+body.page-dashboard .sidebar .nav-item:hover {
+    background: rgba(45,67,84,.045) !important;
+    transform: none !important;
+}
+
+body.page-dashboard .sidebar .nav-icon {
+    width: 21px !important;
+    height: 21px !important;
+}
+
+body.page-dashboard .sidebar .profile {
+    min-height: 52px !important;
+    padding: 10px 8px !important;
+}
+
+body.page-dashboard .sidebar .collapse-button {
+    right: -10px !important;
+    bottom: 82px !important;
+}
+
+body.page-dashboard .stats-grid,
+body.page-dashboard .dashboard-grid,
+body.page-dashboard .right-column,
+body.page-dashboard .left-column {
+    overflow: visible !important;
+}
+
+@media (max-width: 1180px) {
+    body.page-dashboard .dashboard-grid {
+        grid-template-columns: 1fr !important;
+    }
+    body.page-dashboard .right-column {
+        display: grid !important;
+        grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    }
+}
+
+@media (max-width: 760px) {
+    body.page-dashboard .sidebar {
+        width: 76px !important;
+        min-width: 76px !important;
+        flex-basis: 76px !important;
+    }
+    body.page-dashboard .main {
+        margin-left: 76px !important;
+    }
+    body.page-dashboard .content {
+        padding: 24px 16px 48px !important;
+    }
+}
