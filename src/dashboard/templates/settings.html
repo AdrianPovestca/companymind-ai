@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='pages/settings.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='platremo-design-system.css') }}">
 
+<link rel="stylesheet" href="{{ url_for('static', filename='platremo-app-shell.css') }}">
 </head>
 <body data-page="settings">
 <div class="app">
@@ -399,5 +400,6 @@ const hash=location.hash.slice(1);if(hash&&document.querySelector('.settings-tab
  window.addEventListener('pageshow',()=>{document.body.classList.remove('page-leaving');document.documentElement.style.scrollBehavior='auto'});
 })();
 </script>
+<script src="{{ url_for('static', filename='platremo-app-shell.js') }}" defer></script>
 </body>
 </html>
