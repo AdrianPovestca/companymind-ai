@@ -4647,3 +4647,22 @@ body[data-page="accounts"] .sidebar:focus-within {
     max-width: 232px !important;
   }
 }
+
+
+/* Final content offset: legacy page styles used 280px margins. */
+body[data-page="history"] .main,
+body[data-page="campaigns"] .main,
+body[data-page="review"] .main {
+  margin-left: var(--pr-shell-rail) !important;
+  width: calc(100% - var(--pr-shell-rail)) !important;
+  min-width: 0 !important;
+}
+
+@media (max-width: 760px) {
+  body[data-page="history"] .main,
+  body[data-page="campaigns"] .main,
+  body[data-page="review"] .main {
+    margin-left: 64px !important;
+    width: calc(100% - 64px) !important;
+  }
+}
