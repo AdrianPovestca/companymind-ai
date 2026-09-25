@@ -79,7 +79,7 @@
 
         <nav class="nav">
 
-            <a href="/dashboard" class="nav-item">
+            <a href="/email-agent" class="nav-item">
                 <span class="nav-icon">
                     <svg viewBox="0 0 24 24">
                         <circle cx="12" cy="12" r="4"></circle>
@@ -95,7 +95,7 @@
                 </span>
                 <span>Email Agent</span>
             </a>
-<a href="/dashboard" class="nav-item">
+<a href="/notifications" class="nav-item">
                 <span class="nav-icon">
                     <svg viewBox="0 0 24 24">
                         <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
@@ -827,7 +827,7 @@
  const pc=map[window.location.pathname];if(pc)document.body.classList.add(pc);
  let toggle=sidebar.querySelector('.collapse-button');
  if(!toggle){toggle=document.createElement('button');toggle.type='button';toggle.className='collapse-button';toggle.setAttribute('aria-label','Collapse sidebar');toggle.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 7-5 5 5 5"/></svg>';sidebar.appendChild(toggle)}
- const key='platremo-sidebar-v3',apply=c=>{app.classList.toggle('collapsed',c);toggle.setAttribute('aria-label',c?'Expand sidebar':'Collapse sidebar');toggle.title=c?'Expand sidebar':'Collapse sidebar'};
+ const key='platremo-sidebar-v4',apply=c=>{app.classList.toggle('collapsed',c);toggle.setAttribute('aria-label',c?'Expand sidebar':'Collapse sidebar');toggle.title=c?'Expand sidebar':'Collapse sidebar'};
  let c=false;try{c=localStorage.getItem(key)==='collapsed'}catch(e){}apply(c);
  if(!toggle.dataset.bound){toggle.dataset.bound='1';toggle.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const n=!app.classList.contains('collapsed');apply(n);try{localStorage.setItem(key,n?'collapsed':'expanded')}catch(e){}})}
  window.addEventListener('pageshow',()=>{document.body.classList.remove('page-leaving');document.documentElement.style.scrollBehavior='auto'});
