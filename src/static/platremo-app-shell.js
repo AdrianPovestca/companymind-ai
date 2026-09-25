@@ -93,6 +93,7 @@
     sidebar.classList.remove("collapsed");
 
     normalizeNavigation(sidebar);
+    normalizeStatuses();
 
     // One theme controller for every page. Capture phase prevents legacy page
     // handlers from toggling the theme a second time.
