@@ -420,3 +420,26 @@ body[data-page] .toast {
     gap: 16px !important;
   }
 }
+
+
+/* Ensure expanded navigation labels override the previous rail-only rules. */
+@media (min-width: 901px) {
+  body[data-page] .sidebar .brand-copy,
+  body[data-page] .sidebar .sidebar-logo-text,
+  body[data-page] .sidebar .profile-copy,
+  body[data-page] .sidebar .profile > div:not(.avatar):not(.account-switcher-avatar) {
+    display: block !important;
+  }
+  body[data-page] .sidebar .brand-name,
+  body[data-page] .sidebar .brand-subtitle,
+  body[data-page] .sidebar .brand-sub,
+  body[data-page] .sidebar .nav-label,
+  body[data-page] .sidebar .nav-section-title,
+  body[data-page] .sidebar .sidebar-label {
+    display: block !important;
+  }
+  body[data-page] .sidebar .nav-item > span:not(.nav-icon):not(.nav-badge):not(.badge),
+  body[data-page] .sidebar .nav-link > span:not(.nav-icon):not(.nav-badge):not(.badge) {
+    display: inline-block !important;
+  }
+}
