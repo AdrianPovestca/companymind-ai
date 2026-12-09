@@ -67,6 +67,14 @@
     });
   };
 
+  // Adds a consistent class to status pills so every page styles them alike.
+  const normalizeStatuses = () => {
+    document.querySelectorAll(".status, .status-pill, .badge[data-status]").forEach((el) => {
+      const value = (el.dataset.status || el.textContent || "").trim().toLowerCase().replace(/\s+/g, "-");
+      if (value) el.classList.add("status-" + value);
+    });
+  };
+
   const applyTheme = (dark) => {
     document.documentElement.classList.toggle("dark", dark);
     document.body.classList.toggle("dark", dark);

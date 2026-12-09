@@ -9,6 +9,11 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
+from dotenv import load_dotenv
+
+# Load a local .env (git-ignored) BEFORE any configuration is read.
+load_dotenv()
+
 from flask import Flask, jsonify, redirect, render_template, request, session
 from flask_cors import CORS
 from google_auth_oauthlib.flow import Flow

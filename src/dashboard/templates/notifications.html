@@ -11,6 +11,7 @@
 
 <link rel="stylesheet" href="{{ url_for('static', filename='platremo-app-shell.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='platremo-hub-refresh.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='platremo-ui.css') }}">
 </head>
 
 <body data-page="notifications">
@@ -1408,8 +1409,7 @@
 
         await Promise.all([
             loadStats(),
-            loadNotifications(),
-            loadStatus()
+            loadNotifications()
         ]);
 
         setTimeout(() => {
@@ -1446,7 +1446,6 @@
 
         loadStats();
         loadNotifications();
-        loadStatus();
 
     }, 15000);
 </script>

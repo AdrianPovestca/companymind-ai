@@ -1,0 +1,89 @@
+diff --git a/src/dashboard/templates/index.html b/src/dashboard/templates/index.html
+index 4a61423..daba647 100644
+--- a/src/dashboard/templates/index.html
++++ b/src/dashboard/templates/index.html
+@@ -325,20 +325,6 @@
+         </main>
+     </div>
+ 
+-    <script>
+-        const sidebar = document.getElementById('sidebar');
+-        const sidebarToggle = document.getElementById('sidebarToggle');
+-
+-        sidebarToggle.addEventListener('click', () => {
+-            sidebar.classList.toggle('collapsed');
+-            localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+-        });
+-
+-        // Restore sidebar state
+-        if (localStorage.getItem('sidebarCollapsed') === 'true') {
+-            sidebar.classList.add('collapsed');
+-        }
+-    </script>
+ <div class="toast" id="toast"></div>
+ <script src="{{ url_for('static', filename='platremo-app-shell.js') }}" defer></script>
+ </body>
+@@ -393,11 +379,12 @@
+ 
+     const app = $("app");
+     const sidebar = $("sidebar");
+-    const sidebarToggle = $("sidebarToggle");
++    const sidebarToggle = $("sidebarToggle"); // may be null: the app shell uses a hover rail
+ 
+     function applySidebarState(collapsed) {
+         app.classList.toggle("collapsed", collapsed);
+         sidebar.classList.toggle("collapsed", collapsed);
++        if (!sidebarToggle) return;
+         sidebarToggle.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
+         sidebarToggle.title = collapsed ? "Expand sidebar" : "Collapse sidebar";
+     }
+@@ -405,7 +392,7 @@
+     const sidebarSaved = localStorage.getItem("sidebarCollapsed") === "true";
+     applySidebarState(sidebarSaved);
+ 
+-    sidebarToggle.addEventListener("click", () => {
++    if (sidebarToggle) sidebarToggle.addEventListener("click", () => {
+         const next = !app.classList.contains("collapsed");
+         applySidebarState(next);
+         localStorage.setItem("sidebarCollapsed", next ? "true" : "false");
+diff --git a/src/dashboard/templates/notifications.html b/src/dashboard/templates/notifications.html
+index 535509f..9130e28 100644
+--- a/src/dashboard/templates/notifications.html
++++ b/src/dashboard/templates/notifications.html
+@@ -1408,8 +1408,7 @@
+ 
+         await Promise.all([
+             loadStats(),
+-            loadNotifications(),
+-            loadStatus()
++            loadNotifications()
+         ]);
+ 
+         setTimeout(() => {
+@@ -1446,7 +1445,6 @@
+ 
+         loadStats();
+         loadNotifications();
+-        loadStatus();
+ 
+     }, 15000);
+ </script>
+diff --git a/src/static/platremo-app-shell.js b/src/static/platremo-app-shell.js
+index 7ee53a8..24cd73d 100644
+--- a/src/static/platremo-app-shell.js
++++ b/src/static/platremo-app-shell.js
+@@ -67,6 +67,14 @@
+     });
+   };
+ 
++  // Adds a consistent class to status pills so every page styles them alike.
++  const normalizeStatuses = () => {
++    document.querySelectorAll(".status, .status-pill, .badge[data-status]").forEach((el) => {
++      const value = (el.dataset.status || el.textContent || "").trim().toLowerCase().replace(/\s+/g, "-");
++      if (value) el.classList.add("status-" + value);
++    });
++  };
++
+   const applyTheme = (dark) => {
+     document.documentElement.classList.toggle("dark", dark);
+     document.body.classList.toggle("dark", dark);

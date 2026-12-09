@@ -1,5 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>PlatRemo · Dashboard</title><link rel="stylesheet" href="{{ url_for('static', filename='pages/dashboard.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='platremo-design-system.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='platremo-app-shell.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='platremo-hub-refresh.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='platremo-ui.css') }}">
 </head><body data-page="dashboard">
     <div class="container" id="app">
         <!-- SIDEBAR -->
@@ -81,7 +82,7 @@
                 </div>
 
                 <div class="nav-section">
-                    <div class="nav-section-title">AI Agents</div>
+                    <div class="nav-section-title">Workspace settings</div>
                     <a href="/settings" class="nav-item">
                         <span class="nav-icon">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -152,7 +153,7 @@
                         <div class="stat-label">Total Emails</div>
                     </div>
                     <div class="stat-value" id="total">0</div>
-                    <div class="stat-change positive">↑ +12 today</div>
+                    <div class="stat-change" id="totalEmailsNote">Across your workspace</div>
                     <svg class="stat-chart" viewBox="0 0 300 40" preserveAspectRatio="none">
                         <polyline points="0,30 30,25 60,28 90,20 120,22 150,15 180,18 210,12 240,14 270,8 300,10" 
                                   fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -325,20 +326,6 @@
         </main>
     </div>
 
-    <script>
-        const sidebar = document.getElementById('sidebar');
-        const sidebarToggle = document.getElementById('sidebarToggle');
-
-        sidebarToggle.addEventListener('click', () => {
-            sidebar.classList.toggle('collapsed');
-            localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
-        });
-
-        // Restore sidebar state
-        if (localStorage.getItem('sidebarCollapsed') === 'true') {
-            sidebar.classList.add('collapsed');
-        }
-    </script>
 <div class="toast" id="toast"></div>
 <script src="{{ url_for('static', filename='platremo-app-shell.js') }}" defer></script>
 </body>
@@ -393,11 +380,12 @@
 
     const app = $("app");
     const sidebar = $("sidebar");
-    const sidebarToggle = $("sidebarToggle");
+    const sidebarToggle = $("sidebarToggle"); // may be null: the app shell uses a hover rail
 
     function applySidebarState(collapsed) {
         app.classList.toggle("collapsed", collapsed);
         sidebar.classList.toggle("collapsed", collapsed);
+        if (!sidebarToggle) return;
         sidebarToggle.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
         sidebarToggle.title = collapsed ? "Expand sidebar" : "Collapse sidebar";
     }
@@ -405,7 +393,7 @@
     const sidebarSaved = localStorage.getItem("sidebarCollapsed") === "true";
     applySidebarState(sidebarSaved);
 
-    sidebarToggle.addEventListener("click", () => {
+    if (sidebarToggle) sidebarToggle.addEventListener("click", () => {
         const next = !app.classList.contains("collapsed");
         applySidebarState(next);
         localStorage.setItem("sidebarCollapsed", next ? "true" : "false");
