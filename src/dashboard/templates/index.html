@@ -1,6 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>PlatRemo · Dashboard</title><link rel="stylesheet" href="{{ url_for('static', filename='pages/dashboard.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='platremo-design-system.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='platremo-app-shell.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='platremo-hub-refresh.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='platremo-ui.css') }}">
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>PlatRemo · Dashboard</title><link rel="stylesheet" href="{{ url_for('static', filename='pages/dashboard.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='platremo-ui.css') }}">
 </head><body data-page="dashboard">
     <div class="container" id="app">
         <!-- SIDEBAR -->
@@ -272,22 +270,7 @@
                         </span>
                         <a href="#" class="view-all">View all →</a>
                     </div>
-                    <div id="urgentList"><div class="empty-state">No urgent emails.</div></div><div class="notification-item">
-                        <div class="notification-avatar">R</div>
-                        <div class="notification-content">
-                            <div class="notification-title">Railway</div>
-                            <div class="notification-message">Deployment crashed for web in jubilant-vibrancy!</div>
-                        </div>
-                        <div class="notification-time">2 min ago</div>
-                    </div>
-                    <div class="notification-item">
-                        <div class="notification-avatar" style="background: linear-gradient(135deg, #73766A 0%, #9E6752 100%);">E</div>
-                        <div class="notification-content">
-                            <div class="notification-title">1 email waiting for your review</div>
-                            <div class="notification-message">Check the human review queue.</div>
-                        </div>
-                        <div class="notification-time">5 min ago</div>
-                    </div>
+                    <div id="urgentList"><div class="empty-state">No urgent emails.</div></div>
                 <div class="review-mini" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-light)"><div class="card-title" style="margin-bottom:8px"><span>Human Review</span><a href="/review" class="view-all">View all →</a></div><div id="reviewList"><div class="empty-state">No emails waiting for review.</div></div></div>
                 </div>
             </div>
