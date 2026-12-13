@@ -4,29 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Settings · PlatRemo</title>
+    <script src="{{ url_for('static', filename='platremo-theme.js') }}"></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='pages/settings.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='platremo-ui.css') }}">
 </head>
 <body data-page="settings">
 <div class="app">
-<aside class="sidebar">
-<a class="brand" href="/dashboard"><div class="logo">P</div><div><div class="brand-name">PlatRemo</div><span class="brand-sub">AI EMAIL PLATFORM</span></div></a>
-<div class="nav-label">Workspace</div>
-<nav class="nav">
-<a class="nav-link" href="/dashboard"><span class="nav-icon">⌂</span>Overview</a>
-<a class="nav-link" href="/history"><span class="nav-icon">◷</span>History</a>
-<a class="nav-link" href="/campaigns"><span class="nav-icon">✦</span>Campaigns</a>
-<a class="nav-link" href="/review"><span class="nav-icon">✓</span>Human Review</a>
-</nav>
-<div class="nav-label">AI Agents</div>
-<nav class="nav">
-<a class="nav-link" href="/email-agent"><span class="nav-icon">✉</span>Email Agent</a>
-<a class="nav-link" href="/notifications"><span class="nav-icon">⌁</span>Notifications</a>
-</nav>
-<div class="nav-spacer"></div>
-<nav class="nav"><a class="nav-link active" href="/settings"><span class="nav-icon">⚙</span>Settings</a></nav>
-<div class="profile"><div class="avatar">AP</div><div><div class="profile-name">Adrian Povestca</div><div class="profile-plan">Free Plan</div></div></div>
-</aside>
+{% set nav_active = 'settings' %}{% include '_sidebar.html' %}
 
 <main class="main">
 <header class="topbar"><div class="search"><span>⌕</span>Search settings</div><div class="top-actions"><button class="icon-btn" id="themeBtn" title="Toggle theme">◐</button></div></header>
@@ -313,16 +297,7 @@ function save(){
  localStorage.setItem(KEY,JSON.stringify(settings));
  fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({settings})}).catch(()=>{});
 }
-function applyTheme(value){
- const dark=value==="dark"||(value==="system"&&!window.matchMedia("(prefers-color-scheme:light)").matches);
- document.documentElement.style.setProperty("--bg",dark?"#20212B":"#F8F8F4");
- document.documentElement.style.setProperty("--panel",dark?"#262731":"#FFFFFF");
- document.documentElement.style.setProperty("--panel2",dark?"#2B2C37":"#F1F1EC");
- document.documentElement.style.setProperty("--text",dark?"#F8F8F4":"#20212B");
- document.documentElement.style.setProperty("--muted",dark?"#92948B":"#73766A");
- document.documentElement.style.setProperty("--line",dark?"rgba(248,248,244,.09)":"rgba(45,67,84,.11)");
- document.body.style.background=dark?"#20212B":"#F8F8F4";
-}
+function applyTheme(value){ if(window.PlatRemoTheme) PlatRemoTheme.set(value); }
 document.querySelectorAll(".settings-tab").forEach(tab=>tab.addEventListener("click",()=>{
  document.querySelectorAll(".settings-tab").forEach(x=>x.classList.remove("active"));
  document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
@@ -342,9 +317,8 @@ if(settings.workspaceName)workspaceName.value=settings.workspaceName;if(settings
 document.getElementById("saveGeneral").onclick=()=>{settings.workspaceName=workspaceName.value.trim()||"PlatRemo";settings.timezone=timezone.value;settings.dateFormat=dateFormat.value;save();showToast("Workspace settings saved")};
 const campaignSpeed=document.getElementById("campaignSpeed");if(settings.campaignSpeed)campaignSpeed.value=settings.campaignSpeed;
 document.getElementById("saveCampaigns").onclick=()=>{settings.campaignSpeed=campaignSpeed.value;save();showToast("Campaign defaults saved")};
-const theme=document.getElementById("theme");theme.value=settings.theme||"dark";applyTheme(theme.value);
+const theme=document.getElementById("theme");theme.value=(window.PlatRemoTheme?PlatRemoTheme.get():"system");
 theme.onchange=()=>{settings.theme=theme.value;save();applyTheme(theme.value);showToast("Theme saved")};
-document.getElementById("themeBtn").onclick=()=>{theme.value=theme.value==="dark"?"light":"dark";settings.theme=theme.value;save();applyTheme(theme.value)};
 document.getElementById("resetPrefs").onclick=()=>{if(confirm("Reset local PlatRemo preferences?")){localStorage.removeItem(KEY);location.reload()}};
 document.getElementById("deleteWorkspace").onclick=()=>showToast("Workspace deletion is not enabled yet");
 document.getElementById("auditLogBtn").onclick=async()=>{
@@ -371,7 +345,7 @@ async function loadRemoteSettings(){
   if(settings.timezone)timezone.value=settings.timezone;
   if(settings.dateFormat)dateFormat.value=settings.dateFormat;
   if(settings.campaignSpeed)campaignSpeed.value=settings.campaignSpeed;
-  if(settings.theme){theme.value=settings.theme;applyTheme(theme.value);}
+  if(settings.theme){theme.value=settings.theme;applyTheme(settings.theme);}
 
   document.querySelectorAll(".toggle").forEach(toggle=>{
    const key=toggle.dataset.key;
@@ -385,14 +359,6 @@ const hash=location.hash.slice(1);if(hash&&document.querySelector('.settings-tab
 </script>
 
 
-<script id="platremo-canonical-navigation">
-(function(){
- const app=document.querySelector('.app'),sidebar=document.querySelector('.sidebar');if(!app||!sidebar)return;
- const map={'/':'page-dashboard','/dashboard':'page-dashboard','/history':'page-history','/campaigns':'page-campaigns','/review':'page-review','/email-agent':'page-email-agent','/email_agent':'page-email-agent','/notifications':'page-notifications','/settings':'page-settings','/accounts':'page-accounts'};
- const pc=map[window.location.pathname];if(pc)document.body.classList.add(pc);
- window.addEventListener('pageshow',()=>{document.body.classList.remove('page-leaving');document.documentElement.style.scrollBehavior='auto'});
-})();
-</script>
-<script src="{{ url_for('static', filename='platremo-app-shell.js') }}" defer></script>
+<script src="{{ url_for('static', filename='platremo-shell.js') }}" defer></script>
 </body>
 </html>

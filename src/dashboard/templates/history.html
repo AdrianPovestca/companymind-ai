@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PlatRemo · History</title>
+    <script src="{{ url_for('static', filename='platremo-theme.js') }}"></script>
 
         <link rel="stylesheet" href="{{ url_for('static', filename='pages/history.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='platremo-ui.css') }}">
@@ -12,124 +13,7 @@
 <body data-page="history">
 <div class="app">
 
-    <aside class="sidebar">
-
-        <a href="/dashboard" class="brand">
-            <div class="brand-mark"></div>
-
-            <div class="brand-copy">
-                <div class="brand-name">PlatRemo</div>
-                <div class="brand-subtitle">AI Email Platform</div>
-            </div>
-        </a>
-
-        <div class="sidebar-label">Workspace</div>
-
-        <nav class="nav">
-
-            <a href="/dashboard" class="nav-item">
-                <span class="nav-icon">
-                    <svg viewBox="0 0 24 24">
-                        <rect x="4" y="4" width="6" height="6" rx="1"></rect>
-                        <rect x="14" y="4" width="6" height="6" rx="1"></rect>
-                        <rect x="4" y="14" width="6" height="6" rx="1"></rect>
-                        <rect x="14" y="14" width="6" height="6" rx="1"></rect>
-                    </svg>
-                </span>
-                <span>Overview</span>
-            </a>
-
-            <a href="/history" class="nav-item active">
-                <span class="nav-icon">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M5 7h14"></path>
-                        <path d="M5 12h14"></path>
-                        <path d="M5 17h9"></path>
-                    </svg>
-                </span>
-                <span>History</span>
-                <span class="badge" id="history-badge">0</span>
-            </a>
-
-            <a href="/campaigns" class="nav-item">
-                <span class="nav-icon">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M4 12l16-8-5 16-4-7-7-1z"></path>
-                        <path d="M11 13l4-4"></path>
-                    </svg>
-                </span>
-                <span>Campaigns</span>
-            </a>
-
-            <a href="/review" class="nav-item">
-                <span class="nav-icon">
-                    <svg viewBox="0 0 24 24">
-                        <circle cx="12" cy="12" r="8"></circle>
-                        <path d="M12 8v4l3 2"></path>
-                    </svg>
-                </span>
-                <span>Human Review</span>
-                <span class="badge" id="review-badge">0</span>
-            </a>
-
-        </nav>
-
-        <div class="sidebar-label pr-inline-1">AI Agents</div>
-
-        <nav class="nav">
-
-            <a href="/email-agent" class="nav-item">
-                <span class="nav-icon">
-                    <svg viewBox="0 0 24 24">
-                        <circle cx="12" cy="12" r="4"></circle>
-                        <path d="M12 2v3"></path>
-                        <path d="M12 19v3"></path>
-                        <path d="M2 12h3"></path>
-                        <path d="M19 12h3"></path>
-                        <path d="M5 5l2 2"></path>
-                        <path d="M17 17l2 2"></path>
-                        <path d="M19 5l-2 2"></path>
-                        <path d="M7 17l-2 2"></path>
-                    </svg>
-                </span>
-                <span>Email Agent</span>
-            </a>
-<a href="/notifications" class="nav-item">
-                <span class="nav-icon">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
-                        <path d="M10 21h4"></path>
-                    </svg>
-                </span>
-                <span>Notifications</span>
-                <span class="badge">0</span>
-            </a>
-
-        </nav>
-
-        <div class="sidebar-spacer"></div>
-
-        <nav class="nav">
-            <a href="/settings" class="nav-item">
-                <span class="nav-icon">
-                    <svg viewBox="0 0 24 24">
-                        <circle cx="12" cy="12" r="3"></circle>
-                        <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-2.6V20a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1-1.8-1.8.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H6v-2.6h.2a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1 1.8-1.8.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6V6h2.6v.2a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.8 1.8-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v2.6h-.2a1.7 1.7 0 0 0-1.6 1z"></path>
-                    </svg>
-                </span>
-                <span>Settings</span>
-            </a>
-        </nav>
-
-        <div class="profile">
-            <div class="avatar">AP</div>
-            <div class="profile-copy">
-                <div class="profile-name">Adrian Povestca</div>
-                <div class="profile-plan">Free Plan</div>
-            </div>
-        </div>
-
-    </aside>
+    {% set nav_active = 'history' %}{% include '_sidebar.html' %}
 
     <main class="main">
     <header class="history-header">
@@ -530,7 +414,7 @@
                 email => String(email.decision_intent || "").toLowerCase() === "spam"
             ).length;
 
-            $("history-badge").textContent = stats.total ?? 0;
+            $("historyBadge").textContent = stats.total ?? 0;
         } catch (error) {
             console.error("History stats error:", error);
         }
@@ -544,7 +428,7 @@
 
             const data = await response.json();
 
-            $("review-badge").textContent =
+            $("reviewBadge").textContent =
                 data.count ?? 0;
         } catch (error) {
             console.error(
@@ -590,7 +474,7 @@
                 String(email.decision_intent || "").toLowerCase() === "spam"
             ).length;
 
-            $("history-badge").textContent = data.count ?? allEmails.length;
+            $("historyBadge").textContent = data.count ?? allEmails.length;
 
         } catch (error) {
             console.error("Email history error:", error);
@@ -761,14 +645,6 @@
 
 
 
-<script id="platremo-canonical-navigation">
-(function(){
- const app=document.querySelector('.app'),sidebar=document.querySelector('.sidebar');if(!app||!sidebar)return;
- const map={'/':'page-dashboard','/dashboard':'page-dashboard','/history':'page-history','/campaigns':'page-campaigns','/review':'page-review','/email-agent':'page-email-agent','/email_agent':'page-email-agent','/notifications':'page-notifications','/settings':'page-settings','/accounts':'page-accounts'};
- const pc=map[window.location.pathname];if(pc)document.body.classList.add(pc);
- window.addEventListener('pageshow',()=>{document.body.classList.remove('page-leaving');document.documentElement.style.scrollBehavior='auto'});
-})();
-</script>
-<script src="{{ url_for('static', filename='platremo-app-shell.js') }}" defer></script>
+<script src="{{ url_for('static', filename='platremo-shell.js') }}" defer></script>
 </body>
 </html>

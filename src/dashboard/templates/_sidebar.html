@@ -1,0 +1,70 @@
+{# Shared sidebar for every PlatRemo page. Set `nav_active` before including. #}
+<aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <a href="/dashboard" class="brand" title="PlatRemo">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span class="brand-copy">
+            <span class="brand-name">PlatRemo</span>
+            <span class="brand-subtitle">AI Email Platform</span>
+        </span>
+    </a>
+
+    <nav class="sidebar-nav" aria-label="Workspace">
+        <div class="nav-section">
+            <div class="nav-section-title">Workspace</div>
+            <a href="/dashboard" class="nav-item{% if nav_active == 'dashboard' %} active{% endif %}"{% if nav_active == 'dashboard' %} aria-current="page"{% endif %} title="Overview">
+                <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"></rect><rect x="14" y="4" width="6" height="6" rx="1"></rect><rect x="4" y="14" width="6" height="6" rx="1"></rect><rect x="14" y="14" width="6" height="6" rx="1"></rect></svg></span>
+                <span class="nav-text">Overview</span>
+            </a>
+            <a href="/history" class="nav-item{% if nav_active == 'history' %} active{% endif %}"{% if nav_active == 'history' %} aria-current="page"{% endif %} title="History">
+                <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"></path><path d="M4 12h16"></path><path d="M4 17h10"></path><path d="M17 16v4"></path><path d="M15 18h4"></path></svg></span>
+                <span class="nav-text">History</span><span class="nav-badge" id="historyBadge"></span>
+            </a>
+            <a href="/campaigns" class="nav-item{% if nav_active == 'campaigns' %} active{% endif %}"{% if nav_active == 'campaigns' %} aria-current="page"{% endif %} title="Campaigns">
+                <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v14H5z"></path><path d="M8 9h8"></path><path d="M8 13h5"></path></svg></span>
+                <span class="nav-text">Campaigns</span>
+            </a>
+            <a href="/review" class="nav-item{% if nav_active == 'review' %} active{% endif %}"{% if nav_active == 'review' %} aria-current="page"{% endif %} title="Human Review">
+                <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"></circle><path d="m8.7 12 2.2 2.2 4.5-4.5"></path></svg></span>
+                <span class="nav-text">Human Review</span><span class="nav-badge" id="reviewBadge"></span>
+            </a>
+        </div>
+        <div class="nav-section">
+            <div class="nav-section-title">AI Agents</div>
+            <a href="/email-agent" class="nav-item{% if nav_active == 'agent' %} active{% endif %}"{% if nav_active == 'agent' %} aria-current="page"{% endif %} title="Email Agent">
+                <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2"></rect><path d="M8 10h8"></path><path d="M8 14h5"></path></svg></span>
+                <span class="nav-text">Email Agent</span>
+            </a>
+            <a href="/notifications" class="nav-item{% if nav_active == 'notifications' %} active{% endif %}"{% if nav_active == 'notifications' %} aria-current="page"{% endif %} title="Notifications">
+                <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg></span>
+                <span class="nav-text">Notifications</span><span class="nav-badge" id="notificationBadge"></span>
+            </a>
+        </div>
+    </nav>
+
+    <div class="sidebar-footer">
+        <a href="/settings" class="nav-item{% if nav_active == 'settings' %} active{% endif %}"{% if nav_active == 'settings' %} aria-current="page"{% endif %} title="Settings">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.5 1.5-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.2h-2.1v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1-1.5-1.5.1-.1A1.7 1.7 0 0 0 9 15a1.7 1.7 0 0 0-1.5-1H7.3v-2.1h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1 1.5-1.5.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.2h2.1v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.5 1.5-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2V14h-.2a1.7 1.7 0 0 0-1.5 1Z"></path></svg></span>
+            <span class="nav-text">Settings</span>
+        </a>
+
+        <div class="user-profile profile" id="profileSwitcher" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false">
+            <div class="user-avatar avatar" id="profileAvatar">·</div>
+            <div class="user-info">
+                <p id="profileName">Loading…</p>
+                <span id="profileWorkspace"></span>
+            </div>
+        </div>
+
+        <div class="account-menu" id="accountMenu" role="menu">
+            <div class="account-menu-label">Signed in as</div>
+            <div class="account-menu-current">
+                <div class="account-menu-dot"></div>
+                <div><strong id="menuUserName">—</strong><span id="menuUserEmail"></span></div>
+            </div>
+            <div class="account-menu-label">Workspace</div>
+            <div id="workspaceList"></div>
+            <button class="account-menu-link" type="button" id="settingsLink">Workspace settings</button>
+            <button class="account-menu-link" type="button" id="logoutButton">Sign out</button>
+        </div>
+    </div>
+</aside>

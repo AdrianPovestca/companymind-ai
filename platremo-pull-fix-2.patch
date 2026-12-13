@@ -1,0 +1,66 @@
+diff --git a/src/static/platremo-shell.js b/src/static/platremo-shell.js
+index 7f8df36..cd60b46 100644
+--- a/src/static/platremo-shell.js
++++ b/src/static/platremo-shell.js
+@@ -141,6 +141,10 @@
+     }
+     return false;
+   }
++  function setMain(prop, value) {
++    if (!mainEl) return;
++    if (value === null) mainEl.style.removeProperty(prop); else mainEl.style.setProperty(prop, value, "important");
++  }
+   function ease(raw) { return MAX * (1 - Math.exp(-raw / 180)); }
+ 
+   function render() {
+@@ -160,7 +164,7 @@
+         p.style.transform = "translateY(" + ((dir > 0 ? 1 : -1) * (1 - t) * 8) + "px) rotate(" + (-18 - t * 8) + "deg) scale(" + (0.6 + t * 0.4) + ")";
+       }
+     });
+-    mainEl.style.transform = "translateY(" + (dir > 0 ? -pull : pull) + "px)";
++    setMain("transform", "translateY(" + (dir > 0 ? -pull : pull) + "px)");
+   }
+ 
+   function settle() {
+@@ -170,10 +174,10 @@
+     document.body.classList.remove("px-pulling");
+     if (!mainEl || !g) { reset(); return; }
+     var h = pull;
+-    mainEl.style.transition = "transform .46s cubic-bezier(.2,.9,.25,1)";
++    setMain("transition", "transform .46s cubic-bezier(.2,.9,.25,1)");
+     g.el.style.transition = "height .46s cubic-bezier(.2,.9,.25,1)";
+     requestAnimationFrame(function () {
+-      mainEl.style.transform = "translateY(0)";
++      setMain("transform", "translateY(0)");
+       g.el.style.height = "0px";
+     });
+     if (launch) { g.plane.style.animation = ""; g.plane.style.opacity = ""; g.plane.style.transform = ""; g.el.classList.add("launch"); }
+@@ -185,7 +189,7 @@
+   }
+   function reset() {
+     pull = 0; dir = 0;
+-    if (mainEl) { mainEl.style.transition = ""; mainEl.style.transform = ""; }
++    setMain("transition", null); setMain("transform", null);
+     Object.keys(gaps).forEach(function (k) {
+       var g = gaps[k]; g.el.style.transition = ""; g.el.style.height = "0px"; g.el.classList.remove("launch");
+       g.plane.style.animation = ""; g.plane.style.transition = ""; g.plane.style.opacity = ""; g.plane.style.transform = "";
+@@ -200,7 +204,7 @@
+       if ((d > 0 && !atBottom()) || (d < 0 && !atTop())) return false;
+       if (innerCanScroll(target, dy)) return false;
+       active = true; dir = d; raw = 0;
+-      if (mainEl) { mainEl.style.transition = ""; }
++      setMain("transition", null);
+       Object.keys(gaps).forEach(function (k) { gaps[k].el.style.transition = ""; });
+       document.body.classList.add("px-pulling");
+     }
+diff --git a/src/static/platremo-ui.css b/src/static/platremo-ui.css
+index 9bd224b..60cb50a 100644
+--- a/src/static/platremo-ui.css
++++ b/src/static/platremo-ui.css
+@@ -715,3 +715,6 @@ html body { overscroll-behavior: none; min-height: 100vh; }
+ body.px-pulling :is(.main, .main-content) { will-change: transform; }
+ @media (prefers-reduced-motion: reduce) { .px-pull-gap { display: none; } }
+ @media (max-width: 860px) { .px-pull-gap { left: var(--px-rail); } }
++
++/* while pulling, page entrance animations must not hold the transform */
++body.px-pulling :is(.main, .main-content), body.px-pulling :is(.main, .main-content) > * { animation: none !important; }

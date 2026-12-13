@@ -3,24 +3,13 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PlatRemo · Email Accounts</title>
+    <script src="{{ url_for('static', filename='platremo-theme.js') }}"></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='pages/accounts.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='platremo-ui.css') }}">
 </head>
 <body data-page="accounts">
 <div class="app">
-<aside class="sidebar">
-<a href="/dashboard" class="brand"><div class="brand-mark">P</div><div class="brand-name">PlatRemo</div></a>
-<div class="nav-label">Workspace</div>
-<a href="/dashboard" class="nav-item"><span class="nav-icon">⌂</span><span>Overview</span></a>
-<a href="/history" class="nav-item"><span class="nav-icon">◷</span><span>History</span></a>
-<a href="/campaigns" class="nav-item"><span class="nav-icon">✦</span><span>Campaigns</span></a>
-<a href="/review" class="nav-item"><span class="nav-icon">✓</span><span>Human Review</span></a>
-<a href="/accounts" class="nav-item active"><span class="nav-icon">◎</span><span>Email Accounts</span></a>
-<div class="pr-inline-1 nav-label">AI Agents</div>
-<a href="/email-agent" class="nav-item"><span class="nav-icon">✉</span><span>Email Agent</span></a>
-<a href="/notifications" class="nav-item"><span class="nav-icon">⌁</span><span>Notifications</span></a>
-<div class="sidebar-spacer"></div><div class="profile"><div class="avatar">A</div><div><div class="profile-name">Adrian</div><div class="profile-role">Workspace</div></div></div>
-</aside>
+{% set nav_active = 'settings' %}{% include '_sidebar.html' %}
 <main class="main">
 <div class="topbar"><button class="icon-btn" id="themeToggle" aria-label="Toggle theme">◐</button></div>
 <section class="page-head"><div class="eyebrow">Connections</div><h1>Email Accounts.</h1><p class="subtitle">Manage the Gmail inboxes connected to this workspace. Each account keeps its own OAuth credentials and can be assigned to agents and campaigns.</p></section>
@@ -72,13 +61,5 @@ const params=new URLSearchParams(location.search);if(params.get("connected")==="
 loadAccounts();
 </script>
 
-<script id="platremo-canonical-navigation">
-(function(){
- const app=document.querySelector('.app'),sidebar=document.querySelector('.sidebar');if(!app||!sidebar)return;
- const map={'/':'page-dashboard','/dashboard':'page-dashboard','/history':'page-history','/campaigns':'page-campaigns','/review':'page-review','/email-agent':'page-email-agent','/email_agent':'page-email-agent','/notifications':'page-notifications','/settings':'page-settings','/accounts':'page-accounts'};
- const pc=map[window.location.pathname];if(pc)document.body.classList.add(pc);
- window.addEventListener('pageshow',()=>{document.body.classList.remove('page-leaving');document.documentElement.style.scrollBehavior='auto'});
-})();
-</script>
-<script src="{{ url_for('static', filename='platremo-app-shell.js') }}" defer></script>
+<script src="{{ url_for('static', filename='platremo-shell.js') }}" defer></script>
 </body></html>

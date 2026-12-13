@@ -1,0 +1,184 @@
+diff --git a/src/static/platremo-shell.js b/src/static/platremo-shell.js
+index d6aab51..7f8df36 100644
+--- a/src/static/platremo-shell.js
++++ b/src/static/platremo-shell.js
+@@ -99,3 +99,132 @@
+   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
+   else init();
+ })();
++
++/* ---------------------------------------------------------------------------
++   Pull effect: native rubber-band is disabled (overscroll-behavior), so past the
++   top/bottom the page gently stretches, a paper plane appears, and on release the
++   page springs back by itself while the plane flies away — inside the gap only.
++   --------------------------------------------------------------------------- */
++(function () {
++  "use strict";
++  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
++
++  var PLANE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10.5l7 2.5 2.5 7L21 3Z"/><path d="m10 13 11-10"/></svg>';
++  var MAX = 120, LAUNCH_AT = 56, RELEASE_MS = 150;
++  var pull = 0, dir = 0, timer = null, active = false, startY = null;
++  var gaps = {}, mainEl = null;
++
++  function makeGap(side) {
++    var g = document.createElement("div");
++    g.className = "px-pull-gap " + side;
++    g.setAttribute("aria-hidden", "true");
++    var p = document.createElement("div");
++    p.className = "px-plane"; p.innerHTML = PLANE;
++    g.appendChild(p);
++    document.body.appendChild(g);
++    return { el: g, plane: p };
++  }
++  function atTop() { return (window.scrollY || document.documentElement.scrollTop) <= 0; }
++  function atBottom() {
++    var de = document.documentElement;
++    return (window.scrollY || de.scrollTop) + window.innerHeight >= Math.max(de.scrollHeight, document.body.scrollHeight) - 1;
++  }
++  /* is some inner scroller (list, table, textarea) still able to scroll this way? */
++  function innerCanScroll(el, dy) {
++    while (el && el !== document.body && el !== document.documentElement) {
++      var s = getComputedStyle(el);
++      if (/(auto|scroll)/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 1) {
++        if (dy > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1) return true;
++        if (dy < 0 && el.scrollTop > 0) return true;
++      }
++      el = el.parentElement;
++    }
++    return false;
++  }
++  function ease(raw) { return MAX * (1 - Math.exp(-raw / 180)); }
++
++  function render() {
++    if (!mainEl) mainEl = document.querySelector(".main, .main-content");
++    if (!mainEl) return;
++    var side = dir > 0 ? "bottom" : "top";
++    ["top", "bottom"].forEach(function (k) {
++      if (!gaps[k]) gaps[k] = makeGap(k);
++      var on = k === side && pull > 0;
++      gaps[k].el.style.height = on ? pull + "px" : "0px";
++      gaps[k].el.classList.remove("launch");
++      var p = gaps[k].plane;
++      if (on) {
++        var t = Math.min(pull / LAUNCH_AT, 1);
++        p.style.animation = "none";
++        p.style.opacity = String(Math.min(t * 1.2, 1));
++        p.style.transform = "translateY(" + ((dir > 0 ? 1 : -1) * (1 - t) * 8) + "px) rotate(" + (-18 - t * 8) + "deg) scale(" + (0.6 + t * 0.4) + ")";
++      }
++    });
++    mainEl.style.transform = "translateY(" + (dir > 0 ? -pull : pull) + "px)";
++  }
++
++  function settle() {
++    var side = dir > 0 ? "bottom" : "top";
++    var launch = pull >= LAUNCH_AT, g = gaps[side];
++    active = false;
++    document.body.classList.remove("px-pulling");
++    if (!mainEl || !g) { reset(); return; }
++    var h = pull;
++    mainEl.style.transition = "transform .46s cubic-bezier(.2,.9,.25,1)";
++    g.el.style.transition = "height .46s cubic-bezier(.2,.9,.25,1)";
++    requestAnimationFrame(function () {
++      mainEl.style.transform = "translateY(0)";
++      g.el.style.height = "0px";
++    });
++    if (launch) { g.plane.style.animation = ""; g.plane.style.opacity = ""; g.plane.style.transform = ""; g.el.classList.add("launch"); }
++    else { g.plane.style.transition = "opacity .2s"; g.plane.style.opacity = "0"; }
++    setTimeout(function () {
++      reset();
++    }, launch ? 640 : 480);
++    pull = 0;
++  }
++  function reset() {
++    pull = 0; dir = 0;
++    if (mainEl) { mainEl.style.transition = ""; mainEl.style.transform = ""; }
++    Object.keys(gaps).forEach(function (k) {
++      var g = gaps[k]; g.el.style.transition = ""; g.el.style.height = "0px"; g.el.classList.remove("launch");
++      g.plane.style.animation = ""; g.plane.style.transition = ""; g.plane.style.opacity = ""; g.plane.style.transform = "";
++    });
++  }
++
++  var raw = 0;
++  function push(dy, target) {
++    if (!dy) return false;
++    var d = dy > 0 ? 1 : -1;
++    if (!active) {
++      if ((d > 0 && !atBottom()) || (d < 0 && !atTop())) return false;
++      if (innerCanScroll(target, dy)) return false;
++      active = true; dir = d; raw = 0;
++      if (mainEl) { mainEl.style.transition = ""; }
++      Object.keys(gaps).forEach(function (k) { gaps[k].el.style.transition = ""; });
++      document.body.classList.add("px-pulling");
++    }
++    raw += (d === dir ? 1 : -1) * Math.abs(dy) * 0.9;
++    if (raw <= 0) { raw = 0; pull = 0; render(); settle(); return true; }
++    pull = ease(raw);
++    render();
++    clearTimeout(timer);
++    timer = setTimeout(settle, RELEASE_MS);
++    return true;
++  }
++
++  window.addEventListener("wheel", function (e) {
++    if (e.ctrlKey) return;
++    // let scrolling inside the page keep working normally; only react at the very edges
++    push(e.deltaY, e.target);
++  }, { passive: true });
++
++  window.addEventListener("touchstart", function (e) { startY = e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
++  window.addEventListener("touchmove", function (e) {
++    if (startY === null) return;
++    var y = e.touches[0].clientY, dy = startY - y;     // finger up (dy>0) = scrolling down
++    startY = y;
++    push(dy * 2, e.target);
++  }, { passive: true });
++  window.addEventListener("touchend", function () { startY = null; if (active) { clearTimeout(timer); settle(); } }, { passive: true });
++})();
+diff --git a/src/static/platremo-ui.css b/src/static/platremo-ui.css
+index de328ed..9bd224b 100644
+--- a/src/static/platremo-ui.css
++++ b/src/static/platremo-ui.css
+@@ -676,3 +676,42 @@ html body button.sidebar-toggle, html body button.collapse-button, html body [hi
+ 
+ /* the filled dot in front of dashboard card titles is decoration: drop it */
+ .notifications-card .card-title > span > svg, .activity-card .card-title > span > svg { display: none !important; }
++
++/* ====================================================================
++   v4 — logo dot fix, no white overscroll bars, paper-plane pull effect
++   ==================================================================== */
++
++/* History drew two decorative circles on the logo: remove them, show the letter */
++html body .sidebar .brand-mark::before, html body .sidebar .brand-mark::after { content: none !important; display: none !important; }
++html body .sidebar .brand-mark { font-size: 15px !important; font-weight: 700 !important; line-height: 1 !important; text-indent: 0 !important; overflow: hidden; }
++
++/* The page behind everything always has the theme colour, so no white ever shows */
++html { background: var(--px-bg) !important; overscroll-behavior: none; }
++html body { overscroll-behavior: none; min-height: 100vh; }
++
++/* ---- pull effect: the page springs back, a paper plane flies out of the gap ---- */
++.px-pull-gap {
++  position: fixed; left: var(--px-rail); right: 0; height: 0; overflow: hidden; z-index: 5; pointer-events: none;
++  background: var(--px-bg); display: grid; place-items: center; color: var(--px-accent);
++}
++.px-pull-gap.top { top: 0; }
++.px-pull-gap.bottom { bottom: 0; }
++.px-pull-gap .px-plane { width: 26px; height: 26px; opacity: 0; transform: translateY(8px) rotate(-18deg) scale(.6); transition: none; will-change: transform, opacity; }
++.px-pull-gap .px-plane svg { width: 100%; height: 100%; display: block; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
++.px-pull-gap.top .px-plane { transform: translateY(-8px) rotate(-18deg) scale(.6); }
++/* flight: stays inside the gap (overflow hidden), so it never shows over the page */
++.px-pull-gap.launch .px-plane { animation: px-fly .62s cubic-bezier(.5, 0, .75, .4) forwards; }
++.px-pull-gap.top.launch .px-plane { animation-name: px-fly-top; }
++@keyframes px-fly {
++  0%   { opacity: 1; transform: translate(0, 0) rotate(-24deg) scale(1); }
++  40%  { opacity: 1; transform: translate(60px, -10px) rotate(-14deg) scale(1.05); }
++  100% { opacity: 0; transform: translate(70vw, -26px) rotate(-8deg) scale(.9); }
++}
++@keyframes px-fly-top {
++  0%   { opacity: 1; transform: translate(0, 0) rotate(-24deg) scale(1); }
++  40%  { opacity: 1; transform: translate(60px, 8px) rotate(-30deg) scale(1.05); }
++  100% { opacity: 0; transform: translate(70vw, 22px) rotate(-36deg) scale(.9); }
++}
++body.px-pulling :is(.main, .main-content) { will-change: transform; }
++@media (prefers-reduced-motion: reduce) { .px-pull-gap { display: none; } }
++@media (max-width: 860px) { .px-pull-gap { left: var(--px-rail); } }
