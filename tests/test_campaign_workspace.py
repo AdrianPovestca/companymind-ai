@@ -4,9 +4,18 @@ from src.campaign_database import create_campaign, get_campaign
 from src.campaign_sender import CampaignSender
 
 
+class _StubGmail:
+    """These tests check workspace/account guards, not Gmail itself."""
+
+    def __init__(self, **kwargs):
+        self.account_id = kwargs.get("account_id")
+        self.workspace_id = kwargs.get("workspace_id")
+
+
 @pytest.fixture()
 def campaign_db(tmp_path, monkeypatch):
     monkeypatch.setenv("DB_PATH", str(tmp_path / "emails.db"))
+    monkeypatch.setattr("src.campaign_sender.GmailEmailConnector", _StubGmail)
 
 
 def test_campaign_persists_workspace_and_account_scope(campaign_db):

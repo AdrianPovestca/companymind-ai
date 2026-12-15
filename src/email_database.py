@@ -26,36 +26,16 @@ from src.email_models import Email
 # PATHS
 # ================================================================
 
+from src.config import emails_db_path
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-DEFAULT_DB_PATH = BASE_DIR / "emails.db"
+DEFAULT_DB_PATH = BASE_DIR / "emails.db"  # kept for older imports
 
 
 def get_db_path() -> Path:
-    """
-    Return the configured SQLite database path.
-
-    DB_PATH can be either:
-    - an absolute path
-    - a relative path, resolved from the project root
-    """
-
-    configured_path = os.getenv(
-        "DB_PATH",
-        "",
-    ).strip()
-
-    if not configured_path:
-        return DEFAULT_DB_PATH
-
-    path = Path(
-        configured_path
-    )
-
-    if not path.is_absolute():
-        path = BASE_DIR / path
-
-    return path
+    """Return the configured SQLite database path (see src/config.py)."""
+    return emails_db_path()
 
 
 # ================================================================

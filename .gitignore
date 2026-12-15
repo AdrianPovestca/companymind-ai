@@ -13,3 +13,19 @@ token.json
 gmail_token.json
 .env
 .env
+
+# Local databases and secrets (never commit these)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+data/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+gmail_*credentials*.json
+token.pickle

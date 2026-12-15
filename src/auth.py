@@ -27,7 +27,7 @@ from flask import jsonify, redirect, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
 
-DB_PATH = os.getenv("PLATREMO_AUTH_DB_PATH", "auth.db")
+from src.config import auth_db_path
 SESSION_TTL_HOURS = int(os.getenv("PLATREMO_SESSION_TTL_HOURS", "24"))
 SESSION_COOKIE_NAME = "platremo_session"
 
@@ -98,7 +98,7 @@ ROLE_PERMISSIONS = {
 
 
 def _connect():
-    conn = sqlite3.connect(DB_PATH, timeout=30)
+    conn = sqlite3.connect(str(auth_db_path()), timeout=30)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     return conn

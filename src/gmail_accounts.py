@@ -14,16 +14,13 @@ from typing import Any, Optional
 from cryptography.fernet import Fernet
 
 
+from src.config import auth_db_path
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 def _db_path() -> Path:
-    return Path(
-        os.environ.get(
-            "PLATREMO_AUTH_DB_PATH",
-            str(BASE_DIR / "auth.db"),
-        )
-    ).expanduser()
+    return auth_db_path()
 
 
 def _connect() -> sqlite3.Connection:

@@ -6,11 +6,7 @@ from src.email_agent import process_email
 def test_process_email_auto_reply(tmp_path, monkeypatch):
     db_path = tmp_path / "test_agent.db"
 
-    monkeypatch.setattr(
-        email_database,
-        "DB_PATH",
-        db_path,
-    )
+    monkeypatch.setenv("DB_PATH", str(db_path))
 
     raw_email = {
         "message_id": "agent-test-001",
@@ -47,11 +43,7 @@ def test_process_email_auto_reply(tmp_path, monkeypatch):
 def test_process_email_human_review(tmp_path, monkeypatch):
     db_path = tmp_path / "test_agent.db"
 
-    monkeypatch.setattr(
-        email_database,
-        "DB_PATH",
-        db_path,
-    )
+    monkeypatch.setenv("DB_PATH", str(db_path))
 
     raw_email = {
         "message_id": "agent-test-002",
@@ -89,11 +81,7 @@ def test_process_email_does_not_create_duplicate_reply(
 ):
     db_path = tmp_path / "test_agent.db"
 
-    monkeypatch.setattr(
-        email_database,
-        "DB_PATH",
-        db_path,
-    )
+    monkeypatch.setenv("DB_PATH", str(db_path))
 
     raw_email = {
         "message_id": "agent-test-004",

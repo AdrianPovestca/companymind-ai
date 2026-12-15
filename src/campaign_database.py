@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import List, Optional
 
 
+from src.config import emails_db_path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
@@ -32,14 +33,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 def get_db_path() -> Path:
     """Return the configured SQLite database path."""
 
-    configured_path = os.environ.get("DB_PATH")
-
-    if configured_path:
-        return Path(
-            configured_path
-        ).expanduser()
-
-    return BASE_DIR / "emails.db"
+    return emails_db_path()
 
 
 def get_connection() -> sqlite3.Connection:

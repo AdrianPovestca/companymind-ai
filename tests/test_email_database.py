@@ -5,11 +5,7 @@ from src.email_models import Email
 def test_database_operations(tmp_path, monkeypatch):
     db_path = tmp_path / "test_emails.db"
 
-    monkeypatch.setattr(
-        email_database,
-        "DB_PATH",
-        db_path,
-    )
+    monkeypatch.setenv("DB_PATH", str(db_path))
 
     email = Email(
         message_id="test-db-001",
@@ -33,11 +29,7 @@ def test_database_operations(tmp_path, monkeypatch):
 def test_decision_metadata(tmp_path, monkeypatch):
     db_path = tmp_path / "test_emails.db"
 
-    monkeypatch.setattr(
-        email_database,
-        "DB_PATH",
-        db_path,
-    )
+    monkeypatch.setenv("DB_PATH", str(db_path))
 
     email = Email(
         message_id="test-db-002",
@@ -73,11 +65,7 @@ def test_decision_metadata(tmp_path, monkeypatch):
 def test_save_reply(tmp_path, monkeypatch):
     db_path = tmp_path / "test_emails.db"
 
-    monkeypatch.setattr(
-        email_database,
-        "DB_PATH",
-        db_path,
-    )
+    monkeypatch.setenv("DB_PATH", str(db_path))
 
     email_database.save_reply(
         message_id="test-db-003",
@@ -100,11 +88,7 @@ def test_save_reply(tmp_path, monkeypatch):
 def test_human_review(tmp_path, monkeypatch):
     db_path = tmp_path / "test_emails.db"
 
-    monkeypatch.setattr(
-        email_database,
-        "DB_PATH",
-        db_path,
-    )
+    monkeypatch.setenv("DB_PATH", str(db_path))
 
     email = Email(
         message_id="test-db-004",
@@ -143,7 +127,7 @@ def test_human_review(tmp_path, monkeypatch):
 
 def test_email_history_and_stats_are_account_scoped(tmp_path, monkeypatch):
     db_path = tmp_path / "scoped_emails.db"
-    monkeypatch.setattr(email_database, "DB_PATH", db_path)
+    monkeypatch.setenv("DB_PATH", str(db_path))
 
     first = Email(
         message_id="scope-001",

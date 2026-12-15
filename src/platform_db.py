@@ -7,11 +7,11 @@ import sqlite3
 import os
 from datetime import datetime
 
-DB_PATH = os.getenv('PLATFORM_DB_PATH', 'platform.db')
+from src.config import platform_db_path
 
 def get_platform_connection():
     """Get database connection"""
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(str(platform_db_path()))
     conn.row_factory = sqlite3.Row
     return conn
 

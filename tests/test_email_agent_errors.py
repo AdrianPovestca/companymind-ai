@@ -26,11 +26,7 @@ def test_failed_email_does_not_stop_other_emails(
 ):
     db_path = tmp_path / "runner-errors.db"
 
-    monkeypatch.setattr(
-        email_database,
-        "DB_PATH",
-        db_path,
-    )
+    monkeypatch.setenv("DB_PATH", str(db_path))
 
     emails = [
         make_email(
@@ -51,7 +47,7 @@ def test_failed_email_does_not_stop_other_emails(
         "process_email"
     ]
 
-    def failing_process_email(raw_email):
+    def failing_process_email(raw_email, *args, **kwargs):
         if raw_email["message_id"] == "error-001":
             raise RuntimeError(
                 "Simulated processing failure"

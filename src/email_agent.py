@@ -182,7 +182,9 @@ def process_email(
             )
 
             save_reply(
-                message_id=email.message_id,
+                # Must start with "reply-<incoming id>": _has_reply_for_email() looks for
+                # that prefix to stop the agent from answering the same email twice.
+                message_id=f"reply-{email.message_id}",
                 thread_id=email.thread_id,
                 recipient=email.sender,
                 subject=f"Re: {email.subject}",

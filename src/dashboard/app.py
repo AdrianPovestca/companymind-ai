@@ -4047,10 +4047,17 @@ def campaign_logs(campaign_id):
 
 @app.route("/health")
 def health():
-    credentials_ok, token_ok = credentials_available()
+    """Liveness: the process is up. Cheap, no database access (used by hosting probes)."""
+    return jsonify({"status": "ok"}), 200
+
+
+@app.route("/ready")
+def ready():
+    """Readiness: every database this app needs can be opened."""
     checks = {}
 
     for name, initializer in (
+        ("auth_database", init_auth_db),
         ("email_database", init_email_db),
         ("campaign_database", init_campaign_db),
         ("notifications_database", init_notifications_db),
@@ -4061,24 +4068,17 @@ def health():
             initializer()
             checks[name] = True
         except Exception:
-            app.logger.exception("%s health check failed.", name)
+            app.logger.exception("%s readiness check failed.", name)
             checks[name] = False
 
-    ready = all(checks.values())
+    is_ready = all(checks.values())
 
     return jsonify({
-        "status": "ok" if ready else "degraded",
-        "ready": ready,
-        "credentials_available": credentials_ok,
-        "token_available": token_ok,
+        "status": "ok" if is_ready else "degraded",
+        "ready": is_ready,
         "checks": checks,
         "campaign_scheduler": campaign_scheduler_started,
-    }), (200 if ready else 503)
-
-
-@app.route("/ready")
-def ready():
-    return health()
+    }), (200 if is_ready else 503)
 
 
 # ============================================================

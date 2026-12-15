@@ -28,11 +28,7 @@ def test_process_unread_emails_auto_reply(
 ):
     db_path = tmp_path / "runner.db"
 
-    monkeypatch.setattr(
-        email_database,
-        "DB_PATH",
-        db_path,
-    )
+    monkeypatch.setenv("DB_PATH", str(db_path))
 
     email = make_email(
         "runner-001",
@@ -64,11 +60,7 @@ def test_process_unread_emails_human_review(
 ):
     db_path = tmp_path / "runner.db"
 
-    monkeypatch.setattr(
-        email_database,
-        "DB_PATH",
-        db_path,
-    )
+    monkeypatch.setenv("DB_PATH", str(db_path))
 
     email = make_email(
         "runner-002",
@@ -100,11 +92,7 @@ def test_process_unread_emails_multiple_messages(
 ):
     db_path = tmp_path / "runner.db"
 
-    monkeypatch.setattr(
-        email_database,
-        "DB_PATH",
-        db_path,
-    )
+    monkeypatch.setenv("DB_PATH", str(db_path))
 
     emails = [
         make_email(

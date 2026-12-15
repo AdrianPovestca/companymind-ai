@@ -14,16 +14,11 @@ from typing import Optional
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DB_PATH = Path(
-    os.environ.get(
-        "DB_PATH",
-        str(BASE_DIR / "emails.db"),
-    )
-).expanduser()
+from src.config import emails_db_path
 
 
 def _connection():
-    conn = sqlite3.connect(str(DB_PATH))
+    conn = sqlite3.connect(str(emails_db_path()))
     conn.row_factory = sqlite3.Row
     return conn
 
